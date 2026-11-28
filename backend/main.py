@@ -321,6 +321,11 @@ def _async_startup_tasks():
         return
     try:
         init_db()
+        try:
+            from delivery_database import init_delivery_tables
+            init_delivery_tables()
+        except Exception as del_init_err:
+            logger.warning(f"Delivery partner tables init notice: {del_init_err}")
         prewarm_db_pool(5)
         logger.info("MySQL database initialized and connection pool pre-warmed successfully.")
     except Exception as e:
@@ -370,6 +375,15 @@ try:
     app.include_router(delivery_handover_router)
 except Exception as router_err:
     logger.warning(f"Notice: Failed to register payernt routers: {router_err}")
+
+# Register Delivery Partner Routers (Phase 2)
+try:
+    from delivery_partner_router import delivery_partner_router, admin_delivery_partner_router
+    app.include_router(delivery_partner_router)
+    app.include_router(admin_delivery_partner_router)
+    logger.info("Delivery Partner routers mounted successfully.")
+except Exception as del_err:
+    logger.warning(f"Notice: Failed to register delivery partner routers: {del_err}")
 
 # Register Payent Agent Router
 try:
@@ -8036,6 +8050,12 @@ def verify_razorpay_payment(data: VerifyRazorpayPaymentSchema, current_user_emai
 
     notify_booking_event(order["id"], "payment_verified")
 
+    try:
+        from delivery_dispatch_service import enqueue_order_for_dispatch
+        enqueue_order_for_dispatch(order["id"])
+    except Exception as dispatch_err:
+        logger.warning(f"Notice: Dispatch queue enqueue notice for order {order['id']}: {dispatch_err}")
+
     return {
         "success": True,
         "message": "Payment verified and booking activated successfully.",
@@ -8187,6 +8207,11 @@ async def razorpay_webhook_handler(request: Request):
                         razorpay_payment_id=razorpay_payment_id
                     )
                     notify_booking_event(order["id"], "payment_verified")
+                    try:
+                        from delivery_dispatch_service import enqueue_order_for_dispatch
+                        enqueue_order_for_dispatch(order["id"])
+                    except Exception as dispatch_err:
+                        logger.warning(f"Notice: Dispatch queue enqueue notice for order {order['id']}: {dispatch_err}")
             elif event in ("payment.failed", "payment.disputed"):
                 if order.get("payment_status") != "paid":
                     update_order_payment_status(
@@ -8859,6 +8884,15 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
         await websocket.close(code=4004, reason="Delivery not found.")
         return
 
+    # Check if connected client is the assigned delivery partner
+    account_type = str(payload.get("account_type") or "").strip().lower()
+    partner_id = str(payload.get("partner_id") or payload.get("sub") or "").strip()
+    is_assigned_partner = bool(
+        account_type == "delivery_partner"
+        and delivery.get("delivery_boy_id")
+        and str(delivery.get("delivery_boy_id")).strip() == partner_id
+    )
+
     order = None
     if delivery.get("booking_id"):
         try:
@@ -8883,7 +8917,7 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
     user_rec = get_user(user_email) or {}
     is_admin = user_rec.get("role") == "admin"
 
-    if user_email not in (customer_email, lender_email) and not is_admin:
+    if not is_assigned_partner and user_email not in (customer_email, lender_email) and not is_admin:
         await websocket.close(code=4003, reason="Not authorized to track this delivery.")
         return
 
@@ -13995,22 +14029,446 @@ def admin_notify_vendor(id: str, current_admin: dict = Depends(check_admin_user)
 
 @app.post("/api/admin/bookings/{id}/assign-delivery")
 def admin_assign_delivery(id: str, payload: AdminAssignDeliveryPayload, current_admin: dict = Depends(check_admin_user)):
-    from database import execute_query
+    from database import execute_query, fetch_one
+    from delivery_database import get_delivery_partner_by_id, is_mock_allowed
     now_str = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    
+    partner_id = payload.deliveryBoyId
+    partner_name = payload.deliveryBoyName or "Express Courier"
+    partner_phone = payload.deliveryBoyPhone or "+91 98765 43210"
+
+    # Validate partner if ID provided
+    if partner_id:
+        partner_rec = get_delivery_partner_by_id(partner_id)
+        if partner_rec:
+            if partner_rec.get("status") in ("SUSPENDED", "BLOCKED"):
+                raise HTTPException(status_code=400, detail="Cannot assign delivery: Partner account is suspended or blocked.")
+            partner_name = partner_rec.get("name") or partner_name
+            partner_phone = partner_rec.get("phone") or partner_phone
+        elif IS_PRODUCTION:
+            raise HTTPException(status_code=404, detail=f"Delivery partner #{partner_id} not found in database.")
+    elif not partner_id:
+        if IS_PRODUCTION:
+            raise HTTPException(status_code=400, detail="partnerId is required for delivery assignment in production mode.")
+        partner_id = f"db-{random.randint(1000,9999)}"
     
     execute_query("""
         UPDATE deliveries 
-        SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s, updated_at = %s
+        SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s, status = 'ASSIGNED', updated_at = %s
         WHERE booking_id = %s
-    """, (payload.deliveryBoyId or f"db-{random.randint(1000,9999)}", payload.deliveryBoyName or "Express Courier", payload.deliveryBoyPhone or "+91 98765 43210", now_str, id))
+    """, (partner_id, partner_name, partner_phone, now_str, id))
     
     execute_query("""
         INSERT INTO admin_logs (id, timestamp, user_name, action, module, ip_address)
         VALUES (%s, %s, %s, %s, %s, %s)
-    """, (f"l-{random.randint(100000, 999999)}", now_str, current_admin["full_name"], f"Assigned delivery boy {payload.deliveryBoyName} to booking {id}", "Orders", "127.0.0.1"))
+    """, (f"l-{random.randint(100000, 999999)}", now_str, current_admin["full_name"], f"Assigned delivery partner {partner_name} to booking {id}", "Orders", "127.0.0.1"))
     
-    broadcast_admin_event("booking.delivery_assigned", {"bookingId": id, "deliveryBoyName": payload.deliveryBoyName})
-    return {"success": True, "bookingId": id, "deliveryBoyName": payload.deliveryBoyName, "deliveryBoyPhone": payload.deliveryBoyPhone}
+    broadcast_admin_event("booking.delivery_assigned", {"bookingId": id, "deliveryBoyName": partner_name, "deliveryBoyId": partner_id})
+    return {"success": True, "bookingId": id, "deliveryBoyId": partner_id, "deliveryBoyName": partner_name, "deliveryBoyPhone": partner_phone}
+
+
+# ==============================================================================
+# PHASE 3B: ADMIN DISPATCH QUEUE & MANAGEMENT ENDPOINTS
+# ==============================================================================
+
+class AdminDirectAssignJobPayload(BaseModel):
+    partner_id: str = Field(..., alias="partnerId")
+    notes: Optional[str] = None
+
+    class Config:
+        populate_by_name = True
+
+
+class AdminReassignJobPayload(BaseModel):
+    new_partner_id: str = Field(..., alias="newPartnerId")
+    reason: Optional[str] = None
+
+    class Config:
+        populate_by_name = True
+
+
+class AdminCancelDeliveryJobPayload(BaseModel):
+    reason: Optional[str] = None
+
+
+@app.get("/api/admin/delivery/dispatch-queue")
+def get_admin_dispatch_queue_endpoint(current_admin: dict = Depends(check_admin_user)):
+    """
+    Returns active jobs currently in QUEUED, SEARCHING, or EXHAUSTED states in the dispatch queue.
+    """
+    from database import get_db_connection
+    from delivery_dispatch_service import MOCK_DISPATCH_QUEUE, is_mock_allowed
+
+    jobs = []
+    conn = get_db_connection()
+    if conn:
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    SELECT q.*, d.delivery_type, d.pickup_address, d.delivery_address, d.status as delivery_status
+                    FROM delivery_dispatch_queue q
+                    JOIN deliveries d ON q.delivery_id = d.id
+                    WHERE q.status IN ('QUEUED', 'SEARCHING', 'EXHAUSTED')
+                    ORDER BY q.priority_score DESC, q.created_at ASC
+                """)
+                jobs = cursor.fetchall() or []
+        except Exception as e:
+            logger.error(f"Error fetching admin dispatch queue: {e}")
+        finally:
+            conn.close()
+
+    elif is_mock_allowed():
+        from delivery_dispatch_service import from_database_mock_deliveries
+        d_mocks = from_database_mock_deliveries()
+        for q in MOCK_DISPATCH_QUEUE.values():
+            if q.get("status") in ("QUEUED", "SEARCHING", "EXHAUSTED"):
+                del_row = d_mocks.get(q.get("delivery_id"), {})
+                jobs.append({
+                    **q,
+                    "delivery_type": del_row.get("delivery_type", "OUTBOUND"),
+                    "pickup_address": del_row.get("pickup_address"),
+                    "delivery_address": del_row.get("delivery_address"),
+                    "delivery_status": del_row.get("status")
+                })
+
+    return {
+        "success": True,
+        "count": len(jobs),
+        "queue": jobs
+    }
+
+
+@app.post("/api/admin/delivery/jobs/{id}/assign")
+def admin_direct_assign_delivery_job(
+    id: str,
+    payload: AdminDirectAssignJobPayload,
+    current_admin: dict = Depends(check_admin_user)
+):
+    """
+    Direct administrative assignment of a delivery job to a specific active partner.
+    Validates partner eligibility and sets is_busy = 1 atomically.
+    """
+    from delivery_database import check_delivery_partner_eligibility, get_delivery_partner_by_id, is_mock_allowed
+    from delivery_dispatch_service import get_utc_now, from_database_mock_deliveries, MOCK_DISPATCH_QUEUE, MOCK_STATUS_HISTORY
+    from database import get_db_connection, get_delivery
+
+    partner_id = payload.partner_id.strip()
+    is_eligible, reason, partner_rec = check_delivery_partner_eligibility(partner_id)
+    if not is_eligible:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot assign delivery to partner {partner_id}: {reason}"
+        )
+
+    now_utc = get_utc_now()
+    partner_name = partner_rec.get("name") or "Express Rider"
+    partner_phone = partner_rec.get("phone") or ""
+
+    conn = get_db_connection()
+    if conn:
+        try:
+            cursor = conn.cursor()
+            # 1. Partner must not be busy
+            cursor.execute("""
+                UPDATE delivery_partners 
+                SET is_busy = 1, updated_at = %s 
+                WHERE id = %s AND is_busy = 0 AND status = 'ACTIVE'
+            """, (now_utc.isoformat(), partner_id))
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise HTTPException(status_code=409, detail="Partner is currently busy or inactive.")
+
+            # 2. Update delivery
+            cursor.execute("""
+                UPDATE deliveries 
+                SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s,
+                    status = 'ASSIGNED', assigned_at = %s, updated_at = %s
+                WHERE id = %s
+            """, (partner_id, partner_name, partner_phone, now_utc.isoformat(), now_utc.isoformat(), id))
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise HTTPException(status_code=404, detail="Delivery job not found.")
+
+            # 3. Update queue entry
+            cursor.execute("""
+                UPDATE delivery_dispatch_queue 
+                SET status = 'CLAIMED', claimed_at = %s, updated_at = %s 
+                WHERE delivery_id = %s AND status IN ('QUEUED', 'SEARCHING', 'EXHAUSTED')
+            """, (now_utc, now_utc, id))
+
+            # 4. Insert audit log
+            cursor.execute("""
+                INSERT INTO delivery_status_history 
+                (delivery_id, from_status, to_status, actor_type, actor_id, reason, created_at)
+                VALUES (%s, 'ADMIN_DISPATCH', 'ASSIGNED', 'ADMIN', %s, %s, %s)
+            """, (id, current_admin["email"], payload.notes or "Admin direct assignment", now_utc))
+
+            conn.commit()
+            return {"success": True, "deliveryId": id, "partnerId": partner_id, "status": "ASSIGNED"}
+        except HTTPException:
+            raise
+        except Exception as e:
+            conn.rollback()
+            raise HTTPException(status_code=500, detail=f"Database error during admin assignment: {e}")
+        finally:
+            conn.close()
+
+    elif is_mock_allowed():
+        partner = get_delivery_partner_by_id(partner_id)
+        if partner.get("is_busy"):
+            raise HTTPException(status_code=409, detail="Partner is currently busy.")
+        partner["is_busy"] = True
+
+        d_mock = from_database_mock_deliveries()
+        if id not in d_mock:
+            raise HTTPException(status_code=404, detail="Delivery job not found.")
+        d_mock[id]["delivery_boy_id"] = partner_id
+        d_mock[id]["delivery_boy_name"] = partner_name
+        d_mock[id]["delivery_boy_phone"] = partner_phone
+        d_mock[id]["status"] = "ASSIGNED"
+        d_mock[id]["assigned_at"] = now_utc.isoformat()
+
+        for q in MOCK_DISPATCH_QUEUE.values():
+            if q.get("delivery_id") == id:
+                q["status"] = "CLAIMED"
+                q["claimed_at"] = now_utc
+
+        MOCK_STATUS_HISTORY.append({
+            "delivery_id": id,
+            "from_status": "ADMIN_DISPATCH",
+            "to_status": "ASSIGNED",
+            "actor_type": "ADMIN",
+            "actor_id": current_admin["email"],
+            "reason": payload.notes or "Admin direct assignment",
+            "created_at": now_utc
+        })
+        return {"success": True, "deliveryId": id, "partnerId": partner_id, "status": "ASSIGNED"}
+
+    raise HTTPException(status_code=500, detail="DATABASE_UNAVAILABLE")
+
+
+@app.post("/api/admin/delivery/jobs/{id}/reassign")
+def admin_reassign_delivery_job(
+    id: str,
+    payload: AdminReassignJobPayload,
+    current_admin: dict = Depends(check_admin_user)
+):
+    """
+    Administrative reassignment of an active delivery job.
+    Releases previous partner (is_busy = 0) and assigns to new_partner_id.
+    """
+    from delivery_database import check_delivery_partner_eligibility, get_delivery_partner_by_id, is_mock_allowed
+    from delivery_dispatch_service import get_utc_now, from_database_mock_deliveries, MOCK_STATUS_HISTORY
+    from database import get_db_connection, get_delivery
+
+    new_pid = payload.new_partner_id.strip()
+    is_eligible, reason, new_partner_rec = check_delivery_partner_eligibility(new_pid)
+    if not is_eligible:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot reassign to partner {new_pid}: {reason}"
+        )
+
+    now_utc = get_utc_now()
+    new_p_name = new_partner_rec.get("name") or "Express Rider"
+    new_p_phone = new_partner_rec.get("phone") or ""
+
+    conn = get_db_connection()
+    if conn:
+        try:
+            cursor = conn.cursor()
+            # Fetch current delivery to find old partner
+            cursor.execute("SELECT * FROM deliveries WHERE id = %s", (id,))
+            del_row = cursor.fetchone()
+            if not del_row:
+                raise HTTPException(status_code=404, detail="Delivery job not found.")
+            old_pid = del_row.get("delivery_boy_id")
+
+            # 1. Release old partner if exists
+            if old_pid:
+                cursor.execute("UPDATE delivery_partners SET is_busy = 0, updated_at = %s WHERE id = %s", (now_utc.isoformat(), old_pid))
+
+            # 2. Lock new partner
+            cursor.execute("""
+                UPDATE delivery_partners 
+                SET is_busy = 1, updated_at = %s 
+                WHERE id = %s AND is_busy = 0 AND status = 'ACTIVE'
+            """, (now_utc.isoformat(), new_pid))
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise HTTPException(status_code=409, detail="New partner is currently busy or inactive.")
+
+            # 3. Update delivery
+            cursor.execute("""
+                UPDATE deliveries 
+                SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s,
+                    status = 'ASSIGNED', assigned_at = %s, updated_at = %s
+                WHERE id = %s
+            """, (new_pid, new_p_name, new_p_phone, now_utc.isoformat(), now_utc.isoformat(), id))
+
+            # 4. Clear old active claims and set new claim
+            cursor.execute("UPDATE delivery_assignments SET is_active_delivery_claim = NULL, is_active_partner_claim = NULL WHERE delivery_id = %s", (id,))
+            asgn_id = f"ASN-{uuid.uuid4().hex[:12]}"
+            cursor.execute("""
+                INSERT INTO delivery_assignments 
+                (id, delivery_id, queue_entry_id, partner_id, offer_type, status, offered_at, expires_at, accepted_at, is_active_delivery_claim, is_active_partner_claim, created_at, updated_at)
+                VALUES (%s, %s, 'ADMIN_REASSIGN', %s, 'REASSIGNMENT', 'ACCEPTED', %s, %s, %s, 1, 1, %s, %s)
+            """, (asgn_id, id, new_pid, now_utc, now_utc + timedelta(days=1), now_utc, now_utc, now_utc))
+
+            # 5. Insert audit log
+            cursor.execute("""
+                INSERT INTO delivery_status_history 
+                (delivery_id, from_status, to_status, actor_type, actor_id, reason, created_at)
+                VALUES (%s, %s, 'ASSIGNED', 'ADMIN', %s, %s, %s)
+            """, (id, del_row.get("status"), current_admin["email"], payload.reason or f"Reassigned from {old_pid} to {new_pid}", now_utc))
+
+            conn.commit()
+            return {"success": True, "deliveryId": id, "previousPartnerId": old_pid, "newPartnerId": new_pid, "status": "ASSIGNED"}
+        except HTTPException:
+            raise
+        except Exception as e:
+            conn.rollback()
+            raise HTTPException(status_code=500, detail=f"Database error during admin reassignment: {e}")
+        finally:
+            conn.close()
+
+    elif is_mock_allowed():
+        d_mock = from_database_mock_deliveries()
+        if id not in d_mock:
+            raise HTTPException(status_code=404, detail="Delivery job not found.")
+        del_row = d_mock[id]
+        old_pid = del_row.get("delivery_boy_id")
+
+        if old_pid:
+            partner_old = get_delivery_partner_by_id(old_pid)
+            if partner_old:
+                partner_old["is_busy"] = False
+
+        partner_new = get_delivery_partner_by_id(new_pid)
+        if partner_new.get("is_busy"):
+            raise HTTPException(status_code=409, detail="New partner is currently busy.")
+        partner_new["is_busy"] = True
+
+        del_row["delivery_boy_id"] = new_pid
+        del_row["delivery_boy_name"] = new_p_name
+        del_row["delivery_boy_phone"] = new_p_phone
+        del_row["status"] = "ASSIGNED"
+        del_row["assigned_at"] = now_utc.isoformat()
+
+        MOCK_STATUS_HISTORY.append({
+            "delivery_id": id,
+            "from_status": del_row.get("status"),
+            "to_status": "ASSIGNED",
+            "actor_type": "ADMIN",
+            "actor_id": current_admin["email"],
+            "reason": payload.reason or f"Reassigned from {old_pid} to {new_pid}",
+            "created_at": now_utc
+        })
+        return {"success": True, "deliveryId": id, "previousPartnerId": old_pid, "newPartnerId": new_pid, "status": "ASSIGNED"}
+
+    raise HTTPException(status_code=500, detail="DATABASE_UNAVAILABLE")
+
+
+@app.post("/api/admin/delivery/jobs/{id}/cancel")
+def admin_cancel_delivery_job(
+    id: str,
+    payload: Optional[AdminCancelDeliveryJobPayload] = None,
+    current_admin: dict = Depends(check_admin_user)
+):
+    """
+    Administrative cancellation of a delivery job.
+    Releases assigned partner (is_busy = 0) and records cancellation audit log.
+    """
+    from delivery_database import get_delivery_partner_by_id, is_mock_allowed
+    from delivery_dispatch_service import get_utc_now, from_database_mock_deliveries, MOCK_DISPATCH_QUEUE, MOCK_STATUS_HISTORY
+    from database import get_db_connection, get_delivery
+
+    now_utc = get_utc_now()
+    reason_str = payload.reason if payload and payload.reason else "Cancelled by admin"
+
+    conn = get_db_connection()
+    if conn:
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM deliveries WHERE id = %s", (id,))
+            del_row = cursor.fetchone()
+            if not del_row:
+                raise HTTPException(status_code=404, detail="Delivery job not found.")
+
+            curr_status = str(del_row.get("status") or "").upper()
+            if curr_status in ("DELIVERED", "COMPLETED", "RETURN_COMPLETED"):
+                raise HTTPException(status_code=400, detail="Cannot cancel an already completed delivery.")
+
+            assigned_pid = del_row.get("delivery_boy_id")
+
+            # 1. Update delivery status
+            cursor.execute("""
+                UPDATE deliveries 
+                SET status = 'CANCELLED', cancellation_reason = %s, updated_at = %s 
+                WHERE id = %s
+            """, (reason_str, now_utc.isoformat(), id))
+
+            # 2. Release partner if assigned
+            if assigned_pid:
+                cursor.execute("UPDATE delivery_partners SET is_busy = 0, updated_at = %s WHERE id = %s", (now_utc.isoformat(), assigned_pid))
+                cursor.execute("UPDATE delivery_assignments SET is_active_delivery_claim = NULL, is_active_partner_claim = NULL WHERE delivery_id = %s", (id,))
+
+            # 3. Cancel queue entry
+            cursor.execute("UPDATE delivery_dispatch_queue SET status = 'CANCELLED', updated_at = %s WHERE delivery_id = %s", (now_utc, id))
+
+            # 4. Insert audit log
+            cursor.execute("""
+                INSERT INTO delivery_status_history 
+                (delivery_id, from_status, to_status, actor_type, actor_id, reason, created_at)
+                VALUES (%s, %s, 'CANCELLED', 'ADMIN', %s, %s, %s)
+            """, (id, curr_status, current_admin["email"], reason_str, now_utc))
+
+            conn.commit()
+            return {"success": True, "deliveryId": id, "status": "CANCELLED", "reason": reason_str}
+        except HTTPException:
+            raise
+        except Exception as e:
+            conn.rollback()
+            raise HTTPException(status_code=500, detail=f"Database error during admin cancellation: {e}")
+        finally:
+            conn.close()
+
+    elif is_mock_allowed():
+        d_mock = from_database_mock_deliveries()
+        if id not in d_mock:
+            raise HTTPException(status_code=404, detail="Delivery job not found.")
+        del_row = d_mock[id]
+        curr_status = str(del_row.get("status") or "").upper()
+        if curr_status in ("DELIVERED", "COMPLETED", "RETURN_COMPLETED"):
+            raise HTTPException(status_code=400, detail="Cannot cancel an already completed delivery.")
+
+        assigned_pid = del_row.get("delivery_boy_id")
+        if assigned_pid:
+            partner = get_delivery_partner_by_id(assigned_pid)
+            if partner:
+                partner["is_busy"] = False
+
+        del_row["status"] = "CANCELLED"
+        del_row["cancellation_reason"] = reason_str
+        del_row["updated_at"] = now_utc.isoformat()
+
+        for q in MOCK_DISPATCH_QUEUE.values():
+            if q.get("delivery_id") == id:
+                q["status"] = "CANCELLED"
+
+        MOCK_STATUS_HISTORY.append({
+            "delivery_id": id,
+            "from_status": curr_status,
+            "to_status": "CANCELLED",
+            "actor_type": "ADMIN",
+            "actor_id": current_admin["email"],
+            "reason": reason_str,
+            "created_at": now_utc
+        })
+        return {"success": True, "deliveryId": id, "status": "CANCELLED", "reason": reason_str}
+
+    raise HTTPException(status_code=500, detail="DATABASE_UNAVAILABLE")
+
 
 @app.post("/api/admin/bookings/{id}/cancel")
 def admin_cancel_booking(id: str, current_admin: dict = Depends(check_admin_user)):
