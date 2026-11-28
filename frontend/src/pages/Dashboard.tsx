@@ -289,9 +289,8 @@ export default function Dashboard() {
                     Welcome back, {user?.fullName?.split(" ")[0] || "Creator"}
                   </h1>
                   {Boolean(
+                    user?.role === "admin" ||
                     user?.isVerified ||
-                    (user as any)?.verified ||
-                    ["approved", "active"].includes(String(user?.status || "").toLowerCase()) ||
                     ["approved", "verified"].includes(String((user as any)?.kycStatus || (user as any)?.kyc_status || "").toLowerCase())
                   ) ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
@@ -299,10 +298,15 @@ export default function Dashboard() {
                       Verified Renter
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                    <Link
+                      to="/kyc"
+                      title="KYC Verification Pending — Click to submit or review your documents"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                    >
                       <Clock className="w-3.5 h-3.5" />
-                      Review Pending
-                    </span>
+                      <span>Review Pending</span>
+                      <ArrowRight className="w-3 h-3 ml-0.5 opacity-60" />
+                    </Link>
                   )}
                 </div>
                 <p className="mt-1 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
