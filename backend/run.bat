@@ -4,7 +4,7 @@ echo             Starting Payent Backend API
 echo ===================================================
 cd /d "%~dp0"
 
-if "%PORT%"=="" set PORT=8000
+if "%PORT%"=="" set PORT=8001
 
 if exist "..\.venv\Scripts\python.exe" (
     echo [INFO] Activating virtual environment ..\.venv on port %PORT%

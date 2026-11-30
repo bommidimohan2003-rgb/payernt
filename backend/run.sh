@@ -4,7 +4,7 @@ echo "            Starting Payent Backend API"
 echo "==================================================="
 cd "$(dirname "$0")"
 
-PORT="${PORT:-8000}"
+PORT="${PORT:-8001}"
 
 if [ -f "../.venv/bin/python" ]; then
     echo "[INFO] Activating virtual environment ../.venv on port $PORT"
