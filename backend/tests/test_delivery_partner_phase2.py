@@ -193,6 +193,53 @@ def test_password_setup_and_login_flow():
     assert login_data["partner"]["id"] == partner_id
 
 
+def test_direct_registration_with_password_and_login():
+    """Verifies partner direct registration with password, OTP verification, and login via email & partner_id."""
+    email = "direct_partner@example.com"
+    phone = "+919876540099"
+    password = "StrongPassword@999"
+
+    # 1. Register with password
+    reg_res = client.post("/api/delivery-partner/register", json={
+        "name": "Direct Partner",
+        "email": email,
+        "phone": phone,
+        "vehicle_type": "MOTORCYCLE",
+        "vehicle_registration_number": "KA-01-AB-1234",
+        "password": password,
+    })
+    assert reg_res.status_code == 201
+    reg_data = reg_res.json()["data"]
+    partner_id = reg_data["partner_id"]
+    otp = reg_data.get("otp")
+    assert otp is not None
+    assert len(otp) == 6
+
+    # 2. Verify OTP
+    verify_res = client.post("/api/delivery-partner/auth/verify-otp", json={
+        "email": email,
+        "otp": otp,
+    })
+    assert verify_res.status_code == 200
+    assert verify_res.json()["success"] is True
+
+    # 3. Login using partner_id
+    login_id_res = client.post("/api/delivery-partner/auth/login", json={
+        "partner_id": partner_id,
+        "password": password,
+    })
+    assert login_id_res.status_code == 200
+    assert "token" in login_id_res.json()["data"]
+
+    # 4. Login using email
+    login_email_res = client.post("/api/delivery-partner/auth/login", json={
+        "partner_id": email,
+        "password": password,
+    })
+    assert login_email_res.status_code == 200
+    assert login_email_res.json()["data"]["partner"]["id"] == partner_id
+
+
 def test_login_incorrect_password_and_lockout():
     """Verifies failed attempt tracking and account lockout after repeated failures."""
     # Register & set password
