@@ -549,7 +549,7 @@ def login_delivery_partner_endpoint(data: PartnerLoginSchema, request: Request =
         "data": {
             "token": access_token,
             "refresh_token": refresh_token,
-            "must_change_password": creds.get("must_change_password", False),
+            "must_change_password": bool(creds.get("must_change_password", False)),
             "partner": {
                 "id": partner["id"],
                 "name": partner["name"],
@@ -559,7 +559,7 @@ def login_delivery_partner_endpoint(data: PartnerLoginSchema, request: Request =
                 "vehicle_registration_number": partner.get("vehicle_registration_number"),
                 "status": partner.get("status"),
                 "kyc_status": kyc_status,
-                "is_online": partner.get("is_online", False),
+                "is_online": bool(partner.get("is_online", False)),
                 "rating": rating_val,
                 "total_deliveries": completed_val,
             }
@@ -860,8 +860,8 @@ def get_partner_profile_endpoint(partner: Dict[str, Any] = Depends(get_current_d
             "vehicle_type": partner.get("vehicle_type"),
             "vehicle_registration_number": partner.get("vehicle_registration_number"),
             "status": partner.get("status"),
-            "is_online": partner.get("is_online", False),
-            "is_busy": partner.get("is_busy", False),
+            "is_online": bool(partner.get("is_online", False)),
+            "is_busy": bool(partner.get("is_busy", False)),
             "rating": rating_val,
             "total_deliveries": completed_val,
             "kyc_status": kyc.get("status", "NOT_STARTED"),
@@ -1092,7 +1092,7 @@ def get_partner_kyc_status_endpoint(partner: Dict[str, Any] = Depends(get_curren
             "document_type": d["document_type"],
             "file_name": d["document_file_name"],
             "file_size": d["document_file_size"],
-            "is_verified": d.get("is_verified", False),
+            "is_verified": bool(d.get("is_verified", False)),
             "uploaded_at": d["created_at"],
         }
         for d in docs
@@ -1179,7 +1179,7 @@ def get_partner_kyc_details_admin(
             "file_name": d["document_file_name"],
             "mime_type": d["document_mime_type"],
             "file_size": d["document_file_size"],
-            "is_verified": d.get("is_verified", False),
+            "is_verified": bool(d.get("is_verified", False)),
             "preview_url": f"/api/admin/delivery-partners/{clean_id}/documents/{d['id']}",
             "created_at": d["created_at"],
         }
@@ -1224,7 +1224,7 @@ def get_delivery_partner_detail_admin(
             "file_name": d["document_file_name"],
             "mime_type": d["document_mime_type"],
             "file_size": d["document_file_size"],
-            "is_verified": d.get("is_verified", False),
+            "is_verified": bool(d.get("is_verified", False)),
             "preview_url": f"/api/admin/delivery-partners/{clean_id}/documents/{d['id']}",
             "created_at": d.get("created_at"),
         }
