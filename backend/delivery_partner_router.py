@@ -54,7 +54,7 @@ from database import (
     get_otp,
     delete_otp,
 )
-from email_service import dispatch_otp_email
+from email_service import dispatch_otp_email, is_smtp_configured
 from delivery_database import (
     create_delivery_partner,
     get_delivery_partner_by_id,
@@ -106,6 +106,7 @@ class PartnerRegisterSchema(BaseModel):
     phone: str = Field(..., min_length=8, max_length=25)
     vehicle_type: str = Field(default="MOTORCYCLE")
     vehicle_registration_number: Optional[str] = Field(None, max_length=50)
+    password: Optional[str] = Field(None, min_length=8, max_length=128)
 
     @field_validator("email")
     @classmethod
@@ -384,6 +385,18 @@ def register_delivery_partner_endpoint(data: PartnerRegisterSchema):
         "vehicle_registration_number": data.vehicle_registration_number,
     })
 
+    # Save credentials if password provided during direct registration
+    if data.password:
+        is_valid, msg = validate_password_strength(data.password)
+        if not is_valid:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+        hashed = hash_password(data.password)
+        create_or_update_partner_credentials(
+            partner_id=partner["id"],
+            password_hash=hashed,
+            must_change_password=False,
+        )
+
     # Dispatch email OTP verification code
     otp = f"{secrets.randbelow(900000) + 100000}"
     save_otp(clean_email, clean_phone, otp)
@@ -400,7 +413,7 @@ def register_delivery_partner_endpoint(data: PartnerRegisterSchema):
         "kyc_status": "NOT_STARTED",
         "created_at": partner["created_at"],
     }
-    if os.getenv("ENVIRONMENT", "development").lower() in ("development", "dev", "test", "testing"):
+    if not is_smtp_configured() or os.getenv("ENVIRONMENT", "development").lower() in ("development", "dev", "test", "testing"):
         res_data["otp"] = otp
 
     return {
@@ -758,7 +771,7 @@ def delivery_partner_send_otp_endpoint(data: PartnerSendOTPSchema):
         "success": True,
         "message": f"Verification code has been sent to {clean_email}.",
     }
-    if os.getenv("ENVIRONMENT", "development").lower() in ("development", "dev", "test", "testing"):
+    if not is_smtp_configured() or os.getenv("ENVIRONMENT", "development").lower() in ("development", "dev", "test", "testing"):
         res["otp"] = otp
     return res
 
@@ -809,6 +822,11 @@ def delivery_partner_verify_otp_endpoint(data: PartnerVerifyOTPSchema):
     return {
         "success": True,
         "message": "Email address verified successfully.",
+        "data": {
+            "email": clean_email,
+            "verified": True,
+            "partner_id": partner["id"] if partner else None,
+        }
     }
 
 
