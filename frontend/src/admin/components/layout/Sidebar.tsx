@@ -23,6 +23,11 @@ import {
   BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
+  Truck,
+  PackageCheck,
+  AlertCircle,
+  HelpCircle,
+  Banknote,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -59,6 +64,17 @@ const menuGroups = [
       { to: "/admin/products", icon: Package, label: "Products" },
       { to: "/admin/categories", icon: Grid, label: "Categories" },
       { to: "/admin/knowledge", icon: PayentAgentIcon as any, label: "Knowledge base" },
+    ],
+  },
+  {
+    group: "Delivery",
+    items: [
+      { to: "/admin/delivery-partners", icon: Truck, label: "Partners" },
+      { to: "/admin/delivery-kyc", icon: ShieldCheck, label: "KYC review" },
+      { to: "/admin/delivery-dispatch", icon: PackageCheck, label: "Orders & Dispatch" },
+      { to: "/admin/delivery-issues", icon: AlertCircle, label: "Agent issues" },
+      { to: "/admin/delivery-earnings", icon: Banknote, label: "Earnings" },
+      { to: "/admin/delivery-faq", icon: HelpCircle, label: "FAQ" },
     ],
   },
   {

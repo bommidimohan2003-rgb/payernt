@@ -2669,6 +2669,12 @@ def process_lender_booking_decision(
             pass
 
         try:
+            from delivery_dispatch_service import enqueue_order_for_dispatch
+            enqueue_order_for_dispatch(target_id)
+        except Exception as dispatch_err:
+            logger.debug(f"Dispatch enqueue notice: {dispatch_err}")
+
+        try:
             invalidate_vendor_dashboard_cache()
         except Exception:
             pass

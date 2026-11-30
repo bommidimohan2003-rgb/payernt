@@ -321,6 +321,11 @@ def _async_startup_tasks():
         return
     try:
         init_db()
+        try:
+            from delivery_database import init_delivery_tables
+            init_delivery_tables()
+        except Exception as del_init_err:
+            logger.warning(f"Delivery partner tables init notice: {del_init_err}")
         prewarm_db_pool(5)
         logger.info("MySQL database initialized and connection pool pre-warmed successfully.")
     except Exception as e:
@@ -370,6 +375,25 @@ try:
     app.include_router(delivery_handover_router)
 except Exception as router_err:
     logger.warning(f"Notice: Failed to register payernt routers: {router_err}")
+
+# Register Delivery Partner Routers (Phase 2)
+try:
+    from delivery_partner_router import delivery_partner_router, admin_delivery_partner_router
+    from delivery_admin_dispatch_router import delivery_admin_dispatch_router
+    from delivery_admin_issues_router import delivery_admin_issues_router
+    from delivery_admin_faq_router import delivery_admin_faq_router
+    from delivery_admin_kyc_router import delivery_admin_kyc_router
+    from delivery_admin_earnings_router import delivery_admin_earnings_router
+    app.include_router(delivery_partner_router)
+    app.include_router(admin_delivery_partner_router)
+    app.include_router(delivery_admin_dispatch_router)
+    app.include_router(delivery_admin_issues_router)
+    app.include_router(delivery_admin_faq_router)
+    app.include_router(delivery_admin_kyc_router)
+    app.include_router(delivery_admin_earnings_router)
+    logger.info("Delivery Partner and Admin Dispatch routers mounted successfully.")
+except Exception as del_err:
+    logger.warning(f"Notice: Failed to register delivery routers: {del_err}")
 
 # Register Payent Agent Router
 try:
@@ -1658,6 +1682,22 @@ def create_login_session_response(
     )
 
     display_name = user.get("full_name") or clean_email.split("@")[0]
+
+    # Authoritative KYC status lookup from database (account-type separated)
+    authoritative_kyc = "NOT_STARTED"
+    try:
+        from database import get_user_kyc_status
+        kyc_record = get_user_kyc_status(clean_email, "payrent")
+        if kyc_record and kyc_record.get("status"):
+            authoritative_kyc = str(kyc_record["status"]).upper()
+    except Exception as e:
+        logger.warning(f"Error fetching authoritative KYC status for {clean_email}: {e}")
+        if user.get("kyc_status"):
+            authoritative_kyc = str(user["kyc_status"]).upper()
+
+    is_admin_user = user.get("role") in ("admin", "superadmin")
+    is_user_verified = bool(is_admin_user or authoritative_kyc == "APPROVED" or user.get("is_verified") is True)
+
     user_record = {
         "id": user["email"],
         "accountId": f"PAYRENT_USER_{clean_email}",
@@ -1673,7 +1713,9 @@ def create_login_session_response(
         "profilePhotoUrl": user.get("profile_photo_url") or user.get("avatar") or "",
         "role": user.get("role", "customer"),
         "status": user.get("status", "active"),
-        "verified": True
+        "verified": is_user_verified,
+        "isVerified": is_user_verified,
+        "kycStatus": "APPROVED" if is_admin_user else authoritative_kyc
     }
 
     logger.info(f"Successful user login via {method_name} for {clean_email} from IP {client_ip} (session {session_id})")
@@ -1682,7 +1724,7 @@ def create_login_session_response(
     bootstrap_data = {
         "cartCount": 0,
         "unreadNotificationsCount": 0,
-        "kycStatus": user.get("kyc_status") or user.get("status") or "APPROVED",
+        "kycStatus": "APPROVED" if is_admin_user else authoritative_kyc,
         "role": user.get("role", "customer"),
     }
     try:
@@ -2498,6 +2540,21 @@ def get_me(current_user_email: str = Depends(get_current_user_email)):
     pan_masked = mask_pan(pan_num) if pan_num else "XXXXX1234F"
     photo_url = user.get("profile_photo_url") or user.get("avatar") or ""
 
+    # Authoritative KYC status lookup from database
+    authoritative_kyc = "NOT_STARTED"
+    try:
+        from database import get_user_kyc_status
+        kyc_record = get_user_kyc_status(user["email"], "payrent")
+        if kyc_record and kyc_record.get("status"):
+            authoritative_kyc = str(kyc_record["status"]).upper()
+    except Exception as e:
+        logger.warning(f"Error fetching authoritative KYC status in get_me for {user['email']}: {e}")
+        if user.get("kyc_status"):
+            authoritative_kyc = str(user["kyc_status"]).upper()
+
+    is_admin = user.get("role") in ("admin", "superadmin")
+    is_verified = bool(is_admin or authoritative_kyc == "APPROVED" or user.get("is_verified") is True)
+
     return {
         "id": user["email"],
         "email": user["email"],
@@ -2524,10 +2581,10 @@ def get_me(current_user_email: str = Depends(get_current_user_email)):
         "bio": user.get("bio", ""),
         "avatar": photo_url,
         "status": user.get("status", "active"),
-        "kycStatus": user.get("kyc_status", "APPROVED" if bool(user.get("verified", False) or user.get("is_verified", False) or str(user.get("status", "")).upper() in ("APPROVED", "ACTIVE")) else "NOT_STARTED"),
-        "verified": bool(user.get("verified", False) or user.get("is_verified", False) or str(user.get("status", "")).upper() in ("APPROVED", "ACTIVE")),
-        "isVerified": bool(user.get("verified", False) or user.get("is_verified", False) or str(user.get("status", "")).upper() in ("APPROVED", "ACTIVE")),
-        "is_verified": bool(user.get("verified", False) or user.get("is_verified", False) or str(user.get("status", "")).upper() in ("APPROVED", "ACTIVE"))
+        "kycStatus": "APPROVED" if is_admin else authoritative_kyc,
+        "verified": is_verified,
+        "isVerified": is_verified,
+        "is_verified": is_verified
     }
 
 @app.get("/api/auth/status")
@@ -8036,6 +8093,12 @@ def verify_razorpay_payment(data: VerifyRazorpayPaymentSchema, current_user_emai
 
     notify_booking_event(order["id"], "payment_verified")
 
+    try:
+        from delivery_dispatch_service import enqueue_order_for_dispatch
+        enqueue_order_for_dispatch(order["id"])
+    except Exception as dispatch_err:
+        logger.warning(f"Notice: Dispatch queue enqueue notice for order {order['id']}: {dispatch_err}")
+
     return {
         "success": True,
         "message": "Payment verified and booking activated successfully.",
@@ -8187,6 +8250,11 @@ async def razorpay_webhook_handler(request: Request):
                         razorpay_payment_id=razorpay_payment_id
                     )
                     notify_booking_event(order["id"], "payment_verified")
+                    try:
+                        from delivery_dispatch_service import enqueue_order_for_dispatch
+                        enqueue_order_for_dispatch(order["id"])
+                    except Exception as dispatch_err:
+                        logger.warning(f"Notice: Dispatch queue enqueue notice for order {order['id']}: {dispatch_err}")
             elif event in ("payment.failed", "payment.disputed"):
                 if order.get("payment_status") != "paid":
                     update_order_payment_status(
@@ -8859,6 +8927,22 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
         await websocket.close(code=4004, reason="Delivery not found.")
         return
 
+    # Check if connected client is the assigned delivery partner
+    account_type = str(payload.get("account_type") or "").strip().lower()
+    partner_id = str(payload.get("partner_id") or payload.get("sub") or "").strip()
+    if account_type == "delivery_partner":
+        from delivery_database import get_delivery_partner_by_id
+        partner_obj = get_delivery_partner_by_id(partner_id)
+        if not partner_obj or partner_obj.get("status") == "DELETED":
+            await websocket.close(code=4001, reason="Account deleted or unauthorized.")
+            return
+
+    is_assigned_partner = bool(
+        account_type == "delivery_partner"
+        and delivery.get("delivery_boy_id")
+        and str(delivery.get("delivery_boy_id")).strip() == partner_id
+    )
+
     order = None
     if delivery.get("booking_id"):
         try:
@@ -8883,7 +8967,7 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
     user_rec = get_user(user_email) or {}
     is_admin = user_rec.get("role") == "admin"
 
-    if user_email not in (customer_email, lender_email) and not is_admin:
+    if not is_assigned_partner and user_email not in (customer_email, lender_email) and not is_admin:
         await websocket.close(code=4003, reason="Not authorized to track this delivery.")
         return
 
@@ -13995,22 +14079,49 @@ def admin_notify_vendor(id: str, current_admin: dict = Depends(check_admin_user)
 
 @app.post("/api/admin/bookings/{id}/assign-delivery")
 def admin_assign_delivery(id: str, payload: AdminAssignDeliveryPayload, current_admin: dict = Depends(check_admin_user)):
-    from database import execute_query
+    from database import execute_query, fetch_one
+    from delivery_database import get_delivery_partner_by_id, is_mock_allowed
     now_str = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    
+    partner_id = payload.deliveryBoyId
+    partner_name = payload.deliveryBoyName or "Express Courier"
+    partner_phone = payload.deliveryBoyPhone or "+91 98765 43210"
+
+    # Validate partner if ID provided
+    if partner_id:
+        partner_rec = get_delivery_partner_by_id(partner_id)
+        if partner_rec:
+            if partner_rec.get("status") in ("SUSPENDED", "BLOCKED"):
+                raise HTTPException(status_code=400, detail="Cannot assign delivery: Partner account is suspended or blocked.")
+            partner_name = partner_rec.get("name") or partner_name
+            partner_phone = partner_rec.get("phone") or partner_phone
+        elif IS_PRODUCTION:
+            raise HTTPException(status_code=404, detail=f"Delivery partner #{partner_id} not found in database.")
+    elif not partner_id:
+        if IS_PRODUCTION:
+            raise HTTPException(status_code=400, detail="partnerId is required for delivery assignment in production mode.")
+        partner_id = f"db-{random.randint(1000,9999)}"
     
     execute_query("""
         UPDATE deliveries 
-        SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s, updated_at = %s
+        SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s, status = 'ASSIGNED', updated_at = %s
         WHERE booking_id = %s
-    """, (payload.deliveryBoyId or f"db-{random.randint(1000,9999)}", payload.deliveryBoyName or "Express Courier", payload.deliveryBoyPhone or "+91 98765 43210", now_str, id))
+    """, (partner_id, partner_name, partner_phone, now_str, id))
     
     execute_query("""
         INSERT INTO admin_logs (id, timestamp, user_name, action, module, ip_address)
         VALUES (%s, %s, %s, %s, %s, %s)
-    """, (f"l-{random.randint(100000, 999999)}", now_str, current_admin["full_name"], f"Assigned delivery boy {payload.deliveryBoyName} to booking {id}", "Orders", "127.0.0.1"))
+    """, (f"l-{random.randint(100000, 999999)}", now_str, current_admin["full_name"], f"Assigned delivery partner {partner_name} to booking {id}", "Orders", "127.0.0.1"))
     
-    broadcast_admin_event("booking.delivery_assigned", {"bookingId": id, "deliveryBoyName": payload.deliveryBoyName})
-    return {"success": True, "bookingId": id, "deliveryBoyName": payload.deliveryBoyName, "deliveryBoyPhone": payload.deliveryBoyPhone}
+    broadcast_admin_event("booking.delivery_assigned", {"bookingId": id, "deliveryBoyName": partner_name, "deliveryBoyId": partner_id})
+    return {"success": True, "bookingId": id, "deliveryBoyId": partner_id, "deliveryBoyName": partner_name, "deliveryBoyPhone": partner_phone}
+
+
+# ==============================================================================
+# PHASE 3B: ADMIN DISPATCH QUEUE & MANAGEMENT ENDPOINTS
+# Migrated to delivery_admin_dispatch_router.py (Slice 2)
+# ==============================================================================
+
 
 @app.post("/api/admin/bookings/{id}/cancel")
 def admin_cancel_booking(id: str, current_admin: dict = Depends(check_admin_user)):

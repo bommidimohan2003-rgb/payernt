@@ -20,11 +20,12 @@ async function fetchAuthProfile(token: string, cachedUser: User | null): Promise
     try {
       const profile = await api.getMe(token);
       if (!profile) return cachedUser;
+      const rawKyc = String((profile as any)?.kycStatus || (profile as any)?.kyc_status || "").toUpperCase();
       const isVerified = Boolean(
-        profile.isVerified ||
-        (profile as any)?.verified ||
-        ["approved", "active"].includes(String(profile.status || "").toLowerCase()) ||
-        ["approved", "verified"].includes(String((profile as any)?.kycStatus || (profile as any)?.kyc_status || "").toLowerCase())
+        profile.role === "admin" ||
+        rawKyc === "APPROVED" ||
+        rawKyc === "VERIFIED" ||
+        profile.isVerified === true
       );
       const loggedUser: User = {
         id: profile.email || profile.id || cachedUser?.id || token,
@@ -51,7 +52,7 @@ async function fetchAuthProfile(token: string, cachedUser: User | null): Promise
         status: profile.status || cachedUser?.status || "active",
         isVerified,
         verified: isVerified,
-        kycStatus: (profile as any)?.kycStatus || (profile as any)?.kyc_status || (isVerified ? "APPROVED" : "PENDING"),
+        kycStatus: rawKyc || (isVerified ? "APPROVED" : "NOT_STARTED"),
         panNumber: profile.panNumber || (profile as any)?.pan_number || cachedUser?.panNumber || "",
         panMasked: profile.panMasked || (profile as any)?.pan_masked || cachedUser?.panMasked || "",
         aadhaarMasked: profile.aadhaarMasked || profile.aadhaar_masked || cachedUser?.aadhaarMasked || "",

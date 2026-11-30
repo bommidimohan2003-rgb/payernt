@@ -144,7 +144,7 @@ export const authService = {
             "Administrator",
           email: response.data.email,
           phone: response.data.phone || "",
-          role: "admin",
+          role: response.data.role || "admin",
           status: response.data.status || "active",
           verified: true,
           avatar:
@@ -198,7 +198,7 @@ export const authService = {
             fullName: u.fullName || u.name || u.email?.split("@")[0] || "Administrator",
             email: u.email || "",
             phone: u.phone || "",
-            role: "admin",
+            role: u.role || "admin",
             status: u.status || "active",
             verified: true,
             avatar: u.profilePhotoUrl || u.profile_photo_url || u.avatar || "",
