@@ -549,7 +549,7 @@ export async function fetchAnalyticsData(range: DateRange, forceRefresh = false)
   // 6. User Metrics
   const renterCount = users.filter((u) => ["renter", "customer", "user"].includes((u.role || "").toLowerCase())).length;
   const vendorCount = users.filter((u) => ["vendor", "lender", "both"].includes((u.role || "").toLowerCase())).length;
-  const adminCount = users.filter((u) => (u.role || "").toLowerCase() === "admin").length;
+  const adminCount = users.filter((u) => ["admin", "superadmin"].includes((u.role || "").toLowerCase())).length;
 
   // 7. Delivery Metrics
   const deliveryRecords: DeliveryMetricItem[] = currentBookings.map((b) => {
@@ -691,7 +691,7 @@ export async function fetchAnalyticsData(range: DateRange, forceRefresh = false)
     tabTarget: "Finance",
   });
 
-  return {
+  const result: AnalyticsDataset = {
     range,
     kpis,
     bookingTrend,

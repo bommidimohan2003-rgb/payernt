@@ -227,7 +227,7 @@ export function Dashboard() {
 
   const pendingUsersList = useMemo(() => {
     return users.filter((u) => {
-      if (u.role === "admin") return false;
+      if (u.role === "admin" || u.role === "superadmin") return false;
       const s = String(u.status || "").toUpperCase();
       return (
         s === "PENDING" ||

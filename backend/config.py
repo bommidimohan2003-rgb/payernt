@@ -1,6 +1,6 @@
 import os
 from urllib.parse import urlparse
-from typing import List, Optional
+from typing import List, Optional, Dict
 from pydantic import BaseModel, Field, field_validator
 
 # Suppress uv hardlink warning by explicitly setting link mode to copy
@@ -193,6 +193,43 @@ class PayentSettings(BaseModel):
     google_client_id: str = Field(
         default=os.getenv("GOOGLE_CLIENT_ID", os.getenv("VITE_GOOGLE_CLIENT_ID", ""))
     )
+    stuck_threshold_minutes: int = Field(default=int(os.getenv("STUCK_THRESHOLD_MINUTES", "10")))
+    delivery_faq_categories: List[str] = Field(
+        default_factory=lambda: ["ONBOARDING", "EARNINGS", "DISPATCH_ORDERS", "GEAR_SAFETY", "APP_NAVIGATION", "GENERAL"]
+    )
+    delivery_issue_categories: List[str] = Field(
+        default_factory=lambda: ["PAYMENT", "GEAR_DAMAGE", "APP_ISSUE", "CUSTOMER_DISPUTE", "ACCIDENT", "OTHER"]
+    )
+    # KYC preset rejection reason codes
+    kyc_rejection_reasons: List[str] = Field(
+        default_factory=lambda: [
+            "blurry_or_unreadable_photo",
+            "name_mismatch",
+            "expired_document",
+            "missing_document",
+            "other",
+        ]
+    )
+    kyc_rejection_reason_sentences: Dict[str, str] = Field(
+        default_factory=lambda: {
+            "blurry_or_unreadable_photo": "Photo is blurry or unreadable",
+            "name_mismatch": "Name does not match official government records",
+            "expired_document": "Document has expired",
+            "missing_document": "Required document or page is missing",
+            "other": "Application details require correction",
+        }
+    )
+    # Earnings: max sane fee per delivery in paise (100 INR = 10000 paise)
+    max_delivery_fee_paise: int = Field(default=int(os.getenv("MAX_DELIVERY_FEE_PAISE", "100000")))
+    require_second_admin_for_payout: bool = Field(
+        default=os.getenv("REQUIRE_SECOND_ADMIN_FOR_PAYOUT", "false").lower() == "true"
+    )
+    # KYC Storage Settings
+    kyc_storage_backend: str = Field(default=os.getenv("KYC_STORAGE_BACKEND", "local").lower())
+    kyc_storage_dir: str = Field(default=os.getenv("KYC_STORAGE_DIR", "storage/kyc"))
+    kyc_s3_bucket: Optional[str] = Field(default=os.getenv("KYC_S3_BUCKET"))
+    kyc_s3_endpoint_url: Optional[str] = Field(default=os.getenv("KYC_S3_ENDPOINT_URL"))
+    kyc_s3_region: str = Field(default=os.getenv("KYC_S3_REGION", "ap-south-1"))
     allowed_origins: List[str] = Field(default_factory=lambda: _build_allowed_origins(_is_prod))
 
     @field_validator("jwt_algorithm")
@@ -298,6 +335,18 @@ SMTP_USER = settings.smtp_user
 SMTP_PASSWORD = settings.smtp_password
 SMTP_USE_TLS = settings.smtp_use_tls
 SMTP_USE_SSL = settings.smtp_use_ssl
+STUCK_THRESHOLD_MINUTES = settings.stuck_threshold_minutes
+DELIVERY_FAQ_CATEGORIES = settings.delivery_faq_categories
+DELIVERY_ISSUE_CATEGORIES = settings.delivery_issue_categories
+KYC_REJECTION_REASONS = settings.kyc_rejection_reasons
+KYC_REJECTION_REASON_SENTENCES = settings.kyc_rejection_reason_sentences
+MAX_DELIVERY_FEE_PAISE = settings.max_delivery_fee_paise
+REQUIRE_SECOND_ADMIN_FOR_PAYOUT = settings.require_second_admin_for_payout
+KYC_STORAGE_BACKEND = settings.kyc_storage_backend
+KYC_STORAGE_DIR = settings.kyc_storage_dir
+KYC_S3_BUCKET = settings.kyc_s3_bucket
+KYC_S3_ENDPOINT_URL = settings.kyc_s3_endpoint_url
+KYC_S3_REGION = settings.kyc_s3_region
 MAIL_FROM = settings.mail_from
 MAIL_FROM_NAME = settings.mail_from_name
 SMTP_TIMEOUT_SECONDS = settings.smtp_timeout_seconds
@@ -305,3 +354,118 @@ SMTP_TIMEOUT_SECONDS = settings.smtp_timeout_seconds
 FRONTEND_URL = settings.frontend_url
 GOOGLE_CLIENT_ID = settings.google_client_id
 ALLOWED_ORIGINS = settings.allowed_origins
+
+# ==============================================================================
+# PHASE 3B: STAGING ENVIRONMENT ISOLATION & VALIDATION HELPERS
+# ==============================================================================
+
+def mask_connection_target(target: Optional[str]) -> str:
+    """Safely masks host or database names to prevent secret leakage in logs."""
+    if not target or not target.strip():
+        return "[UNCONFIGURED]"
+    s = target.strip()
+    if len(s) <= 6:
+        return s[:2] + "***"
+    return s[:3] + "***" + s[-4:]
+
+
+def get_staging_db_config(staging_env_path: Optional[str] = None) -> dict:
+    """
+    Explicitly loads and validates dedicated staging database configuration.
+    Guarantees that staging never falls back to production credentials.
+    """
+    # 1. Locate staging env file
+    candidate_paths = [
+        staging_env_path,
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env.staging"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env.staging"),
+    ]
+    resolved_path = None
+    for p in candidate_paths:
+        if p and os.path.isfile(p):
+            resolved_path = p
+            break
+
+    raw_staging = {}
+    if resolved_path:
+        # Parse file without mutating global os.environ
+        try:
+            with open(resolved_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    raw_staging[k.strip()] = v.strip().strip("'\"")
+        except Exception as read_err:
+            raise RuntimeError(f"STAGING_CONFIG_READ_ERROR: Failed to read {resolved_path}: {read_err}")
+    else:
+        # Check explicit staging env vars if file is absent
+        if os.getenv("ENVIRONMENT") == "staging" or os.getenv("ENV") == "staging":
+            raw_staging = dict(os.environ)
+        else:
+            raise RuntimeError(
+                "STAGING_CONFIG_MISSING: Dedicated staging configuration file (.env.staging) not found. "
+                "Staging operations cannot run without an explicit staging environment."
+            )
+
+    # 2. Validate ENVIRONMENT == 'staging'
+    env_decl = str(raw_staging.get("ENVIRONMENT") or raw_staging.get("ENV") or "").lower().strip()
+    if env_decl in ("production", "prod"):
+        raise RuntimeError("STAGING_TARGET_DENIED: Environment is set to 'production'. Staging migrations cannot target production.")
+    if env_decl != "staging":
+        raise RuntimeError(f"STAGING_TARGET_DENIED: Expected ENVIRONMENT='staging', found '{env_decl}'.")
+
+    # 3. Resolve target host and database
+    s_url = raw_staging.get("STAGING_DATABASE_URL") or raw_staging.get("DATABASE_URL")
+    s_host = raw_staging.get("STAGING_TIDB_HOST") or raw_staging.get("TIDB_HOST")
+    s_port = int(raw_staging.get("STAGING_TIDB_PORT") or raw_staging.get("TIDB_PORT") or 4000)
+    s_user = raw_staging.get("STAGING_TIDB_USER") or raw_staging.get("TIDB_USER")
+    s_pass = raw_staging.get("STAGING_TIDB_PASSWORD") or raw_staging.get("TIDB_PASSWORD")
+    s_db = raw_staging.get("STAGING_TIDB_DATABASE") or raw_staging.get("TIDB_DATABASE")
+
+    if s_url and (not s_host or not s_user or not s_db):
+        try:
+            parsed = urlparse(s_url)
+            s_host = s_host or parsed.hostname
+            s_port = parsed.port or s_port
+            s_user = s_user or parsed.username
+            s_pass = s_pass or parsed.password
+            s_db = s_db or parsed.path.lstrip("/")
+        except Exception as pe:
+            raise RuntimeError(f"STAGING_URL_PARSE_ERROR: Failed to parse STAGING_DATABASE_URL: {pe}")
+
+    if not s_host or not s_host.strip():
+        raise RuntimeError("STAGING_CONFIG_INVALID: Missing staging database host (TIDB_HOST / STAGING_TIDB_HOST).")
+    if not s_db or not s_db.strip():
+        raise RuntimeError("STAGING_CONFIG_INVALID: Missing staging database name (TIDB_DATABASE / STAGING_TIDB_DATABASE).")
+
+    # 4. Denylist guard against production target
+    prod_denylist_dbs = {"payent_marketplace_db", "production", "prod", "main"}
+    if s_db.strip().lower() in prod_denylist_dbs:
+        raise RuntimeError(
+            f"PRODUCTION_TARGET_DENIED: Staging database '{s_db}' matches production database denylist. "
+            "Staging operations cannot target production databases."
+        )
+
+    # 5. Require explicit staging authorization flag
+    allow_flag = str(raw_staging.get("ALLOW_STAGING_MIGRATION") or "").lower().strip()
+    target_env = str(raw_staging.get("TARGET_STAGING_ENVIRONMENT") or "").lower().strip()
+    if allow_flag not in ("true", "1", "yes") and target_env != "staging":
+        raise RuntimeError(
+            "STAGING_AUTHORIZATION_MISSING: Staging operations require ALLOW_STAGING_MIGRATION=true "
+            "or TARGET_STAGING_ENVIRONMENT=staging in .env.staging."
+        )
+
+    return {
+        "host": s_host.strip(),
+        "port": s_port,
+        "user": (s_user or "").strip(),
+        "password": (s_pass or "").strip(),
+        "database": s_db.strip(),
+        "ssl": str(raw_staging.get("MYSQL_SSL", "true")).lower() in ("true", "1", "yes"),
+        "ssl_ca": raw_staging.get("TIDB_SSL_CA", ""),
+        "masked_host": mask_connection_target(s_host),
+        "masked_database": mask_connection_target(s_db),
+        "environment": "staging",
+    }

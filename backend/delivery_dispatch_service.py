@@ -983,6 +983,8 @@ def execute_delivery_step_progression(
             "metadata": {"notes": notes, "latitude": latitude, "longitude": longitude},
             "created_at": now_utc
         })
+    else:
+        raise HTTPException(status_code=503, detail="DATABASE_UNAVAILABLE")
 
     # Milestone mapping back to marketplace
     booking_id = delivery.get("booking_id")

@@ -36,7 +36,7 @@ import { adminWS } from "../services/websocket";
 import { ProfilePhoto } from "@/components/common/ProfilePhoto";
 
 export const isPendingUser = (u?: AdminUser | null): boolean => {
-  if (!u || u.role === "admin") return false;
+  if (!u || u.role === "admin" || u.role === "superadmin") return false;
   const s = String(u.status || "").toUpperCase();
   return (
     s === "PENDING" ||
@@ -382,7 +382,7 @@ export default function Users() {
         <span
           className={cn(
             "px-2.5 py-0.5 rounded text-[11px] font-mono font-bold  border inline-flex items-center gap-1",
-            row.role === "admin"
+            row.role === "admin" || row.role === "superadmin"
               ? "bg-[var(--admin-elevated)] text-[var(--admin-text)] border-[var(--admin-border)]"
               : row.role === "both"
               ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"

@@ -134,16 +134,39 @@ def create_admin_token() -> str:
     )
 
 
+def create_superadmin_token() -> str:
+    """Helper to create a superadmin access token."""
+    superadmin_email = "superadmin@payent.in"
+    MOCK_USERS[superadmin_email] = {
+        "email": superadmin_email,
+        "full_name": "Chief Superadmin",
+        "role": "superadmin",
+        "password_hash": hash_password("SuperSecurePass123!"),
+    }
+    return create_access_token(
+        data={"sub": superadmin_email, "role": "superadmin", "name": "Chief Superadmin"},
+        expires_delta=timedelta(hours=2)
+    )
+
+
 # ==============================================================================
 # 1. MIGRATION SCRIPT IDEMPOTENCY
 # ==============================================================================
 
 def test_migration_script_idempotency():
-    """Verifies that the Phase 3B migration runs safely and idempotently."""
-    res1 = run_phase3b_migration()
-    res2 = run_phase3b_migration()
-    # In sandbox without TiDB, gracefully returns False with in-memory fallback maintained
+    """Verifies that the Phase 3B migration runs safely and idempotently under staging validation."""
+    mock_staging_cfg = {
+        "environment": "staging",
+        "host": "gateway01.staging.tidbcloud.com",
+        "database": "payent_staging_db",
+        "user": "staging_user",
+        "password": "staging_password",
+    }
+    res1 = run_phase3b_migration(target_env="staging", confirm=True, dry_run=True, config_override=mock_staging_cfg)
+    res2 = run_phase3b_migration(target_env="staging", confirm=True, dry_run=True, config_override=mock_staging_cfg)
+    # Staging dry-run succeeds and behaves idempotently without opening network socket
     assert res1 == res2
+    assert res1 is True
 
 
 # ==============================================================================
@@ -606,22 +629,39 @@ def test_admin_dispatch_queue_and_actions():
     assert assign_resp.status_code == 200
     assert p1["is_busy"] is True
 
-    # 3. Admin reassigns from Partner 1 to Partner 2
-    reassign_resp = client.post(
+    # 3. Plain admin gets 403 on reassign (Superadmin only)
+    forbidden_reassign = client.post(
         f"/api/admin/delivery/jobs/{del_id}/reassign",
         json={"newPartnerId": "PAY-DEL-ADMIN-2", "reason": "Rider 1 bike breakdown"},
         headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    assert forbidden_reassign.status_code == 403
+
+    # Superadmin reassigns from Partner 1 to Partner 2
+    superadmin_token = create_superadmin_token()
+    reassign_resp = client.post(
+        f"/api/admin/delivery/jobs/{del_id}/reassign",
+        json={"newPartnerId": "PAY-DEL-ADMIN-2", "reason": "Rider 1 bike breakdown"},
+        headers={"Authorization": f"Bearer {superadmin_token}"}
     )
     assert reassign_resp.status_code == 200
     assert p1["is_busy"] is False  # Old partner released!
     assert p2["is_busy"] is True   # New partner locked!
     assert MOCK_DELIVERIES[del_id]["delivery_boy_id"] == "PAY-DEL-ADMIN-2"
 
-    # 4. Admin cancels delivery
-    cancel_resp = client.post(
+    # 4. Plain admin gets 403 on cancel (Superadmin only)
+    forbidden_cancel = client.post(
         f"/api/admin/delivery/jobs/{del_id}/cancel",
         json={"reason": "Customer cancelled booking"},
         headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    assert forbidden_cancel.status_code == 403
+
+    # Superadmin cancels delivery
+    cancel_resp = client.post(
+        f"/api/admin/delivery/jobs/{del_id}/cancel",
+        json={"reason": "Customer cancelled booking"},
+        headers={"Authorization": f"Bearer {superadmin_token}"}
     )
     assert cancel_resp.status_code == 200
     assert p2["is_busy"] is False  # Partner released upon cancellation!

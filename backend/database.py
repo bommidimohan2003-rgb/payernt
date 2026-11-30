@@ -64,10 +64,47 @@ def get_ssl_kwargs():
         return {"ssl": ctx}
     return {}
 
+def is_staging_db_test_allowed() -> bool:
+    """
+    Checks if staging real-database testing is explicitly permitted under pytest.
+    Strict guardrails:
+    1. ALLOW_STAGING_DB_TESTS must be 'true' or '1'.
+    2. os.environ.get("ENVIRONMENT") must be 'staging'.
+    3. The configured database name (MYSQL_DB) MUST contain 'staging'.
+    4. The configured database name MUST NOT be 'payent_marketplace_db' or contain 'marketplace' or any production name.
+    """
+    allow_flag = os.environ.get("ALLOW_STAGING_DB_TESTS", "").strip().lower() in ("true", "1")
+    if not allow_flag:
+        return False
+    env = (os.environ.get("ENVIRONMENT") or os.environ.get("ENV") or "").strip().lower()
+
+    try:
+        import config as _cfg
+        cfg_db = getattr(_cfg, "MYSQL_DB", None)
+    except Exception:
+        cfg_db = None
+    configured_db = (cfg_db or os.environ.get("MYSQL_DB") or os.environ.get("TIDB_DATABASE") or MYSQL_DB or "").strip().lower()
+
+    if env != "staging":
+        raise RuntimeError(
+            f"STAGING GUARDRAIL VIOLATION: Refusing to connect under test mode because ENVIRONMENT='{env}' is not 'staging'."
+        )
+    if "staging" not in configured_db:
+        raise RuntimeError(
+            f"STAGING GUARDRAIL VIOLATION: Refusing to connect under test mode because database name '{configured_db}' does not contain 'staging'."
+        )
+    if "marketplace" in configured_db or "payent_marketplace_db" in configured_db or "prod" in configured_db:
+        raise RuntimeError(
+            f"STAGING GUARDRAIL VIOLATION: Refusing to connect to production/marketplace database '{configured_db}' under test mode!"
+        )
+    return True
+
+
 def ensure_database_exists():
     """Ensure the target TiDB / MySQL database exists before table initialization."""
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
-        return
+        if not is_staging_db_test_allowed():
+            return
     global _last_db_failure_timestamp, _last_pool_failure_timestamp, _db_pool
     ssl_kwargs = get_ssl_kwargs()
     try:
@@ -109,7 +146,8 @@ _last_pool_failure_timestamp = 0.0
 def get_db_pool():
     global _db_pool, _last_pool_failure_timestamp
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
-        return None
+        if not is_staging_db_test_allowed():
+            return None
     if not HAS_POOLED_DB:
         return None
     if _db_pool is not None:
@@ -174,7 +212,8 @@ def prewarm_db_pool(count: int = 5):
 def get_db_connection():
     global _last_db_failure_timestamp
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
-        return None
+        if not is_staging_db_test_allowed():
+            return None
     pool = get_db_pool()
     if pool is not None:
         try:
@@ -213,7 +252,8 @@ def execute_query(query: str, params: tuple = (), retry: bool = True):
         conn = get_db_connection()
         if not conn:
             if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
-                return None
+                if not is_staging_db_test_allowed():
+                    return None
             now = dt.now(timezone.utc).timestamp()
             if _last_db_failure_timestamp > 0 and (now - _last_db_failure_timestamp) < 5.0:
                 return None
@@ -346,7 +386,8 @@ _db_initialized = False
 def init_db(force: bool = False):
     global _db_initialized, _last_db_failure_timestamp, _last_pool_failure_timestamp, _db_pool
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
-        return
+        if not is_staging_db_test_allowed():
+            return
     if _db_initialized and not force:
         return
     # Fast connectivity probe to avoid blocking on 100+ DDL retries when database is unavailable

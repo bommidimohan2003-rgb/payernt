@@ -5,10 +5,12 @@ in-memory fallback state for Delivery Partner registration, credentials, KYC, an
 """
 
 import os
+import json
 import secrets
 import logging
 from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional, Tuple
+from fastapi import HTTPException, status
 
 from database import (
     get_db_connection,
@@ -26,6 +28,12 @@ MOCK_DELIVERY_PARTNERS: Dict[str, Dict[str, Any]] = {}
 MOCK_DELIVERY_PARTNER_CREDENTIALS: Dict[str, Dict[str, Any]] = {}
 MOCK_DELIVERY_PARTNER_KYC: Dict[str, Dict[str, Any]] = {}
 MOCK_DELIVERY_PARTNER_DOCUMENTS: Dict[str, Dict[str, Any]] = {}
+MOCK_DELIVERY_PARTNER_AUDIT_LOGS: List[Dict[str, Any]] = []
+MOCK_DELIVERY_AGENT_ISSUES: Dict[str, Dict[str, Any]] = {}
+MOCK_DELIVERY_AGENT_ISSUE_MESSAGES: List[Dict[str, Any]] = []
+MOCK_DELIVERY_FAQS: Dict[str, Dict[str, Any]] = {}
+MOCK_DELIVERY_PAYOUT_SETTINGS: List[Dict[str, Any]] = []
+MOCK_DELIVERY_EARNINGS: Dict[str, Dict[str, Any]] = {}
 
 def get_utc_now_iso() -> str:
     """Returns current UTC timestamp in ISO 8601 format."""
@@ -35,20 +43,20 @@ def get_utc_now_iso() -> str:
 def is_mock_allowed() -> bool:
     """
     Determines if in-memory mock fallback is permitted.
-    STRICT SECURITY RULE: In production mode, mock fallback is completely disabled
-    unless explicit testing flags are configured. Production database failures must
-    fail safely with controlled errors rather than falling back to unverified in-memory state.
+    STRICT SECURITY RULE: Mock fallback is allowed ONLY under pytest or testing harnesses.
+    In development, staging, or production, a database failure must fail safely (e.g. 500/503)
+    and never fall back to mock data.
     """
+    if os.environ.get("ALLOW_STAGING_DB_TESTS", "").strip().lower() in ("true", "1"):
+        try:
+            from database import is_staging_db_test_allowed
+            if is_staging_db_test_allowed():
+                return False
+        except Exception:
+            raise
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
         return True
-    try:
-        from config import IS_PRODUCTION
-        if IS_PRODUCTION:
-            from config import settings
-            return getattr(settings, "allow_production_testing", False)
-    except Exception:
-        pass
-    return True
+    return False
 
 
 # ==============================================================================
@@ -61,7 +69,12 @@ def init_delivery_tables():
     Safe, idempotent, and non-destructive.
     """
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESTING"):
-        return
+        try:
+            from database import is_staging_db_test_allowed
+            if not is_staging_db_test_allowed():
+                return
+        except Exception:
+            return
 
     # Probe connectivity
     probe_conn = get_db_connection()
@@ -157,6 +170,106 @@ def init_delivery_tables():
         """)
         add_index_safely("delivery_partner_documents", "idx_del_docs_partner", "partner_id")
         add_index_safely("delivery_partner_documents", "idx_del_docs_type", "partner_id, document_type")
+
+        # 5. delivery_partner_admin_audit_logs
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_partner_admin_audit_logs (
+                id VARCHAR(255) PRIMARY KEY,
+                partner_id VARCHAR(255) NOT NULL,
+                admin_email VARCHAR(255) NOT NULL,
+                action VARCHAR(50) NOT NULL,
+                reason TEXT NULL,
+                metadata JSON NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_partner_admin_audit_logs", "idx_del_audit_partner_created", "partner_id, created_at")
+
+        # 6. delivery_agent_issues
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_agent_issues (
+                id VARCHAR(64) PRIMARY KEY,
+                partner_id VARCHAR(64) NOT NULL,
+                delivery_id VARCHAR(64) NULL,
+                category VARCHAR(64) NOT NULL,
+                priority VARCHAR(32) NOT NULL DEFAULT 'MEDIUM',
+                status VARCHAR(32) NOT NULL DEFAULT 'OPEN',
+                subject VARCHAR(255) NOT NULL,
+                description TEXT NOT NULL,
+                assigned_admin VARCHAR(128) NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                resolved_at DATETIME(3) NULL
+            )
+        """)
+        add_index_safely("delivery_agent_issues", "idx_del_issues_status_pri_dt", "status, priority, created_at")
+        add_index_safely("delivery_agent_issues", "idx_del_issues_partner_dt", "partner_id, created_at")
+        add_index_safely("delivery_agent_issues", "idx_del_issues_delivery_id", "delivery_id")
+
+        # 7. delivery_agent_issue_messages
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_agent_issue_messages (
+                id VARCHAR(64) PRIMARY KEY,
+                issue_id VARCHAR(64) NOT NULL,
+                author_type VARCHAR(32) NOT NULL,
+                author_id VARCHAR(128) NOT NULL,
+                body TEXT NOT NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_agent_issue_messages", "idx_del_issue_msgs_issue_dt", "issue_id, created_at")
+
+        # 8. delivery_faqs
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_faqs (
+                id VARCHAR(64) PRIMARY KEY,
+                category VARCHAR(64) NOT NULL,
+                question VARCHAR(255) NOT NULL,
+                answer TEXT NOT NULL,
+                sort_order INT NOT NULL DEFAULT 0,
+                is_published TINYINT NOT NULL DEFAULT 1,
+                language VARCHAR(10) NOT NULL DEFAULT 'en',
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_faqs", "idx_del_faqs_pub_cat_sort", "is_published, category, sort_order")
+
+        # 9. delivery_payout_settings
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_payout_settings (
+                id VARCHAR(64) PRIMARY KEY,
+                outbound_fee_paise INT NOT NULL,
+                return_fee_paise INT NOT NULL,
+                currency VARCHAR(3) NOT NULL DEFAULT 'INR',
+                is_active TINYINT NOT NULL DEFAULT 1,
+                created_by VARCHAR(128) NOT NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_payout_settings", "idx_payout_settings_active", "is_active")
+
+        # 10. delivery_earnings
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_earnings (
+                id VARCHAR(64) PRIMARY KEY,
+                partner_id VARCHAR(64) NOT NULL,
+                delivery_id VARCHAR(64) NOT NULL,
+                delivery_type VARCHAR(32) NOT NULL,
+                amount_paise INT NOT NULL,
+                status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+                settings_id VARCHAR(64) NOT NULL,
+                accrued_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                approved_by VARCHAR(128) NULL,
+                approved_at DATETIME(3) NULL,
+                paid_at DATETIME(3) NULL,
+                paid_reference VARCHAR(100) NULL,
+                void_reason VARCHAR(255) NULL,
+                UNIQUE KEY uq_delivery_earnings_delivery_id (delivery_id)
+            )
+        """)
+        add_index_safely("delivery_earnings", "idx_del_earn_partner_status", "partner_id, status")
+        add_index_safely("delivery_earnings", "idx_del_earn_status_accrued", "status, accrued_at")
 
         logger.info("Delivery Partner relational tables successfully verified in TiDB.")
     except Exception as e:
@@ -332,6 +445,147 @@ def update_delivery_partner(partner_id: str, updates: Dict[str, Any]) -> Optiona
             raise RuntimeError(f"DATABASE_WRITE_FAILED: {e}")
 
     return get_delivery_partner_by_id(clean_id)
+
+
+def escape_like_clause(val: str) -> str:
+    """Escapes SQL LIKE wildcard characters for parameterized queries."""
+    return val.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
+def list_delivery_partners(
+    limit: int = 20,
+    offset: int = 0,
+    q: Optional[str] = None,
+    status: Optional[str] = None,
+    kyc_status: Optional[str] = None,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """
+    Lists delivery partners with server-side pagination, search, and filters.
+    Hides 'DELETED' partners by default; shows them only when explicitly requested via status='DELETED'.
+    All LIKE queries use escaped wildcards and strict query parameterization.
+    """
+    limit = max(1, min(int(limit), 100))
+    offset = max(0, int(offset))
+
+    # Build DB SQL
+    where_clauses = []
+    params: List[Any] = []
+
+    # 1. DELETED visibility & Status filter
+    if status and status.strip():
+        st = status.strip().upper()
+        where_clauses.append("p.status = %s")
+        params.append(st)
+    else:
+        # Default: hide DELETED partners
+        where_clauses.append("p.status != 'DELETED'")
+
+    # 2. KYC status filter
+    if kyc_status and kyc_status.strip():
+        kst = kyc_status.strip().upper()
+        if kst in ("SUBMITTED", "UNDER_REVIEW", "PENDING"):
+            where_clauses.append("k.status IN ('SUBMITTED', 'UNDER_REVIEW')")
+        else:
+            where_clauses.append("k.status = %s")
+            params.append(kst)
+
+    # 3. Search query q (ID, name, phone, email) with escaped wildcards
+    if q and q.strip():
+        escaped_q = escape_like_clause(q.strip())
+        pattern = f"%{escaped_q}%"
+        where_clauses.append(
+            "(p.id LIKE %s ESCAPE '\\\\' OR p.name LIKE %s ESCAPE '\\\\' OR p.phone LIKE %s ESCAPE '\\\\' OR p.email LIKE %s ESCAPE '\\\\')"
+        )
+        params.extend([pattern, pattern, pattern, pattern])
+
+    where_sql = " AND ".join(where_clauses) if where_clauses else "1=1"
+
+    data_query = f"""
+        SELECT p.id, p.name, p.email, p.phone, p.vehicle_type, p.vehicle_registration_number,
+               p.status, p.is_online, p.is_busy, p.created_at, p.updated_at,
+               COALESCE(k.status, 'NOT_STARTED') AS kyc_status
+        FROM delivery_partners p
+        LEFT JOIN delivery_partner_kyc k ON p.id = k.partner_id
+        WHERE {where_sql}
+        ORDER BY p.created_at DESC
+        LIMIT %s OFFSET %s
+    """
+    count_query = f"""
+        SELECT COUNT(*) as total
+        FROM delivery_partners p
+        LEFT JOIN delivery_partner_kyc k ON p.id = k.partner_id
+        WHERE {where_sql}
+    """
+
+    try:
+        total_row = fetch_one(count_query, tuple(params))
+        total_count = total_row.get("total", 0) if total_row else 0
+
+        data_params = list(params) + [limit, offset]
+        rows = fetch_all(data_query, tuple(data_params)) or []
+        if rows or not is_mock_allowed():
+            return rows, total_count
+    except Exception as e:
+        logger.warning(f"Database list_delivery_partners error: {e}")
+        if not is_mock_allowed():
+            raise RuntimeError("DATABASE_UNAVAILABLE")
+
+    # In-memory mock fallback (TESTING/PYTEST ONLY)
+    if is_mock_allowed():
+        matched = []
+        for pid, p in MOCK_DELIVERY_PARTNERS.items():
+            k = MOCK_DELIVERY_PARTNER_KYC.get(pid, {})
+            p_status = (p.get("status") or "REGISTERED").upper()
+            k_status = (k.get("status") or "NOT_STARTED").upper()
+
+            # Status filter
+            if status and status.strip():
+                if p_status != status.strip().upper():
+                    continue
+            else:
+                if p_status == "DELETED":
+                    continue
+
+            # KYC status filter
+            if kyc_status and kyc_status.strip():
+                kst = kyc_status.strip().upper()
+                if kst in ("SUBMITTED", "UNDER_REVIEW", "PENDING"):
+                    if k_status not in ("SUBMITTED", "UNDER_REVIEW"):
+                        continue
+                elif k_status != kst:
+                    continue
+
+            # Search query
+            if q and q.strip():
+                q_lower = q.strip().lower()
+                id_match = q_lower in (p.get("id") or "").lower()
+                name_match = q_lower in (p.get("name") or "").lower()
+                phone_match = q_lower in (p.get("phone") or "").lower()
+                email_match = q_lower in (p.get("email") or "").lower()
+                if not (id_match or name_match or phone_match or email_match):
+                    continue
+
+            item = {
+                "id": p.get("id"),
+                "name": p.get("name"),
+                "email": p.get("email"),
+                "phone": p.get("phone"),
+                "vehicle_type": p.get("vehicle_type"),
+                "vehicle_registration_number": p.get("vehicle_registration_number"),
+                "status": p_status,
+                "is_online": bool(p.get("is_online", False)),
+                "is_busy": bool(p.get("is_busy", False)),
+                "created_at": p.get("created_at"),
+                "updated_at": p.get("updated_at"),
+                "kyc_status": k_status,
+            }
+            matched.append(item)
+
+        matched.sort(key=lambda x: str(x.get("created_at") or ""), reverse=True)
+        total = len(matched)
+        return matched[offset : offset + limit], total
+
+    return [], 0
 
 
 # ==============================================================================
@@ -726,8 +980,8 @@ def check_delivery_partner_eligibility(partner_id: str) -> Tuple[bool, str, Opti
     if not partner:
         return False, "Delivery partner account not found.", None
 
-    if partner.get("status") in ("SUSPENDED", "BLOCKED"):
-        return False, f"Account is {partner.get('status').lower()}. Access restricted.", partner
+    if partner.get("status") in ("SUSPENDED", "BLOCKED", "DELETED"):
+        return False, f"Account is {partner.get('status')}. Access restricted.", partner
 
     kyc = get_partner_kyc(partner_id)
     if not kyc or kyc.get("status") != "APPROVED":
@@ -741,6 +995,480 @@ def check_delivery_partner_eligibility(partner_id: str) -> Tuple[bool, str, Opti
         return False, f"Partner account is not active (current status: {partner.get('status')}).", partner
 
     return True, "Partner is fully verified and eligible.", partner
+
+
+# ==============================================================================
+# AUDIT LOGGING & SOFT DELETE OPERATIONS
+# ==============================================================================
+
+def record_admin_audit_log(
+    partner_id: str,
+    admin_email: str,
+    action: str,
+    reason: Optional[str] = None,
+    metadata: Optional[Dict[str, Any]] = None,
+) -> None:
+    """
+    Records an administrative audit log entry with DATETIME(3) precision.
+    Gracefully handles absence of the audit table on database without breaking operations.
+    """
+    clean_pid = (partner_id or "").strip()
+    clean_email = (admin_email or "").strip().lower()
+    log_id = f"AUD-{secrets.token_hex(12)}"
+    now = datetime.now(timezone.utc)
+
+    if is_mock_allowed():
+        MOCK_DELIVERY_PARTNER_AUDIT_LOGS.append({
+            "id": log_id,
+            "partner_id": clean_pid,
+            "admin_email": clean_email,
+            "action": action,
+            "reason": reason,
+            "metadata": metadata or {},
+            "created_at": now.isoformat(),
+        })
+        return
+
+    try:
+        meta_json = json.dumps(metadata) if metadata else None
+        execute_query(
+            """
+            INSERT INTO delivery_partner_admin_audit_logs
+            (id, partner_id, admin_email, action, reason, metadata, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (log_id, clean_pid, clean_email, action, reason, meta_json, now.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]),
+        )
+    except Exception as e:
+        logger.error(f"Error inserting admin audit log for {action} on {clean_pid}: {e}", exc_info=True)
+
+
+def soft_delete_delivery_partner(
+    partner_id: str,
+    admin_email: str,
+    reason: str,
+) -> Dict[str, Any]:
+    """
+    Executes an atomic soft delete and PII anonymization of a delivery partner:
+    - Row-locked SELECT ... FOR UPDATE inside a single transaction.
+    - Re-checks is_busy and ACCEPTED assignments on non-terminal deliveries (409 if any).
+    - Automatically cancels any OFFERED broadcast assignments inside the transaction.
+    - Anonymizes delivery_partners (name, email, phone, vehicle reg, location cleared, status=DELETED).
+    - Clears credentials (password_hash, setup_token, lockout).
+    - Clears KYC (bank_ifsc_code, bank_account_holder_name, masked numbers, rejection_reason).
+    - Clears documents (files deleted from disk, DB fields set to DELETED).
+    - Anonymizes deliveries denormalized fields (delivery_boy_name='Deleted Partner', delivery_boy_phone=NULL).
+    - Anonymizes notifications (audience_role='DELIVERY_PARTNER' recipient anonymized, phone/email redacted from message).
+    - Clears location/free-text keys (latitude, longitude, notes) from delivery_status_history metadata for actor_id=partner.
+    - Records admin audit log with no deleted PII.
+    """
+    clean_id = (partner_id or "").strip()
+    clean_admin = (admin_email or "").strip().lower()
+    clean_reason = (reason or "").strip()
+    if not clean_reason:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A mandatory deletion reason is required.")
+
+    if is_mock_allowed():
+        partner = MOCK_DELIVERY_PARTNERS.get(clean_id)
+        if not partner:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery partner not found.")
+        if partner.get("status") == "DELETED":
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Delivery partner is already deleted.")
+
+        # 1. Re-check is_busy
+        if partner.get("is_busy"):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot delete partner: active delivery currently in progress.")
+
+        # 2. Re-check ACCEPTED assignments on non-terminal deliveries
+        try:
+            from delivery_dispatch_service import MOCK_ASSIGNMENTS
+        except ImportError:
+            MOCK_ASSIGNMENTS = {}
+        try:
+            from database import MOCK_DELIVERIES, MOCK_NOTIFICATIONS
+        except ImportError:
+            MOCK_DELIVERIES = {}
+            MOCK_NOTIFICATIONS = {}
+
+        for asgn in list(MOCK_ASSIGNMENTS.values()):
+            if asgn.get("partner_id") == clean_id and asgn.get("status") == "ACCEPTED":
+                del_id = asgn.get("delivery_id")
+                deliv = MOCK_DELIVERIES.get(del_id) if del_id else None
+                if deliv is None or deliv.get("status") not in ("DELIVERED", "CANCELLED", "RETURNED"):
+                    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot delete partner: has accepted assignments on active deliveries.")
+
+        for d in list(MOCK_DELIVERIES.values()):
+            if d.get("delivery_boy_id") == clean_id and d.get("status") not in ("DELIVERED", "CANCELLED", "RETURNED"):
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot delete partner: active deliveries exist.")
+
+        # 3. Cancel any OFFERED broadcast assignments inside the transaction
+        now_iso = get_utc_now_iso()
+        for asgn in list(MOCK_ASSIGNMENTS.values()):
+            if asgn.get("partner_id") == clean_id and asgn.get("status") == "OFFERED":
+                asgn["status"] = "CANCELLED"
+                asgn["updated_at"] = now_iso
+
+        # 4. Anonymize partner record
+        orig_name = partner.get("name") or ""
+        orig_email = partner.get("email") or ""
+        orig_phone = partner.get("phone") or ""
+        anonymized_email = f"deleted_{clean_id}@anonymized.local"
+        anonymized_phone = f"+00000000_{clean_id}"
+
+        partner.update({
+            "status": "DELETED",
+            "name": "Deleted Partner",
+            "email": anonymized_email,
+            "phone": anonymized_phone,
+            "vehicle_registration_number": None,
+            "current_latitude": None,
+            "current_longitude": None,
+            "is_online": False,
+            "is_busy": False,
+            "updated_at": now_iso,
+        })
+
+        # 5. Clear credentials
+        if clean_id in MOCK_DELIVERY_PARTNER_CREDENTIALS:
+            MOCK_DELIVERY_PARTNER_CREDENTIALS[clean_id].update({
+                "password_hash": None,
+                "setup_token": None,
+                "setup_token_expires_at": None,
+                "lockout_until": None,
+                "updated_at": now_iso,
+            })
+
+        # 6. Clear KYC sensitive fields and rejection_reason, set status = DELETED
+        if clean_id in MOCK_DELIVERY_PARTNER_KYC:
+            MOCK_DELIVERY_PARTNER_KYC[clean_id].update({
+                "status": "DELETED",
+                "pan_number_masked": None,
+                "aadhaar_number_masked": None,
+                "driving_license_number_masked": None,
+                "bank_account_number_masked": None,
+                "bank_ifsc_code": None,
+                "bank_account_holder_name": None,
+                "rejection_reason": None,
+                "updated_at": now_iso,
+            })
+
+        # 7. Clear documents & delete files on disk (log failures)
+        try:
+            from kyc_storage import get_kyc_storage
+            get_kyc_storage().delete_partner_files(clean_id)
+        except Exception as ke:
+            logger.warning(f"Notice: kyc_storage file deletion error for {clean_id}: {ke}")
+
+        for doc in list(MOCK_DELIVERY_PARTNER_DOCUMENTS.values()):
+            if doc.get("partner_id") == clean_id:
+                path = doc.get("document_storage_path")
+                if path and os.path.exists(path):
+                    try:
+                        os.remove(path)
+                    except Exception as fe:
+                        logger.error(f"Failed to remove document file on disk ({path}): {fe}")
+                doc.update({
+                    "document_file_name": "DELETED",
+                    "document_hash": "DELETED",
+                    "document_storage_path": "DELETED",
+                    "updated_at": now_iso,
+                })
+
+        # 8. Anonymize deliveries denormalized fields
+        for d in list(MOCK_DELIVERIES.values()):
+            if d.get("delivery_boy_id") == clean_id:
+                d["delivery_boy_name"] = "Deleted Partner"
+                d["delivery_boy_phone"] = None
+
+        # 9. Anonymize notifications (scrub email, phone, and name)
+        for n in list(MOCK_NOTIFICATIONS.values()):
+            if n.get("audience_role") == "DELIVERY_PARTNER":
+                if n.get("user_email") in (orig_email, clean_id):
+                    n["user_email"] = f"deleted_partner_{clean_id}@anonymized.local"
+                msg = n.get("message") or ""
+                title = n.get("title") or ""
+                if orig_phone:
+                    msg = msg.replace(orig_phone, "[REDACTED]")
+                    title = title.replace(orig_phone, "[REDACTED]")
+                if orig_email:
+                    msg = msg.replace(orig_email, "[REDACTED]")
+                    title = title.replace(orig_email, "[REDACTED]")
+                if orig_name and orig_name != "Deleted Partner":
+                    msg = msg.replace(orig_name, "[REDACTED]")
+                    title = title.replace(orig_name, "[REDACTED]")
+                n["message"] = msg
+                n["title"] = title
+
+        # 10. Clear location/free-text keys from delivery_status_history metadata
+        try:
+            from delivery_dispatch_service import MOCK_STATUS_HISTORY
+            for h in MOCK_STATUS_HISTORY:
+                if h.get("actor_id") == clean_id and isinstance(h.get("metadata"), dict):
+                    h["metadata"].pop("notes", None)
+                    h["metadata"].pop("latitude", None)
+                    h["metadata"].pop("longitude", None)
+        except Exception:
+            pass
+
+        # 11. Revoke active tokens in token store
+        try:
+            from database import revoke_token
+            revoke_token(f"partner_del_{clean_id}", clean_id, int(datetime.now(timezone.utc).timestamp()) + 86400)
+        except Exception:
+            pass
+
+        # 12. Scrub delivery_agent_issues and delivery_agent_issue_messages for deleted partner
+        for issue in MOCK_DELIVERY_AGENT_ISSUES.values():
+            if issue.get("partner_id") == clean_id:
+                issue["subject"] = "[Removed]"
+                issue["description"] = "[Removed]"
+                issue["updated_at"] = now_iso
+
+        for msg in MOCK_DELIVERY_AGENT_ISSUE_MESSAGES:
+            if msg.get("author_type") == "PARTNER" and msg.get("author_id") == clean_id:
+                msg["body"] = "[Removed]"
+
+        # 13. Record audit log (contains no deleted PII)
+        record_admin_audit_log(
+            partner_id=clean_id,
+            admin_email=clean_admin,
+            action="DELETE_PARTNER",
+            reason=clean_reason,
+            metadata={"partner_id": clean_id},
+        )
+
+        return {
+            "partner_id": clean_id,
+            "status": "DELETED",
+        }
+
+    # DB mode
+    conn = get_db_connection()
+    if not conn:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Database unavailable.")
+
+    try:
+        conn.autocommit(False)
+        with conn.cursor() as cursor:
+            # 1. SELECT FOR UPDATE
+            cursor.execute("SELECT * FROM delivery_partners WHERE id = %s FOR UPDATE", (clean_id,))
+            partner = cursor.fetchone()
+            if not partner:
+                conn.rollback()
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery partner not found.")
+            if partner.get("status") == "DELETED":
+                conn.rollback()
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Delivery partner is already deleted.")
+
+            # 2. Re-check is_busy
+            if partner.get("is_busy"):
+                conn.rollback()
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot delete partner: active delivery currently in progress.")
+
+            # 3. Re-check ACCEPTED assignments on non-terminal deliveries
+            cursor.execute("""
+                SELECT da.id FROM delivery_assignments da
+                LEFT JOIN deliveries d ON da.delivery_id = d.id
+                WHERE da.partner_id = %s AND da.status = 'ACCEPTED'
+                AND (d.status IS NULL OR d.status NOT IN ('DELIVERED', 'CANCELLED', 'RETURNED'))
+            """, (clean_id,))
+            if cursor.fetchone():
+                conn.rollback()
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot delete partner: has accepted assignments on active deliveries.")
+
+            # 4. Check deliveries for active jobs
+            cursor.execute("""
+                SELECT id FROM deliveries 
+                WHERE delivery_boy_id = %s AND status NOT IN ('DELIVERED', 'CANCELLED', 'RETURNED')
+            """, (clean_id,))
+            if cursor.fetchone():
+                conn.rollback()
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot delete partner: active deliveries exist.")
+
+            # 5. Cancel any OFFERED assignments
+            now_iso = get_utc_now_iso()
+            cursor.execute("""
+                UPDATE delivery_assignments 
+                SET status = 'CANCELLED', updated_at = %s 
+                WHERE partner_id = %s AND status = 'OFFERED'
+            """, (now_iso, clean_id))
+
+            # 6. Anonymize delivery_partners record
+            orig_name = partner.get("name") or ""
+            orig_email = partner.get("email") or ""
+            orig_phone = partner.get("phone") or ""
+            anonymized_email = f"deleted_{clean_id}@anonymized.local"
+            anonymized_phone = f"+00000000_{clean_id}"
+
+            cursor.execute("""
+                UPDATE delivery_partners
+                SET status = 'DELETED',
+                    name = 'Deleted Partner',
+                    email = %s,
+                    phone = %s,
+                    vehicle_registration_number = NULL,
+                    current_latitude = NULL,
+                    current_longitude = NULL,
+                    is_online = FALSE,
+                    is_busy = FALSE,
+                    updated_at = %s
+                WHERE id = %s
+            """, (anonymized_email, anonymized_phone, now_iso, clean_id))
+
+            # 7. Clear credentials
+            cursor.execute("""
+                UPDATE delivery_partner_credentials
+                SET password_hash = NULL,
+                    setup_token = NULL,
+                    setup_token_expires_at = NULL,
+                    lockout_until = NULL,
+                    updated_at = %s
+                WHERE partner_id = %s
+            """, (now_iso, clean_id))
+
+            # 8. Clear KYC sensitive fields and rejection_reason, set status = DELETED
+            cursor.execute("""
+                UPDATE delivery_partner_kyc
+                SET status = 'DELETED',
+                    pan_number_masked = NULL,
+                    aadhaar_number_masked = NULL,
+                    driving_license_number_masked = NULL,
+                    bank_account_number_masked = NULL,
+                    bank_ifsc_code = NULL,
+                    bank_account_holder_name = NULL,
+                    rejection_reason = NULL,
+                    updated_at = %s
+                WHERE partner_id = %s
+            """, (now_iso, clean_id))
+
+            # 9. Clean documents on disk & in DB (log file removal failures)
+            try:
+                from kyc_storage import get_kyc_storage
+                get_kyc_storage().delete_partner_files(clean_id)
+            except Exception as ke:
+                logger.warning(f"Notice: kyc_storage file deletion error for {clean_id}: {ke}")
+
+            cursor.execute("SELECT id, document_storage_path FROM delivery_partner_documents WHERE partner_id = %s", (clean_id,))
+            docs = cursor.fetchall() or []
+            for doc in docs:
+                path = doc.get("document_storage_path")
+                if path and os.path.exists(path):
+                    try:
+                        os.remove(path)
+                    except Exception as fe:
+                        logger.error(f"Failed to remove document file on disk ({path}): {fe}")
+            cursor.execute("""
+                UPDATE delivery_partner_documents
+                SET document_file_name = 'DELETED',
+                    document_hash = 'DELETED',
+                    document_storage_path = 'DELETED',
+                    updated_at = %s
+                WHERE partner_id = %s
+            """, (now_iso, clean_id))
+
+            # 10. Anonymize deliveries denormalized fields
+            cursor.execute("""
+                UPDATE deliveries
+                SET delivery_boy_name = 'Deleted Partner',
+                    delivery_boy_phone = NULL
+                WHERE delivery_boy_id = %s
+            """, (clean_id,))
+
+            # 11. Anonymize notifications (scrub email, phone, and name from message and title)
+            orig_name = partner.get("name") or ""
+            cursor.execute("""
+                UPDATE notifications
+                SET user_email = %s
+                WHERE audience_role = 'DELIVERY_PARTNER' AND (user_email = %s OR user_email = %s)
+            """, (f"deleted_partner_{clean_id}@anonymized.local", orig_email, clean_id))
+
+            if orig_phone:
+                cursor.execute("""
+                    UPDATE notifications
+                    SET message = REPLACE(message, %s, '[REDACTED]'),
+                        title = REPLACE(title, %s, '[REDACTED]')
+                    WHERE audience_role = 'DELIVERY_PARTNER'
+                """, (orig_phone, orig_phone))
+            if orig_email:
+                cursor.execute("""
+                    UPDATE notifications
+                    SET message = REPLACE(message, %s, '[REDACTED]'),
+                        title = REPLACE(title, %s, '[REDACTED]')
+                    WHERE audience_role = 'DELIVERY_PARTNER'
+                """, (orig_email, orig_email))
+            if orig_name and orig_name != "Deleted Partner":
+                cursor.execute("""
+                    UPDATE notifications
+                    SET message = REPLACE(message, %s, '[REDACTED]'),
+                        title = REPLACE(title, %s, '[REDACTED]')
+                    WHERE audience_role = 'DELIVERY_PARTNER'
+                """, (orig_name, orig_name))
+
+            # 12. Scrub location/free-text keys from delivery_status_history
+            try:
+                cursor.execute("""
+                    UPDATE delivery_status_history
+                    SET metadata = JSON_REMOVE(metadata, '$.notes', '$.latitude', '$.longitude')
+                    WHERE actor_id = %s AND metadata IS NOT NULL
+                """, (clean_id,))
+            except Exception as je:
+                logger.warning(f"Notice: JSON_REMOVE on delivery_status_history metadata: {je}")
+
+            # 13. Scrub delivery_agent_issues and delivery_agent_issue_messages for deleted partner
+            try:
+                cursor.execute("""
+                    UPDATE delivery_agent_issues
+                    SET subject = '[Removed]', description = '[Removed]', updated_at = %s
+                    WHERE partner_id = %s
+                """, (now_iso, clean_id))
+
+                cursor.execute("""
+                    UPDATE delivery_agent_issue_messages
+                    SET body = '[Removed]'
+                    WHERE author_type = 'PARTNER' AND author_id = %s
+                """, (clean_id,))
+            except Exception as ie:
+                logger.warning(f"Notice: scrubbing agent issues on delete: {ie}")
+
+            # 14. Audit log written INSIDE the delete transaction (if insert fails, delete rolls back)
+            audit_id = f"AUD-{secrets.token_hex(12)}"
+            cursor.execute(
+                """
+                INSERT INTO delivery_partner_admin_audit_logs
+                (id, partner_id, admin_email, action, reason, metadata, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    audit_id,
+                    clean_id,
+                    clean_admin,
+                    "DELETE_PARTNER",
+                    clean_reason,
+                    json.dumps({"partner_id": clean_id}),
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+                ),
+            )
+
+            conn.commit()
+
+        return {
+            "partner_id": clean_id,
+            "status": "DELETED",
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        logger.error(f"Error during soft_delete_delivery_partner: {e}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Database transaction failed during partner deletion.")
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
 
 
 # Auto-initialize tables on module import in normal running environments

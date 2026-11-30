@@ -5,14 +5,15 @@ import { cn } from "@/lib/utils";
 
 export interface Column<T> {
   key: string;
-  label: string;
+  label?: React.ReactNode;
+  header?: React.ReactNode;
   sortable?: boolean;
   render?: (row: T, index: number) => React.ReactNode;
   align?: "left" | "center" | "right";
   className?: string;
 }
 
-interface TableProps<T> {
+export interface TableProps<T> {
   columns: Column<T>[];
   data: T[];
   loading?: boolean;
@@ -23,6 +24,8 @@ interface TableProps<T> {
   emptyDescription?: string;
   emptyMessage?: string;
   className?: string;
+  keyField?: string;
+  onRowClick?: (row: T) => void;
 }
 
 export function Table<T>({
@@ -36,6 +39,8 @@ export function Table<T>({
   emptyDescription,
   emptyMessage,
   className,
+  keyField,
+  onRowClick,
 }: TableProps<T>) {
   return (
     <div
@@ -74,7 +79,7 @@ export function Table<T>({
                         col.align === "right" && "justify-end"
                       )}
                     >
-                      <span>{col.label}</span>
+                      <span>{col.header ?? col.label}</span>
                       {col.sortable && (
                         <span className="shrink-0">
                           {isSorted ? (
@@ -111,35 +116,45 @@ export function Table<T>({
                 </td>
               </tr>
             ) : (
-              data.map((row, rIdx) => (
-                <tr
-                  key={rIdx}
-                  className="hover:bg-[var(--admin-elevated)]/40 transition-colors group"
-                >
-                  {columns.map((col) => {
-                    const alignClass = {
-                      left: "text-left",
-                      center: "text-center",
-                      right: "text-right",
-                    }[col.align || "left"];
+              data.map((row, rIdx) => {
+                const rowKey = keyField && (row as Record<string, unknown>)[keyField] != null
+                  ? String((row as Record<string, unknown>)[keyField])
+                  : rIdx;
 
-                    return (
-                      <td
-                        key={col.key}
-                        className={cn(
-                          "px-4 py-3 text-xs text-[var(--admin-text)] tabular-nums",
-                          alignClass,
-                          col.className
-                        )}
-                      >
-                        {col.render
-                          ? col.render(row, rIdx)
-                          : ((row as Record<string, unknown>)[col.key] as React.ReactNode)}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))
+                return (
+                  <tr
+                    key={rowKey}
+                    onClick={() => onRowClick?.(row)}
+                    className={cn(
+                      "transition-colors group",
+                      onRowClick ? "cursor-pointer hover:bg-[var(--admin-elevated)]/60" : "hover:bg-[var(--admin-elevated)]/40"
+                    )}
+                  >
+                    {columns.map((col) => {
+                      const alignClass = {
+                        left: "text-left",
+                        center: "text-center",
+                        right: "text-right",
+                      }[col.align || "left"];
+
+                      return (
+                        <td
+                          key={col.key}
+                          className={cn(
+                            "px-4 py-3 text-xs text-[var(--admin-text)] tabular-nums",
+                            alignClass,
+                            col.className
+                          )}
+                        >
+                          {col.render
+                            ? col.render(row, rIdx)
+                            : ((row as Record<string, unknown>)[col.key] as React.ReactNode)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

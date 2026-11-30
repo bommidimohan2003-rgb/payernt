@@ -58,6 +58,12 @@ import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as AdminBookingsRouteImport } from './routes/admin/bookings'
 import { Route as AdminCategoriesRouteImport } from './routes/admin/categories'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
+import { Route as AdminDeliveryDispatchRouteImport } from './routes/admin/delivery-dispatch'
+import { Route as AdminDeliveryEarningsRouteImport } from './routes/admin/delivery-earnings'
+import { Route as AdminDeliveryFaqRouteImport } from './routes/admin/delivery-faq'
+import { Route as AdminDeliveryIssuesRouteImport } from './routes/admin/delivery-issues'
+import { Route as AdminDeliveryKycRouteImport } from './routes/admin/delivery-kyc'
+import { Route as AdminDeliveryPartnersRouteImport } from './routes/admin/delivery-partners'
 import { Route as AdminHelpRouteImport } from './routes/admin/help'
 import { Route as AdminKnowledgeRouteImport } from './routes/admin/knowledge'
 import { Route as AdminKycRouteImport } from './routes/admin/kyc'
@@ -360,6 +366,36 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryDispatchRoute = AdminDeliveryDispatchRouteImport.update({
+  id: '/delivery-dispatch',
+  path: '/delivery-dispatch',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryEarningsRoute = AdminDeliveryEarningsRouteImport.update({
+  id: '/delivery-earnings',
+  path: '/delivery-earnings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryFaqRoute = AdminDeliveryFaqRouteImport.update({
+  id: '/delivery-faq',
+  path: '/delivery-faq',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryIssuesRoute = AdminDeliveryIssuesRouteImport.update({
+  id: '/delivery-issues',
+  path: '/delivery-issues',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryKycRoute = AdminDeliveryKycRouteImport.update({
+  id: '/delivery-kyc',
+  path: '/delivery-kyc',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDeliveryPartnersRoute = AdminDeliveryPartnersRouteImport.update({
+  id: '/delivery-partners',
+  path: '/delivery-partners',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHelpRoute = AdminHelpRouteImport.update({
@@ -702,6 +738,12 @@ export interface FileRoutesByFullPath {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/delivery-dispatch': typeof AdminDeliveryDispatchRoute
+  '/admin/delivery-earnings': typeof AdminDeliveryEarningsRoute
+  '/admin/delivery-faq': typeof AdminDeliveryFaqRoute
+  '/admin/delivery-issues': typeof AdminDeliveryIssuesRoute
+  '/admin/delivery-kyc': typeof AdminDeliveryKycRoute
+  '/admin/delivery-partners': typeof AdminDeliveryPartnersRoute
   '/admin/help': typeof AdminHelpRoute
   '/admin/knowledge': typeof AdminKnowledgeRoute
   '/admin/kyc': typeof AdminKycRouteWithChildren
@@ -808,6 +850,12 @@ export interface FileRoutesByTo {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/delivery-dispatch': typeof AdminDeliveryDispatchRoute
+  '/admin/delivery-earnings': typeof AdminDeliveryEarningsRoute
+  '/admin/delivery-faq': typeof AdminDeliveryFaqRoute
+  '/admin/delivery-issues': typeof AdminDeliveryIssuesRoute
+  '/admin/delivery-kyc': typeof AdminDeliveryKycRoute
+  '/admin/delivery-partners': typeof AdminDeliveryPartnersRoute
   '/admin/help': typeof AdminHelpRoute
   '/admin/knowledge': typeof AdminKnowledgeRoute
   '/admin/kyc': typeof AdminKycRouteWithChildren
@@ -918,6 +966,12 @@ export interface FileRoutesById {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/delivery-dispatch': typeof AdminDeliveryDispatchRoute
+  '/admin/delivery-earnings': typeof AdminDeliveryEarningsRoute
+  '/admin/delivery-faq': typeof AdminDeliveryFaqRoute
+  '/admin/delivery-issues': typeof AdminDeliveryIssuesRoute
+  '/admin/delivery-kyc': typeof AdminDeliveryKycRoute
+  '/admin/delivery-partners': typeof AdminDeliveryPartnersRoute
   '/admin/help': typeof AdminHelpRoute
   '/admin/knowledge': typeof AdminKnowledgeRoute
   '/admin/kyc': typeof AdminKycRouteWithChildren
@@ -1029,6 +1083,12 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/categories'
     | '/admin/dashboard'
+    | '/admin/delivery-dispatch'
+    | '/admin/delivery-earnings'
+    | '/admin/delivery-faq'
+    | '/admin/delivery-issues'
+    | '/admin/delivery-kyc'
+    | '/admin/delivery-partners'
     | '/admin/help'
     | '/admin/knowledge'
     | '/admin/kyc'
@@ -1135,6 +1195,12 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/categories'
     | '/admin/dashboard'
+    | '/admin/delivery-dispatch'
+    | '/admin/delivery-earnings'
+    | '/admin/delivery-faq'
+    | '/admin/delivery-issues'
+    | '/admin/delivery-kyc'
+    | '/admin/delivery-partners'
     | '/admin/help'
     | '/admin/knowledge'
     | '/admin/kyc'
@@ -1244,6 +1310,12 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/categories'
     | '/admin/dashboard'
+    | '/admin/delivery-dispatch'
+    | '/admin/delivery-earnings'
+    | '/admin/delivery-faq'
+    | '/admin/delivery-issues'
+    | '/admin/delivery-kyc'
+    | '/admin/delivery-partners'
     | '/admin/help'
     | '/admin/knowledge'
     | '/admin/kyc'
@@ -1695,6 +1767,48 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery-dispatch': {
+      id: '/admin/delivery-dispatch'
+      path: '/delivery-dispatch'
+      fullPath: '/admin/delivery-dispatch'
+      preLoaderRoute: typeof AdminDeliveryDispatchRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery-earnings': {
+      id: '/admin/delivery-earnings'
+      path: '/delivery-earnings'
+      fullPath: '/admin/delivery-earnings'
+      preLoaderRoute: typeof AdminDeliveryEarningsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery-faq': {
+      id: '/admin/delivery-faq'
+      path: '/delivery-faq'
+      fullPath: '/admin/delivery-faq'
+      preLoaderRoute: typeof AdminDeliveryFaqRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery-issues': {
+      id: '/admin/delivery-issues'
+      path: '/delivery-issues'
+      fullPath: '/admin/delivery-issues'
+      preLoaderRoute: typeof AdminDeliveryIssuesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery-kyc': {
+      id: '/admin/delivery-kyc'
+      path: '/delivery-kyc'
+      fullPath: '/admin/delivery-kyc'
+      preLoaderRoute: typeof AdminDeliveryKycRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/delivery-partners': {
+      id: '/admin/delivery-partners'
+      path: '/delivery-partners'
+      fullPath: '/admin/delivery-partners'
+      preLoaderRoute: typeof AdminDeliveryPartnersRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/help': {
@@ -2151,6 +2265,12 @@ interface AdminRouteChildren {
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminDeliveryDispatchRoute: typeof AdminDeliveryDispatchRoute
+  AdminDeliveryEarningsRoute: typeof AdminDeliveryEarningsRoute
+  AdminDeliveryFaqRoute: typeof AdminDeliveryFaqRoute
+  AdminDeliveryIssuesRoute: typeof AdminDeliveryIssuesRoute
+  AdminDeliveryKycRoute: typeof AdminDeliveryKycRoute
+  AdminDeliveryPartnersRoute: typeof AdminDeliveryPartnersRoute
   AdminHelpRoute: typeof AdminHelpRoute
   AdminKnowledgeRoute: typeof AdminKnowledgeRoute
   AdminKycRoute: typeof AdminKycRouteWithChildren
@@ -2179,6 +2299,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBookingsRoute: AdminBookingsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
+  AdminDeliveryDispatchRoute: AdminDeliveryDispatchRoute,
+  AdminDeliveryEarningsRoute: AdminDeliveryEarningsRoute,
+  AdminDeliveryFaqRoute: AdminDeliveryFaqRoute,
+  AdminDeliveryIssuesRoute: AdminDeliveryIssuesRoute,
+  AdminDeliveryKycRoute: AdminDeliveryKycRoute,
+  AdminDeliveryPartnersRoute: AdminDeliveryPartnersRoute,
   AdminHelpRoute: AdminHelpRoute,
   AdminKnowledgeRoute: AdminKnowledgeRoute,
   AdminKycRoute: AdminKycRouteWithChildren,
