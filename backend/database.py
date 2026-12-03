@@ -670,6 +670,7 @@ def init_db(force: bool = False):
     add_column_safely("orders", "cancellation_explanation TEXT NULL")
     add_column_safely("orders", "cancelled_by VARCHAR(50) NULL")
     add_column_safely("orders", "confirmed_at VARCHAR(100) NULL")
+    add_column_safely("orders", "accepted_at VARCHAR(100) NULL")
     add_column_safely("orders", "ready_for_pickup_at VARCHAR(100) NULL")
     add_column_safely("orders", "picked_up_at VARCHAR(100) NULL")
     add_column_safely("orders", "return_initiated_at VARCHAR(100) NULL")
@@ -1188,6 +1189,8 @@ def init_db(force: bool = False):
     add_column_safely("deliveries", "pickup_location VARCHAR(500) NULL")
     add_column_safely("deliveries", "custom_location VARCHAR(500) NULL")
     add_column_safely("deliveries", "location_directions TEXT NULL")
+    add_column_safely("deliveries", "delivery_type VARCHAR(50) NOT NULL DEFAULT 'OUTBOUND'")
+    add_column_safely("deliveries", "service_area_id VARCHAR(64) NOT NULL DEFAULT 'DEFAULT'")
 
     # Create delivery_location_updates table
     execute_query("""
@@ -9205,8 +9208,10 @@ def get_or_create_delivery(booking_id: str, current_user_email: str) -> dict:
     customer = get_user(customer_email) or {}
     lender = get_user(lender_email) or {}
 
-    pickup_address = f"{lender.get('address', '')}, {lender.get('city', 'Bengaluru')}".strip(", ") or "Lender Hub, Indiranagar, Bengaluru"
-    delivery_address = f"{customer.get('address', '')}, {customer.get('city', 'Bengaluru')}".strip(", ") or "Customer Delivery Location, Bengaluru"
+    order_pickup = str(order.get("pickup_location") or order.get("pickupLocation") or "").strip()
+    order_delivery = str(order.get("delivery_address") or order.get("deliveryAddress") or "").strip()
+    pickup_address = order_pickup or f"{lender.get('address', '')}, {lender.get('city', 'Bengaluru')}".strip(", ") or "Lender Hub, Indiranagar, Bengaluru"
+    delivery_address = order_delivery or f"{customer.get('address', '')}, {customer.get('city', 'Bengaluru')}".strip(", ") or "Customer Delivery Location, Bengaluru"
 
     pickup_lat = float(lender.get("latitude") or 12.9716)
     pickup_lng = float(lender.get("longitude") or 77.5946)

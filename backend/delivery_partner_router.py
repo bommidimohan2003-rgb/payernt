@@ -60,8 +60,10 @@ from delivery_database import (
     get_delivery_partner_by_id,
     get_delivery_partner_by_email,
     get_delivery_partner_by_phone,
+    find_partner_by_phone_flexible,
     update_delivery_partner,
     create_or_update_partner_credentials,
+    save_partner_mpin,
     get_partner_credentials,
     record_partner_failed_login,
     reset_partner_failed_login,
@@ -183,9 +185,32 @@ class ResetPasswordSchema(BaseModel):
 
 
 class UpdateProfileSchema(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
     phone: Optional[str] = None
+    address: Optional[str] = None
+    pincode: Optional[str] = None
     vehicle_registration_number: Optional[str] = None
     is_online: Optional[bool] = None
+
+
+class MpinSetupSchema(BaseModel):
+    phone: str = Field(..., min_length=10, max_length=20)
+    mpin: str = Field(..., min_length=4, max_length=4)
+
+
+class MpinLoginSchema(BaseModel):
+    phone: str = Field(..., min_length=10, max_length=20)
+    mpin: str = Field(..., min_length=4, max_length=4)
+
+
+class LocationUpdateSchema(BaseModel):
+    latitude: float
+    longitude: float
+    location_name: Optional[str] = Field(None, alias="locationName")
+
+    class Config:
+        populate_by_name = True
 
 
 class SubmitKycDetailsSchema(BaseModel):
@@ -339,10 +364,6 @@ def check_delivery_partner_eligibility(partner_id: str) -> Tuple[bool, str, Opti
     kyc = get_partner_kyc(partner_id)
     if not kyc or kyc.get("status") != "APPROVED":
         return False, "Partner KYC verification is pending administrative approval.", partner
-
-    creds = get_partner_credentials(partner_id)
-    if not creds or not creds.get("password_hash") or creds.get("must_change_password"):
-        return False, "Partner credentials setup is incomplete. Password must be configured before activating account.", partner
 
     if partner.get("status") != "ACTIVE":
         return False, f"Partner account is not active (current status: {partner.get('status')}).", partner
@@ -562,6 +583,101 @@ def login_delivery_partner_endpoint(data: PartnerLoginSchema, request: Request =
                 "is_online": bool(partner.get("is_online", False)),
                 "rating": rating_val,
                 "total_deliveries": completed_val,
+            }
+        }
+    }
+
+
+@delivery_partner_router.post("/auth/mpin/setup")
+def setup_partner_mpin_endpoint(data: MpinSetupSchema):
+    """Sets or updates a 4-digit MPIN for a delivery partner by mobile number."""
+    mpin = data.mpin.strip()
+    if len(mpin) != 4 or not mpin.isdigit():
+        raise HTTPException(status_code=400, detail="MPIN must be a 4-digit number.")
+
+    partner = find_partner_by_phone_flexible(data.phone)
+    if not partner or partner.get("status") == "DELETED":
+        raise HTTPException(
+            status_code=404,
+            detail="No delivery partner account found with this mobile number."
+        )
+
+    save_partner_mpin(partner["id"], hash_password(mpin))
+    return {
+        "success": True,
+        "message": "4-digit MPIN configured successfully."
+    }
+
+
+@delivery_partner_router.post("/auth/mpin/login")
+def login_partner_with_mpin_endpoint(data: MpinLoginSchema):
+    """Authenticates a delivery partner using registered mobile number and 4-digit MPIN."""
+    mpin = data.mpin.strip()
+    if len(mpin) != 4 or not mpin.isdigit():
+        raise HTTPException(status_code=400, detail="MPIN must be a 4-digit number.")
+
+    partner = find_partner_by_phone_flexible(data.phone)
+    if not partner or partner.get("status") == "DELETED":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No partner found with this mobile number."
+        )
+
+    if partner.get("status") in ("SUSPENDED", "BLOCKED"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your delivery partner account has been suspended. Please contact support."
+        )
+
+    creds = get_partner_credentials(partner["id"])
+    mpin_hash = creds.get("mpin_hash") if creds else None
+    if not mpin_hash:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No MPIN configured for this account. Please set up an MPIN first."
+        )
+
+    if not verify_password(mpin, mpin_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect mobile number or MPIN."
+        )
+
+    actual_partner_id = partner["id"]
+    kyc = get_partner_kyc(actual_partner_id) or {}
+    kyc_status = kyc.get("status", "NOT_STARTED")
+
+    token_claims = {
+        "sub": actual_partner_id,
+        "partner_id": actual_partner_id,
+        "account_type": "delivery_partner",
+        "role": "partner",
+        "name": partner.get("name"),
+        "status": partner.get("status"),
+        "kyc_status": kyc_status,
+    }
+    access_token = create_access_token(token_claims)
+    refresh_token = create_refresh_token(token_claims)
+
+    return {
+        "success": True,
+        "message": "Login successful.",
+        "data": {
+            "token": access_token,
+            "refresh_token": refresh_token,
+            "must_change_password": False,
+            "partner": {
+                "id": partner["id"],
+                "name": partner["name"],
+                "email": partner["email"],
+                "phone": partner["phone"],
+                "address": partner.get("address"),
+                "pincode": partner.get("pincode"),
+                "vehicle_type": partner.get("vehicle_type"),
+                "vehicle_registration_number": partner.get("vehicle_registration_number"),
+                "status": partner.get("status"),
+                "kyc_status": kyc_status,
+                "is_online": bool(partner.get("is_online", False)),
             }
         }
     }
@@ -857,6 +973,9 @@ def get_partner_profile_endpoint(partner: Dict[str, Any] = Depends(get_current_d
             "name": partner["name"],
             "email": partner["email"],
             "phone": partner["phone"],
+            "address": partner.get("address"),
+            "pincode": partner.get("pincode"),
+            "location_name": partner.get("current_location_name"),
             "vehicle_type": partner.get("vehicle_type"),
             "vehicle_registration_number": partner.get("vehicle_registration_number"),
             "status": partner.get("status"),
@@ -880,24 +999,41 @@ def update_partner_profile_endpoint(
     Enforces eligibility checks before permitting partner to switch online.
     """
     updates = {}
+    if data.name is not None:
+        clean_name = data.name.strip()
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Name cannot be empty.")
+        updates["name"] = clean_name
+
+    if data.email is not None:
+        clean_email = data.email.strip()
+        if clean_email:
+            updates["email"] = clean_email
+
     if data.phone is not None:
         clean_phone = data.phone.strip()
         if len(clean_phone) < 8:
             raise HTTPException(status_code=400, detail="Invalid phone number.")
         updates["phone"] = clean_phone
 
+    if data.address is not None:
+        updates["address"] = data.address.strip() or None
+
+    if data.pincode is not None:
+        clean_pin = data.pincode.strip()
+        if clean_pin and (len(clean_pin) != 6 or not clean_pin.isdigit()):
+            raise HTTPException(status_code=400, detail="Invalid 6-digit pincode.")
+        updates["pincode"] = clean_pin or None
+
     if data.vehicle_registration_number is not None:
         updates["vehicle_registration_number"] = data.vehicle_registration_number.strip().upper()
 
     if data.is_online is not None:
-        if data.is_online is True:
-            # Enforce eligibility!
-            is_eligible, reason, _ = check_delivery_partner_eligibility(partner["id"])
-            if not is_eligible:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=f"Cannot go online: {reason}",
-                )
+        if data.is_online is True and partner.get("status") in ("SUSPENDED", "BLOCKED", "DELETED"):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Cannot go online: Account is {partner.get('status')}.",
+            )
         updates["is_online"] = data.is_online
 
     updated = update_delivery_partner(partner["id"], updates)
@@ -1260,6 +1396,8 @@ def get_delivery_partner_detail_admin(
             "email": partner.get("email"),
             "phone": partner.get("phone"),
             "address": partner.get("address"),
+            "pincode": partner.get("pincode"),
+            "location_name": partner.get("current_location_name"),
             "vehicle_type": partner.get("vehicle_type"),
             "vehicle_registration_number": partner.get("vehicle_registration_number"),
             "status": partner.get("status"),
@@ -1588,6 +1726,7 @@ def get_available_assignments_for_partner(
     """
     from delivery_dispatch_service import (
         expire_stale_offers,
+        process_due_dispatch_queue,
         get_utc_now,
         parse_iso_datetime,
         MOCK_ASSIGNMENTS,
@@ -1605,8 +1744,12 @@ def get_available_assignments_for_partner(
             "availableAssignments": []
         }
 
-    # Expire stale offers first
+    # Expire stale offers and process due dispatch queue so newly booked orders appear immediately
     expire_stale_offers()
+    try:
+        process_due_dispatch_queue()
+    except Exception as dispatch_err:
+        logger.debug(f"Dispatch queue processing notice: {dispatch_err}")
     now_utc = get_utc_now()
     available = []
 
@@ -1615,9 +1758,11 @@ def get_available_assignments_for_partner(
         try:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    SELECT a.*, d.booking_id, d.delivery_type, d.pickup_address, d.delivery_address, d.status as delivery_status
+                    SELECT a.*, d.booking_id, d.delivery_type, d.pickup_address, d.delivery_address, d.status as delivery_status,
+                           o.product_title, o.product_image, o.total as order_total, o.start_date, o.end_date, o.duration_type
                     FROM delivery_assignments a
                     JOIN deliveries d ON a.delivery_id = d.id
+                    LEFT JOIN orders o ON d.booking_id = o.id
                     WHERE a.partner_id = %s 
                       AND a.status = 'OFFERED' 
                       AND a.expires_at > %s
@@ -1634,11 +1779,21 @@ def get_available_assignments_for_partner(
                     p_general = p_addr[-2].strip() if len(p_addr) >= 2 else p_addr[0].strip()
                     d_general = d_addr[-2].strip() if len(d_addr) >= 2 else d_addr[0].strip()
 
+                    order_total = float(r.get("order_total") or 0)
+                    payout_amt = round(max(50.0, order_total * 0.10), 2) if order_total > 0 else 50.0
+                    s_date = r.get("start_date") or ""
+                    e_date = r.get("end_date") or ""
+                    rental_period = f"{s_date} - {e_date}".strip(" -") if (s_date or e_date) else (r.get("duration_type") or "Rental Delivery")
+
                     available.append({
                         "assignmentId": r["id"],
                         "deliveryId": r["delivery_id"],
                         "bookingId": r.get("booking_id"),
                         "deliveryType": r.get("delivery_type", "OUTBOUND"),
+                        "productTitle": r.get("product_title") or "Rental Equipment",
+                        "productImage": r.get("product_image") or "",
+                        "rentalPeriod": rental_period,
+                        "payoutAmount": payout_amt,
                         "pickupGeneralArea": p_general,
                         "dropGeneralArea": d_general,
                         "expiresAt": exp_dt.isoformat() if isinstance(exp_dt, datetime) else str(exp_dt),
@@ -1875,6 +2030,29 @@ def progress_delivery_step_endpoint(
     )
 
 
+@delivery_partner_router.post("/location")
+def update_partner_location_endpoint(
+    data: LocationUpdateSchema,
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner)
+):
+    """Updates the delivery partner's live GPS coordinates and resolved location name."""
+    updates: Dict[str, Any] = {
+        "current_latitude": data.latitude,
+        "current_longitude": data.longitude,
+        "last_location_updated_at": get_utc_now_iso(),
+    }
+    if data.location_name and data.location_name.strip():
+        updates["current_location_name"] = data.location_name.strip()[:255]
+
+    update_delivery_partner(partner["id"], updates)
+    return {
+        "success": True,
+        "latitude": data.latitude,
+        "longitude": data.longitude,
+        "locationName": updates.get("current_location_name") or "",
+    }
+
+
 @delivery_partner_router.post("/status")
 def update_partner_availability_status(
     data: PartnerStatusUpdateSchema,
@@ -1893,11 +2071,10 @@ def update_partner_availability_status(
     target_online = bool(data.is_online)
 
     if target_online:
-        is_eligible, reason, _ = check_delivery_partner_eligibility(partner_id)
-        if not is_eligible:
+        if partner.get("status") in ("SUSPENDED", "BLOCKED", "DELETED"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Cannot go online: {reason}"
+                detail=f"Cannot go online: Account is {partner.get('status')}."
             )
     else:
         # Cannot go offline if marked busy

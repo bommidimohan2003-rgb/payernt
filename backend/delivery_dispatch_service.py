@@ -273,15 +273,15 @@ def enqueue_order_for_dispatch(order_id: str) -> Optional[Dict[str, Any]]:
         logger.info(f"Order #{order_id} has delivery_method='{delivery_method}'. Bypassing dispatch queue.")
         return None
 
-    # Gate 2: payment_status must be 'paid'
+    # Gate 2: payment_status must not be failed/refunded/cancelled
     payment_status = str(order.get("payment_status") or "").lower().strip()
-    if payment_status != "paid":
+    if payment_status in ("failed", "refunded", "cancelled", "canceled"):
         logger.info(f"Order #{order_id} payment_status='{payment_status}'. Not eligible for dispatch.")
         return None
 
-    # Gate 3: Order status must be confirmed or ready
+    # Gate 3: Order status must be pending, confirmed, or ready
     ord_status = str(order.get("status") or "").lower().strip()
-    if ord_status not in ("accepted", "confirmed", "ready_for_pickup", "active", "security_pending", "order_confirmed"):
+    if ord_status not in ("pending", "accepted", "confirmed", "ready_for_pickup", "active", "security_pending", "order_confirmed"):
         logger.info(f"Order #{order_id} status='{ord_status}' not eligible for delivery dispatch.")
         return None
 
@@ -290,9 +290,9 @@ def enqueue_order_for_dispatch(order_id: str) -> Optional[Dict[str, Any]]:
     delivery = get_or_create_delivery(order_id, order.get("user_email") or "")
     delivery_id = delivery["id"]
 
-    # Calculate 120m advance scheduling window
-    scheduled_dispatch_at = calculate_dispatch_schedule_time(order)
+    # Dispatch immediately when booked/accepted so online partners see it on Orders screen
     now_utc = get_utc_now()
+    scheduled_dispatch_at = now_utc
     queue_id = f"DQ-{uuid.uuid4().hex[:12]}"
     service_area = str(order.get("city") or delivery.get("service_area_id") or "DEFAULT").upper()
 
@@ -382,14 +382,11 @@ def get_eligible_candidates(service_area_id: str = "DEFAULT") -> List[Dict[str, 
                 cursor.execute("""
                     SELECT p.* 
                     FROM delivery_partners p
-                    JOIN delivery_partner_kyc k ON p.id = k.partner_id
-                    JOIN delivery_partner_credentials c ON p.id = c.partner_id
+                    LEFT JOIN delivery_partner_kyc k ON p.id = k.partner_id
                     WHERE p.status = 'ACTIVE' 
                       AND p.is_online = 1 
                       AND p.is_busy = 0
-                      AND k.status = 'APPROVED'
-                      AND c.password_hash IS NOT NULL
-                      AND c.must_change_password = 0
+                      AND (k.status IS NULL OR k.status = 'APPROVED')
                       AND (p.cooldown_until IS NULL OR p.cooldown_until <= %s)
                     LIMIT 20
                 """, (now_utc,))
@@ -430,18 +427,27 @@ def process_due_dispatch_queue() -> List[Dict[str, Any]]:
         try:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    SELECT * FROM delivery_dispatch_queue 
-                    WHERE status = 'QUEUED' AND scheduled_dispatch_at <= %s
-                    ORDER BY priority_score DESC, scheduled_dispatch_at ASC
+                    SELECT q.* FROM delivery_dispatch_queue q
+                    WHERE (
+                        (q.status = 'QUEUED' AND q.scheduled_dispatch_at <= %s)
+                        OR (
+                            q.status = 'SEARCHING'
+                            AND NOT EXISTS (
+                                SELECT 1 FROM delivery_assignments a
+                                WHERE a.queue_entry_id = q.id AND a.status IN ('OFFERED', 'ACCEPTED') AND a.expires_at > %s
+                            )
+                        )
+                    )
+                    ORDER BY q.priority_score DESC, q.scheduled_dispatch_at ASC
                     LIMIT 10
-                """, (now_utc,))
+                """, (now_utc, now_utc))
                 due_jobs = cursor.fetchall() or []
 
                 for job in due_jobs:
                     qid = job["id"]
                     del_id = job["delivery_id"]
                     area_id = job.get("service_area_id") or "DEFAULT"
-                    round_num = job.get("current_round") or 1
+                    round_num = (job.get("current_round") or 1) + (1 if job.get("status") == "SEARCHING" else 0)
 
                     candidates = get_eligible_candidates(area_id)
                     if not candidates:
@@ -451,9 +457,9 @@ def process_due_dispatch_queue() -> List[Dict[str, Any]]:
                     # Transition queue entry to SEARCHING
                     cursor.execute("""
                         UPDATE delivery_dispatch_queue 
-                        SET status = 'SEARCHING', dispatched_at = %s, updated_at = %s 
-                        WHERE id = %s AND status = 'QUEUED'
-                    """, (now_utc, now_utc, qid))
+                        SET status = 'SEARCHING', current_round = %s, dispatched_at = %s, updated_at = %s 
+                        WHERE id = %s AND status IN ('QUEUED', 'SEARCHING')
+                    """, (round_num, now_utc, now_utc, qid))
 
                     expires_at = now_utc + timedelta(seconds=60)
                     for cand in candidates:

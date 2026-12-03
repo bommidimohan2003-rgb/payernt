@@ -3224,6 +3224,14 @@ def create_booking_with_security(
     # Sanitize security record for renter (removes vendor PIN)
     sanitized_sec = sanitize_security_record_for_user(security_record, "renter", renter_id)
 
+    # Enqueue newly booked delivery order for delivery partner dispatch
+    if str(data.deliveryMethod or "delivery").lower().strip() == "delivery":
+        try:
+            from delivery_dispatch_service import enqueue_order_for_dispatch
+            enqueue_order_for_dispatch(booking_id)
+        except Exception as dispatch_err:
+            logger.debug(f"Dispatch enqueue notice on create_booking {booking_id}: {dispatch_err}")
+
     return {
         "success": True,
         "message": "Booking created. Complete rental verification to start your rental.",

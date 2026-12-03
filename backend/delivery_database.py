@@ -96,11 +96,14 @@ def init_delivery_tables():
                 phone VARCHAR(50) NOT NULL UNIQUE,
                 vehicle_type VARCHAR(50) NOT NULL,
                 vehicle_registration_number VARCHAR(100) NULL,
+                address VARCHAR(500) NULL,
+                pincode VARCHAR(20) NULL,
                 status VARCHAR(50) NOT NULL DEFAULT 'REGISTERED',
                 is_online BOOLEAN NOT NULL DEFAULT FALSE,
                 is_busy BOOLEAN NOT NULL DEFAULT FALSE,
                 current_latitude DECIMAL(10, 8) NULL,
                 current_longitude DECIMAL(11, 8) NULL,
+                current_location_name VARCHAR(255) NULL,
                 last_location_updated_at VARCHAR(100) NULL,
                 total_deliveries_completed INT NOT NULL DEFAULT 0,
                 rating DECIMAL(3, 2) NOT NULL DEFAULT 5.00,
@@ -108,6 +111,9 @@ def init_delivery_tables():
                 updated_at VARCHAR(100) NOT NULL
             )
         """)
+        add_column_safely("delivery_partners", "address VARCHAR(500) NULL")
+        add_column_safely("delivery_partners", "pincode VARCHAR(20) NULL")
+        add_column_safely("delivery_partners", "current_location_name VARCHAR(255) NULL")
         add_index_safely("delivery_partners", "idx_del_partners_email", "email")
         add_index_safely("delivery_partners", "idx_del_partners_phone", "phone")
         add_index_safely("delivery_partners", "idx_del_partners_status", "status")
@@ -117,6 +123,7 @@ def init_delivery_tables():
             CREATE TABLE IF NOT EXISTS delivery_partner_credentials (
                 partner_id VARCHAR(255) PRIMARY KEY,
                 password_hash VARCHAR(255) NULL,
+                mpin_hash VARCHAR(255) NULL,
                 must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
                 setup_token VARCHAR(255) NULL,
                 setup_token_expires_at VARCHAR(100) NULL,
@@ -129,6 +136,7 @@ def init_delivery_tables():
         """)
         add_column_safely("delivery_partner_credentials", "setup_token VARCHAR(255) NULL")
         add_column_safely("delivery_partner_credentials", "setup_token_expires_at VARCHAR(100) NULL")
+        add_column_safely("delivery_partner_credentials", "mpin_hash VARCHAR(255) NULL")
         add_index_safely("delivery_partner_credentials", "idx_del_cred_setup_token", "setup_token")
 
         # 3. delivery_partner_kyc
@@ -270,6 +278,76 @@ def init_delivery_tables():
         """)
         add_index_safely("delivery_earnings", "idx_del_earn_partner_status", "partner_id, status")
         add_index_safely("delivery_earnings", "idx_del_earn_status_accrued", "status, accrued_at")
+
+        # 11. delivery_dispatch_queue
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_dispatch_queue (
+                id VARCHAR(64) PRIMARY KEY,
+                delivery_id VARCHAR(255) NOT NULL,
+                booking_id VARCHAR(255) NULL,
+                service_area_id VARCHAR(64) NOT NULL DEFAULT 'DEFAULT',
+                dispatch_mode VARCHAR(32) NOT NULL DEFAULT 'BROADCAST',
+                priority_score INT NOT NULL DEFAULT 100,
+                scheduled_dispatch_at DATETIME(3) NULL,
+                status VARCHAR(32) NOT NULL DEFAULT 'QUEUED',
+                current_round INT NOT NULL DEFAULT 1,
+                max_rounds INT NOT NULL DEFAULT 3,
+                broadcast_radius_km DOUBLE NOT NULL DEFAULT 10.0,
+                dispatched_at DATETIME(3) NULL,
+                claimed_at DATETIME(3) NULL,
+                expires_at DATETIME(3) NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_dispatch_queue", "idx_ddq_status_sched", "status, scheduled_dispatch_at")
+        add_index_safely("delivery_dispatch_queue", "idx_ddq_delivery", "delivery_id")
+        add_index_safely("delivery_dispatch_queue", "idx_ddq_booking", "booking_id")
+
+        # 12. delivery_assignments
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_assignments (
+                id VARCHAR(64) PRIMARY KEY,
+                delivery_id VARCHAR(255) NOT NULL,
+                queue_entry_id VARCHAR(64) NULL,
+                round_number INT NOT NULL DEFAULT 1,
+                partner_id VARCHAR(64) NOT NULL,
+                offer_type VARCHAR(32) NOT NULL DEFAULT 'BROADCAST',
+                status VARCHAR(32) NOT NULL DEFAULT 'OFFERED',
+                offered_at DATETIME(3) NULL,
+                expires_at DATETIME(3) NULL,
+                accepted_at DATETIME(3) NULL,
+                rejected_at DATETIME(3) NULL,
+                rejection_reason VARCHAR(255) NULL,
+                is_active_delivery_claim TINYINT(1) NULL,
+                is_active_partner_claim TINYINT(1) NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_assignments", "idx_da_partner_status", "partner_id, status, expires_at")
+        add_index_safely("delivery_assignments", "idx_da_delivery_status", "delivery_id, status")
+        add_index_safely("delivery_assignments", "idx_da_queue_status", "queue_entry_id, status")
+
+        # 13. delivery_status_history
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_status_history (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                delivery_id VARCHAR(255) NOT NULL,
+                from_status VARCHAR(64) NULL,
+                to_status VARCHAR(64) NOT NULL,
+                actor_type VARCHAR(32) NOT NULL,
+                actor_id VARCHAR(128) NULL,
+                reason VARCHAR(500) NULL,
+                metadata TEXT NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+            )
+        """)
+        add_index_safely("delivery_status_history", "idx_dsh_delivery", "delivery_id, created_at")
+
+        # Ensure deliveries table has dispatch-required columns
+        add_column_safely("deliveries", "delivery_type VARCHAR(50) NOT NULL DEFAULT 'OUTBOUND'")
+        add_column_safely("deliveries", "service_area_id VARCHAR(64) NOT NULL DEFAULT 'DEFAULT'")
 
         logger.info("Delivery Partner relational tables successfully verified in TiDB.")
     except Exception as e:
@@ -501,7 +579,8 @@ def list_delivery_partners(
     where_sql = " AND ".join(where_clauses) if where_clauses else "1=1"
 
     data_query = f"""
-        SELECT p.id, p.name, p.email, p.phone, p.vehicle_type, p.vehicle_registration_number,
+        SELECT p.id, p.name, p.email, p.phone, p.address, p.pincode,
+               p.vehicle_type, p.vehicle_registration_number,
                p.status, p.is_online, p.is_busy, p.created_at, p.updated_at,
                COALESCE(k.status, 'NOT_STARTED') AS kyc_status
         FROM delivery_partners p
@@ -570,6 +649,8 @@ def list_delivery_partners(
                 "name": p.get("name"),
                 "email": p.get("email"),
                 "phone": p.get("phone"),
+                "address": p.get("address"),
+                "pincode": p.get("pincode"),
                 "vehicle_type": p.get("vehicle_type"),
                 "vehicle_registration_number": p.get("vehicle_registration_number"),
                 "status": p_status,
@@ -639,6 +720,78 @@ def create_or_update_partner_credentials(
         ))
     except Exception as e:
         logger.warning(f"Notice: Credential upsert in TiDB: {e}")
+        if not is_mock_allowed():
+            raise RuntimeError(f"DATABASE_WRITE_FAILED: {e}")
+
+    return record
+
+
+def find_partner_by_phone_flexible(phone: str) -> Optional[Dict[str, Any]]:
+    """Matches partner by exact phone, +91-prefixed 10-digit, or raw 10-digit suffix."""
+    clean = (phone or "").strip()
+    digits = "".join(ch for ch in clean if ch.isdigit())
+    last10 = digits[-10:] if len(digits) >= 10 else digits
+    candidates = []
+    for c in (clean, f"+91{last10}" if last10 else "", last10):
+        if c and c not in candidates:
+            candidates.append(c)
+
+    for candidate in candidates:
+        partner = get_delivery_partner_by_phone(candidate)
+        if partner:
+            return partner
+
+    if last10:
+        try:
+            row = fetch_one(
+                "SELECT * FROM delivery_partners WHERE RIGHT(REPLACE(REPLACE(phone, ' ', ''), '+', ''), 10) = %s LIMIT 1",
+                (last10,),
+            )
+            if row:
+                return row
+        except Exception as e:
+            logger.warning(f"Database flexible phone lookup error: {e}")
+    return None
+
+
+def save_partner_mpin(partner_id: str, mpin_hash: str) -> Dict[str, Any]:
+    """Stores or updates a partner's 4-digit MPIN hash."""
+    clean_id = (partner_id or "").strip()
+    now_iso = get_utc_now_iso()
+    existing = get_partner_credentials(clean_id) or {}
+    record = {
+        "partner_id": clean_id,
+        "password_hash": existing.get("password_hash"),
+        "mpin_hash": mpin_hash,
+        "must_change_password": existing.get("must_change_password", False),
+        "setup_token": existing.get("setup_token"),
+        "setup_token_expires_at": existing.get("setup_token_expires_at"),
+        "credential_issued_at": existing.get("credential_issued_at") or now_iso,
+        "last_login_at": existing.get("last_login_at"),
+        "failed_login_attempts": existing.get("failed_login_attempts", 0),
+        "lockout_until": existing.get("lockout_until"),
+        "updated_at": now_iso,
+    }
+
+    if is_mock_allowed():
+        MOCK_DELIVERY_PARTNER_CREDENTIALS[clean_id] = dict(record)
+
+    try:
+        execute_query("""
+            INSERT INTO delivery_partner_credentials (
+                partner_id, password_hash, mpin_hash, must_change_password, setup_token,
+                setup_token_expires_at, credential_issued_at, failed_login_attempts, updated_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                mpin_hash = VALUES(mpin_hash),
+                updated_at = VALUES(updated_at)
+        """, (
+            clean_id, record["password_hash"], mpin_hash, record["must_change_password"],
+            record["setup_token"], record["setup_token_expires_at"],
+            record["credential_issued_at"], record["failed_login_attempts"], record["updated_at"]
+        ))
+    except Exception as e:
+        logger.warning(f"Notice: MPIN upsert in TiDB: {e}")
         if not is_mock_allowed():
             raise RuntimeError(f"DATABASE_WRITE_FAILED: {e}")
 
