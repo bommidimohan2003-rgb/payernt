@@ -598,7 +598,32 @@ export function usePayerntStore() {
   const CACHE_TTL_MS = 15000;
 
   const mapRawBookingToRentalRequest = useCallback((b: any): RentalRequest => {
-    const daily = Number(b.amount || b.daily_rate || b.dailyRate || 500);
+    const rawTotalDays = Number(b.totalDays ?? b.total_days ?? b.rentalDays ?? 0);
+    let computedDays = rawTotalDays > 0 ? Math.round(rawTotalDays) : 0;
+    if (computedDays <= 0) {
+      const sStr = String(b.startDate || b.start_date || "").slice(0, 10);
+      const eStr = String(b.endDate || b.end_date || "").slice(0, 10);
+      if (sStr && eStr && sStr !== eStr) {
+        const sMs = Date.parse(`${sStr}T00:00:00`);
+        const eMs = Date.parse(`${eStr}T00:00:00`);
+        if (!Number.isNaN(sMs) && !Number.isNaN(eMs)) {
+          const diff = Math.round((eMs - sMs) / 86400000);
+          computedDays = diff <= 0 ? 1 : diff + 1;
+        }
+      }
+    }
+    if (computedDays <= 0) computedDays = 1;
+
+    const explicitTotal = Number(b.grossRental ?? b.gross_rental ?? b.total ?? b.amount ?? 0);
+    const explicitDaily = Number(b.dailyRate ?? b.daily_rate ?? 0);
+    const daily =
+      explicitDaily > 0
+        ? explicitDaily
+        : explicitTotal > 0
+          ? Math.round(explicitTotal / computedDays)
+          : 0;
+    const grossRental = explicitTotal > 0 ? explicitTotal : daily * computedDays;
+    const securityDeposit = Number(b.securityDeposit ?? b.security_deposit ?? 0);
     const rawStatus = String(b.status || b.bookingStatus || "")
       .toLowerCase()
       .trim();
@@ -686,14 +711,14 @@ export function usePayerntStore() {
         email: b.renterEmail || "",
         city: "",
       },
-      startDate: b.startDate || "",
-      endDate: b.endDate || "",
-      totalDays: 3,
+      startDate: b.startDate || b.start_date || "",
+      endDate: b.endDate || b.end_date || "",
+      totalDays: computedDays,
       dailyRate: daily,
-      grossRental: daily * 3,
+      grossRental,
       platformFee: 0,
-      netEarnings: daily * 3,
-      securityDeposit: 0,
+      netEarnings: grossRental,
+      securityDeposit,
       cancellation:
         b.cancellation ||
         (b.cancellationReason

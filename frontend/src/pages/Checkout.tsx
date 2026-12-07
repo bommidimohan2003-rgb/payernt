@@ -388,12 +388,12 @@ export default function Checkout() {
 
   const qrTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Rental Calculations: 1 Full Day & Custom 24h slots are 1 rental day!
+  // Rental Calculations: 24-hour rolling days (1 full day = +1 date, 2 days = +2 dates)
   const isMultiDayCalendar = search.mode === "custom";
   const days = isMultiDayCalendar
     ? Math.max(
         1,
-        Math.round((+new Date(end + "T00:00:00") - +new Date(start + "T00:00:00")) / 86400000) + 1,
+        Math.round((+new Date(end + "T00:00:00") - +new Date(start + "T00:00:00")) / 86400000),
       )
     : 1;
 
@@ -754,6 +754,9 @@ export default function Checkout() {
           locationDirections: locationDirections.trim(),
           with_insurance: withInsurance,
           withInsurance: withInsurance,
+          duration_mode: search.mode || "full_day",
+          session: search.slot || "full_day",
+          rental_days: days,
         },
       );
 

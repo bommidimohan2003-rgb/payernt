@@ -9,7 +9,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   resolve: {
     tsconfigPaths: true,
     alias: {
@@ -37,10 +37,25 @@ export default defineConfig({
     noExternal: ["firebase", "@firebase/app", "@firebase/auth"],
   },
   optimizeDeps: {
-    include: ["firebase/app", "firebase/auth"],
+    include: [
+      "react",
+      "react-dom",
+      "@tanstack/react-router",
+      "@tanstack/react-query",
+      "lucide-react",
+      "axios",
+      "framer-motion",
+      "firebase/app",
+      "firebase/auth",
+      "date-fns",
+      "sonner",
+    ],
   },
   server: {
     allowedHosts: true,
+    watch: {
+      ignored: ["**/node_modules/**", "**/.git/**", "**/dist/**", "**/.wrangler/**"],
+    },
     proxy: {
       "/api": {
         target: process.env.VITE_API_URL || "http://127.0.0.1:8001",
@@ -61,10 +76,14 @@ export default defineConfig({
     }),
     tailwindcss(),
     react(),
-    cloudflare({
-      viteEnvironment: {
-        name: "ssr"
-      }
-    }),
+    ...(command === "build"
+      ? [
+          cloudflare({
+            viteEnvironment: {
+              name: "ssr",
+            },
+          }),
+        ]
+      : []),
   ],
-});
+}));

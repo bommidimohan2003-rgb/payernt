@@ -3224,6 +3224,14 @@ def create_booking_with_security(
     # Sanitize security record for renter (removes vendor PIN)
     sanitized_sec = sanitize_security_record_for_user(security_record, "renter", renter_id)
 
+    # Enqueue newly booked delivery order for delivery partner dispatch
+    if str(data.deliveryMethod or "delivery").lower().strip() == "delivery":
+        try:
+            from delivery_dispatch_service import enqueue_order_for_dispatch
+            enqueue_order_for_dispatch(booking_id)
+        except Exception as dispatch_err:
+            logger.debug(f"Dispatch enqueue notice on create_booking {booking_id}: {dispatch_err}")
+
     return {
         "success": True,
         "message": "Booking created. Complete rental verification to start your rental.",
@@ -3817,6 +3825,7 @@ def check_courier_authorization_for_delivery(booking_id: str, authorization: Opt
 class SendHandoverOtpSchema(BaseModel):
     phone: Optional[str] = None
     userId: Optional[str] = None
+    otpLength: Optional[int] = Field(None, ge=4, le=6)
 
 
 class VerifyHandoverOtpSchema(BaseModel):
@@ -3834,15 +3843,20 @@ def send_vendor_handover_otp_endpoint(
     if not auth_ok:
         raise HTTPException(status_code=err_code, detail=auth_msg)
 
-    phone = data.phone if data else ""
-    uid = data.userId if data else (payload.get("user_id") or payload.get("sub"))
+    phone = (data.phone or "").strip() if data else ""
+    uid = (data.userId if data else None) or (payload.get("user_id") or payload.get("sub"))
+    otp_len = data.otpLength if (data and data.otpLength in (4, 6)) else 6
     if not phone:
         sec = get_rental_security_record(booking_id)
         if sec:
             v_acc = get_payernt_account_by_id(sec.get("vendor_id", ""))
             if v_acc:
                 phone = v_acc.get("phone", "")
-    res = generate_handover_otp(booking_id, uid or "vendor", phone or "+91 98765 43210", purpose="VENDOR_HANDOVER")
+    if not phone:
+        del_row = fetch_one("SELECT pickup_contact_phone FROM deliveries WHERE booking_id = %s OR id = %s LIMIT 1", (booking_id, booking_id))
+        if del_row:
+            phone = str(del_row.get("pickup_contact_phone") or "").strip()
+    res = generate_handover_otp(booking_id, uid or "vendor", phone or "+91 98765 43210", purpose="VENDOR_HANDOVER", otp_length=otp_len)
     return res
 
 
@@ -3880,20 +3894,32 @@ def send_renter_handover_otp_endpoint(
         raise HTTPException(status_code=err_code, detail=auth_msg)
 
     sec = get_rental_security_record(booking_id)
-    if not sec or not (sec.get("vendor_otp_verified") or sec.get("vendor_handover_verified")):
+    del_row = fetch_one(
+        "SELECT status, drop_contact_phone FROM deliveries WHERE booking_id = %s OR id = %s LIMIT 1",
+        (booking_id, booking_id),
+    )
+    del_status = str((del_row or {}).get("status") or "").upper()
+    pickup_already_verified = bool(
+        (sec and (sec.get("vendor_otp_verified") or sec.get("vendor_handover_verified")))
+        or del_status in ("ITEM_VERIFIED", "OUT_FOR_DELIVERY", "CUSTOMER_REACHED", "RETURN_LENDER_REACHED")
+    )
+    if not pickup_already_verified:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot dispatch renter delivery OTP before product pickup is verified with Vendor OTP."
         )
 
-    phone = data.phone if data else ""
-    uid = data.userId if data else (payload.get("user_id") or payload.get("sub"))
+    phone = (data.phone or "").strip() if data else ""
+    uid = (data.userId if data else None) or (payload.get("user_id") or payload.get("sub"))
+    otp_len = data.otpLength if (data and data.otpLength in (4, 6)) else 6
     if not phone:
         if sec:
             r_user = fetch_one("SELECT phone FROM users WHERE email = %s", (sec.get("renter_id"),))
             if r_user:
                 phone = r_user.get("phone", "")
-    res = generate_handover_otp(booking_id, uid or "renter", phone or "+91 98765 43211", purpose="RENTER_HANDOVER")
+    if not phone and del_row:
+        phone = str(del_row.get("drop_contact_phone") or "").strip()
+    res = generate_handover_otp(booking_id, uid or "renter", phone or "+91 98765 43211", purpose="RENTER_HANDOVER", otp_length=otp_len)
     return res
 
 

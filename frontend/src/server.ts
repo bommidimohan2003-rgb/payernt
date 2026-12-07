@@ -31,10 +31,33 @@ async function getServerEntry(): Promise<ServerEntry> {
   }
 }
 
+function isClientAbortError(err: unknown, request?: Request): boolean {
+  if (request?.signal?.aborted) return true;
+  let cur: any = err;
+  for (let i = 0; i < 4 && cur; i++) {
+    const code = cur?.code;
+    const name = cur?.name;
+    const msg = typeof cur?.message === "string" ? cur.message.toLowerCase() : "";
+    if (
+      code === "ECONNRESET" ||
+      code === "ECONNABORTED" ||
+      code === "ERR_STREAM_PREMATURE_CLOSE" ||
+      name === "AbortError" ||
+      msg === "aborted" ||
+      msg.includes("aborted")
+    ) {
+      return true;
+    }
+    cur = cur?.cause;
+  }
+  return false;
+}
+
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(
   response: Response,
+  request?: Request,
 ): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -43,8 +66,13 @@ async function normalizeCatastrophicSsrResponse(
   const body = await response.clone().text();
   if (!isH3SwallowedErrorBody(body)) return response;
 
+  const captured = consumeLastCapturedError();
+  if (isClientAbortError(captured, request)) {
+    return new Response(null, { status: 499 });
+  }
+
   console.error(
-    consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`),
+    captured ?? new Error(`h3 swallowed SSR error: ${body}`),
   );
   return new Response(renderErrorPage(), {
     status: 500,
@@ -99,9 +127,15 @@ export default {
       }
       proxyHeaders.set("X-Forwarded-Proto", url.protocol.replace(":", ""));
 
+      let timedOut = false;
       try {
         const proxyController = new AbortController();
-        const proxyTimer = setTimeout(() => proxyController.abort(), 10000);
+        const proxyTimer = setTimeout(() => {
+          timedOut = true;
+          proxyController.abort();
+        }, 10000);
+        const onClientAbort = () => proxyController.abort();
+        request.signal?.addEventListener("abort", onClientAbort, { once: true });
 
         const fetchInit: RequestInit & { duplex?: string } = {
           method: request.method,
@@ -120,6 +154,7 @@ export default {
           backendResponse = await fetch(targetUrl.toString(), fetchInit);
         } finally {
           clearTimeout(proxyTimer);
+          request.signal?.removeEventListener("abort", onClientAbort);
         }
 
         const resHeaders = new Headers(backendResponse.headers);
@@ -135,7 +170,10 @@ export default {
           headers: resHeaders,
         });
       } catch (err: any) {
-        const isTimeout = err?.name === "AbortError" || String(err?.message || "").includes("aborted");
+        if (!timedOut && isClientAbortError(err, request)) {
+          return new Response(null, { status: 499 });
+        }
+        const isTimeout = timedOut || err?.name === "AbortError" || String(err?.message || "").includes("aborted");
         console.error("Cloudflare Worker /api proxy error:", err);
         return new Response(
           JSON.stringify({
@@ -155,7 +193,7 @@ export default {
     try {
       const handler = await getServerEntry();
       const rawResponse = await handler.fetch(request, env, ctx);
-      const response = await normalizeCatastrophicSsrResponse(rawResponse);
+      const response = await normalizeCatastrophicSsrResponse(rawResponse, request);
 
       // Prevent stale bundle caching: ensure HTML documents are always fetched fresh
       const contentType = response.headers.get("content-type") || "";
@@ -176,6 +214,9 @@ export default {
 
       return response;
     } catch (error) {
+      if (isClientAbortError(error, request)) {
+        return new Response(null, { status: 499 });
+      }
       console.error(error);
       return new Response(renderErrorPage(), {
         status: 500,

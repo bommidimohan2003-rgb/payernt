@@ -82,8 +82,8 @@ export interface ApproveKycResponse {
     partner_id: string;
     status: string;
     kyc_status: string;
-    setup_token: string;
-    setup_token_expires_at: string;
+    setup_token?: string;
+    setup_token_expires_at?: string;
   };
 }
 

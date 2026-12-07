@@ -12,6 +12,7 @@ Endpoints:
 - POST /jobs/{id}/cancel (superadmin only, release partner, cancel queue entry)
 """
 
+import json
 import logging
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -320,22 +321,50 @@ def get_admin_delivery_job_detail(
                 """, (clean_id,))
                 offers = cursor.fetchall() or []
 
-                # 5. Fetch customer contact info from orders / users
+                # 5. Fetch customer contact info from orders / users (using actual schema columns)
+                order_row = None
                 if booking_id:
-                    cursor.execute("SELECT customer_name, customer_phone, renter_id, user_id FROM orders WHERE id = %s", (booking_id,))
+                    cursor.execute(
+                        "SELECT user_email, delivery_address, delivery_address_snapshot FROM orders WHERE id = %s",
+                        (booking_id,),
+                    )
                     order_row = cursor.fetchone()
                     if order_row:
-                        customer_info["name"] = order_row.get("customer_name") or "-"
-                        customer_info["phone"] = order_row.get("customer_phone")
+                        raw_snap = order_row.get("delivery_address_snapshot")
+                        snap = {}
+                        if isinstance(raw_snap, dict):
+                            snap = raw_snap
+                        elif isinstance(raw_snap, str) and raw_snap.strip().startswith("{"):
+                            try:
+                                snap = json.loads(raw_snap)
+                            except Exception:
+                                snap = {}
+                        snap_name = snap.get("fullName") or snap.get("full_name") or snap.get("name") or snap.get("recipientName")
+                        snap_phone = snap.get("phone") or snap.get("phoneNumber") or snap.get("mobile")
+                        if snap_name:
+                            customer_info["name"] = str(snap_name).strip()
+                        if snap_phone:
+                            customer_info["phone"] = str(snap_phone).strip()
+                        if not del_row.get("delivery_address") and order_row.get("delivery_address"):
+                            del_row["delivery_address"] = order_row.get("delivery_address")
 
-                renter_id = del_row.get("renter_id")
-                if not customer_info["phone"] and renter_id:
-                    cursor.execute("SELECT full_name, phone FROM users WHERE id = %s OR email = %s", (renter_id, renter_id))
+                customer_email = (
+                    (order_row.get("user_email") if order_row else None)
+                    or del_row.get("renter_id")
+                )
+                if customer_email and (customer_info["name"] == "-" or not customer_info["phone"]):
+                    cursor.execute(
+                        "SELECT full_name, phone, email FROM users WHERE LOWER(email) = LOWER(%s)",
+                        (str(customer_email).strip(),),
+                    )
                     user_row = cursor.fetchone()
                     if user_row:
                         if customer_info["name"] == "-":
-                            customer_info["name"] = user_row.get("full_name") or "-"
-                        customer_info["phone"] = user_row.get("phone")
+                            customer_info["name"] = user_row.get("full_name") or user_row.get("email") or "-"
+                        if not customer_info["phone"]:
+                            customer_info["phone"] = user_row.get("phone")
+                    elif customer_info["name"] == "-":
+                        customer_info["name"] = str(customer_email).strip()
 
         except HTTPException:
             raise
@@ -499,6 +528,15 @@ def admin_direct_assign_job(
             """, (id, admin["email"], notes, now_utc))
 
             conn.commit()
+            try:
+                from delivery_partner_router import notify_partner_orders_ws_safe
+                notify_partner_orders_ws_safe(
+                    partner_id,
+                    "delivery_assigned",
+                    {"deliveryId": id, "partnerId": partner_id},
+                )
+            except Exception:
+                pass
             return {"success": True, "deliveryId": id, "partnerId": partner_id, "status": "ASSIGNED"}
         except HTTPException:
             raise

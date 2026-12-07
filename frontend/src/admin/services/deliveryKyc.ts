@@ -21,8 +21,10 @@ export type {
 };
 
 export interface KycSummary {
-  total_active: number;
-  by_status: Record<string, number>;
+  total_active?: number;
+  counts?: Record<string, number>;
+  by_status?: Record<string, number>;
+  pending_count?: number;
   oldest_pending_submitted_at: string | null;
 }
 
@@ -54,18 +56,21 @@ export interface ListKycApplicationsParams {
 export const deliveryKycService = {
   // Summary endpoint for counters and SLA tracking
   async getKycSummary(): Promise<KycSummary> {
-    const response = await adminApi.get<{ success: boolean; data: KycSummary }>("/delivery/kyc/summary");
-    return response.data.data;
+    const response = await adminApi.get<{ success: boolean; summary?: KycSummary; data?: KycSummary }>("/delivery/kyc/summary");
+    return response.data.summary ?? response.data.data ?? {
+      counts: {},
+      pending_count: 0,
+      oldest_pending_submitted_at: null,
+    };
   },
 
-  // List applications (proxies to delivery-partners with kyc_status filter)
+  // List applications (proxies to delivery-partners with kyc_status filter; backend hides DELETED by default)
   async listKycApplications(params?: ListKycApplicationsParams): Promise<ListDeliveryPartnersResponse> {
     return deliveryPartnersService.getDeliveryPartners({
       limit: params?.limit ?? 20,
       offset: params?.offset ?? 0,
       q: params?.q,
       kyc_status: params?.kyc_status,
-      status: "ACTIVE", // Only active partners in review queue
     });
   },
 

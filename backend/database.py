@@ -670,6 +670,7 @@ def init_db(force: bool = False):
     add_column_safely("orders", "cancellation_explanation TEXT NULL")
     add_column_safely("orders", "cancelled_by VARCHAR(50) NULL")
     add_column_safely("orders", "confirmed_at VARCHAR(100) NULL")
+    add_column_safely("orders", "accepted_at VARCHAR(100) NULL")
     add_column_safely("orders", "ready_for_pickup_at VARCHAR(100) NULL")
     add_column_safely("orders", "picked_up_at VARCHAR(100) NULL")
     add_column_safely("orders", "return_initiated_at VARCHAR(100) NULL")
@@ -1188,6 +1189,8 @@ def init_db(force: bool = False):
     add_column_safely("deliveries", "pickup_location VARCHAR(500) NULL")
     add_column_safely("deliveries", "custom_location VARCHAR(500) NULL")
     add_column_safely("deliveries", "location_directions TEXT NULL")
+    add_column_safely("deliveries", "delivery_type VARCHAR(50) NOT NULL DEFAULT 'OUTBOUND'")
+    add_column_safely("deliveries", "service_area_id VARCHAR(64) NOT NULL DEFAULT 'DEFAULT'")
 
     # Create delivery_location_updates table
     execute_query("""
@@ -3238,6 +3241,21 @@ def create_order(email: str, order: dict):
                     custom_location, location_directions, lat, lng
                 ))
 
+    # Resolve real pickup location from product listing if not provided on order
+    resolved_pickup = (pickup_location or "").strip()
+    if not resolved_pickup and pid:
+        try:
+            pp_row = fetch_one("SELECT area, city, pincode FROM payernt_products WHERE id = %s LIMIT 1", (pid,))
+            if pp_row:
+                parts = [str(x).strip() for x in [pp_row.get("area"), pp_row.get("city"), pp_row.get("pincode")] if x and str(x).strip()]
+                dedup = []
+                for p_part in parts:
+                    if not dedup or dedup[-1].lower() != p_part.lower():
+                        dedup.append(p_part)
+                resolved_pickup = ", ".join(dedup)
+        except Exception:
+            pass
+
     # Synchronize initial delivery record
     try:
         deliv_id = f"del-{order['id']}"
@@ -3247,15 +3265,15 @@ def create_order(email: str, order: dict):
             "booking_id": order["id"],
             "delivery_method": delivery_method,
             "status": "PENDING",
-            "pickup_address": pickup_location or "Payent Logistics Hub, Bengaluru",
-            "delivery_address": delivery_address or custom_location or "Customer Delivery Location",
-            "pickup_location": pickup_location,
+            "pickup_address": resolved_pickup,
+            "delivery_address": delivery_address or custom_location or "",
+            "pickup_location": resolved_pickup,
             "custom_location": custom_location,
             "location_directions": location_directions,
-            "delivery_latitude": lat or 12.9352,
-            "delivery_longitude": lng or 77.6245,
-            "current_latitude": 12.9716,
-            "current_longitude": 77.5946,
+            "delivery_latitude": lat,
+            "delivery_longitude": lng,
+            "current_latitude": None,
+            "current_longitude": None,
             "eta_minutes": 25,
             "created_at": now_iso,
             "updated_at": now_iso
@@ -3271,18 +3289,19 @@ def create_order(email: str, order: dict):
             ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON DUPLICATE KEY UPDATE
                 delivery_method = VALUES(delivery_method),
+                pickup_address = COALESCE(NULLIF(VALUES(pickup_address), ''), pickup_address),
                 delivery_address = VALUES(delivery_address),
-                pickup_location = VALUES(pickup_location),
+                pickup_location = COALESCE(NULLIF(VALUES(pickup_location), ''), pickup_location),
                 custom_location = VALUES(custom_location),
                 location_directions = VALUES(location_directions),
                 updated_at = VALUES(updated_at)
         """, (
             deliv_id, order["id"], delivery_method, "PENDING",
-            pickup_location or "Payent Logistics Hub, Bengaluru",
-            delivery_address or custom_location or "Customer Delivery Location",
-            pickup_location, custom_location, location_directions,
-            lat or 12.9352, lng or 77.6245,
-            12.9716, 77.5946, 25, now_iso, now_iso
+            resolved_pickup,
+            delivery_address or custom_location or "",
+            resolved_pickup, custom_location, location_directions,
+            lat, lng,
+            None, None, 25, now_iso, now_iso
         ))
     except Exception as del_err:
         logger.info(f"Delivery record init notice for order {order['id']}: {del_err}")
@@ -9205,13 +9224,29 @@ def get_or_create_delivery(booking_id: str, current_user_email: str) -> dict:
     customer = get_user(customer_email) or {}
     lender = get_user(lender_email) or {}
 
-    pickup_address = f"{lender.get('address', '')}, {lender.get('city', 'Bengaluru')}".strip(", ") or "Lender Hub, Indiranagar, Bengaluru"
-    delivery_address = f"{customer.get('address', '')}, {customer.get('city', 'Bengaluru')}".strip(", ") or "Customer Delivery Location, Bengaluru"
+    order_pickup = str(order.get("pickup_location") or order.get("pickupLocation") or "").strip()
+    if not order_pickup:
+        pid_val = order.get("product_id") or order.get("productId")
+        if pid_val:
+            try:
+                pp_row = fetch_one("SELECT area, city, pincode FROM payernt_products WHERE id = %s LIMIT 1", (pid_val,))
+                if pp_row:
+                    parts = [str(x).strip() for x in [pp_row.get("area"), pp_row.get("city"), pp_row.get("pincode")] if x and str(x).strip()]
+                    dedup = []
+                    for p_part in parts:
+                        if not dedup or dedup[-1].lower() != p_part.lower():
+                            dedup.append(p_part)
+                    order_pickup = ", ".join(dedup)
+            except Exception:
+                pass
+    order_delivery = str(order.get("delivery_address") or order.get("deliveryAddress") or "").strip()
+    pickup_address = order_pickup or f"{lender.get('address', '')}, {lender.get('city', '')}".strip(", ")
+    delivery_address = order_delivery or f"{customer.get('address', '')}, {customer.get('city', '')}".strip(", ")
 
-    pickup_lat = float(lender.get("latitude") or 12.9716)
-    pickup_lng = float(lender.get("longitude") or 77.5946)
-    delivery_lat = float(customer.get("latitude") or 12.9352)
-    delivery_lng = float(customer.get("longitude") or 77.6245)
+    pickup_lat = float(lender["latitude"]) if lender.get("latitude") is not None else None
+    pickup_lng = float(lender["longitude"]) if lender.get("longitude") is not None else None
+    delivery_lat = float(customer["latitude"]) if customer.get("latitude") is not None else None
+    delivery_lng = float(customer["longitude"]) if customer.get("longitude") is not None else None
 
     now_iso = dt.now(timezone.utc).isoformat()
     del_id = f"del-{uuid.uuid4().hex[:12]}"
@@ -9251,7 +9286,8 @@ def get_or_create_delivery(booking_id: str, current_user_email: str) -> dict:
         25, None, None, None, None, now_iso, now_iso
     ))
 
-    add_delivery_location(del_id, pickup_lat, pickup_lng, heading=0.0, speed=0.0, accuracy=10.0)
+    if pickup_lat is not None and pickup_lng is not None:
+        add_delivery_location(del_id, pickup_lat, pickup_lng, heading=0.0, speed=0.0, accuracy=10.0)
     return delivery_data
 
 def update_delivery_status(delivery_id: str, new_status: str, user_email: Optional[str] = None) -> dict:

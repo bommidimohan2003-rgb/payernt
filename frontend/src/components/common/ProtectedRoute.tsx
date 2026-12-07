@@ -10,10 +10,19 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   const token = typeof window !== "undefined" ? storage.get<string | null>(STORAGE_KEYS.token, null) : null;
   const cachedUser = typeof window !== "undefined" ? storage.get(STORAGE_KEYS.currentUser, null) : null;
-  const isAuthPresent = Boolean(user || token || cachedUser);
+  const legacyToken =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("paye₹nt_token") ||
+        window.localStorage.getItem("payernt_token") ||
+        window.localStorage.getItem("payent:token") ||
+        window.localStorage.getItem("payent_token") ||
+        window.localStorage.getItem("payent_auth_token") ||
+        window.localStorage.getItem("token")
+      : null;
+  const isAuthPresent = Boolean(user || token || cachedUser || legacyToken);
 
   useEffect(() => {
-    if (ready && !user && !hasRedirectedRef.current) {
+    if (ready && !isAuthPresent && !hasRedirectedRef.current) {
       hasRedirectedRef.current = true;
       const currentPath =
         typeof window !== "undefined" ? window.location.pathname : "";
@@ -27,10 +36,10 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
         navigate({ to: "/login", replace: true });
       }
     }
-  }, [ready, user, navigate]);
+  }, [ready, isAuthPresent, navigate]);
 
   // If user session exists, render children immediately
-  if (user) {
+  if (isAuthPresent) {
     return <>{children}</>;
   }
 
@@ -42,7 +51,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user) {
+  if (!isAuthPresent) {
     return null;
   }
 

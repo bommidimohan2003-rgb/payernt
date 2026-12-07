@@ -2028,11 +2028,11 @@ def get_dev_mock_otp(booking_id: str, purpose: str) -> Optional[str]:
     return None
 
 
-def generate_handover_otp(booking_id: str, user_id: str, phone: str, purpose: str) -> Dict[str, Any]:
+def generate_handover_otp(booking_id: str, user_id: str, phone: str, purpose: str, otp_length: int = 6) -> Dict[str, Any]:
     """
     Generates a secure, short-lived (5 min) mobile OTP for physical handover.
     Purposes: 'VENDOR_HANDOVER' or 'RENTER_HANDOVER'.
-    Generates cryptographically random 6-digit OTP using secrets module.
+    Generates cryptographically random 4- or 6-digit OTP using secrets module.
     Never logs or leaks plaintext OTP in production responses.
     """
     clean_purpose = purpose.strip().upper()
@@ -2065,7 +2065,7 @@ def generate_handover_otp(booking_id: str, user_id: str, phone: str, purpose: st
             "isMockMode": IS_MOCK_OTP_MODE,
         }
 
-    otp_code = f"{secrets.randbelow(900000) + 100000}"
+    otp_code = f"{secrets.randbelow(9000) + 1000}" if otp_length == 4 else f"{secrets.randbelow(900000) + 100000}"
     otp_hash = hashlib.sha256(otp_code.encode("utf-8")).hexdigest()
     expires_at = now_int + 300  # 5 minutes
     otp_id = f"ho_otp_{secrets.token_hex(8)}"
@@ -2216,7 +2216,14 @@ def verify_handover_otp(booking_id: str, purpose: str, entered_otp: str, user_id
             """, (now_iso, booking_id))
             execute_query("""
                 UPDATE deliveries
-                SET vendor_otp_verified = TRUE, status = 'PICKED_UP_FROM_VENDOR', picked_up_at = %s, updated_at = %s
+                SET vendor_otp_verified = TRUE,
+                    status = CASE
+                        WHEN status IN ('ASSIGNED', 'LENDER_REACHED', 'ITEM_VERIFIED', 'OUT_FOR_DELIVERY', 'CUSTOMER_REACHED', 'DELIVERED', 'RETURN_ASSIGNED', 'RETURN_PICKUP_REACHED', 'RETURN_ITEM_VERIFIED', 'RETURN_IN_TRANSIT', 'RETURN_LENDER_REACHED', 'RETURN_COMPLETED')
+                        THEN status
+                        ELSE 'PICKED_UP_FROM_VENDOR'
+                    END,
+                    picked_up_at = COALESCE(picked_up_at, %s),
+                    updated_at = %s
                 WHERE booking_id = %s
             """, (now_iso, now_iso, booking_id))
         except Exception as e:
@@ -2238,7 +2245,13 @@ def verify_handover_otp(booking_id: str, purpose: str, entered_otp: str, user_id
             """, (now_iso, booking_id))
             execute_query("""
                 UPDATE deliveries
-                SET renter_otp_verified = TRUE, status = 'RENTER_VERIFIED', updated_at = %s
+                SET renter_otp_verified = TRUE,
+                    status = CASE
+                        WHEN status IN ('ASSIGNED', 'LENDER_REACHED', 'ITEM_VERIFIED', 'OUT_FOR_DELIVERY', 'CUSTOMER_REACHED', 'DELIVERED', 'RETURN_ASSIGNED', 'RETURN_PICKUP_REACHED', 'RETURN_ITEM_VERIFIED', 'RETURN_IN_TRANSIT', 'RETURN_LENDER_REACHED', 'RETURN_COMPLETED')
+                        THEN status
+                        ELSE 'RENTER_VERIFIED'
+                    END,
+                    updated_at = %s
                 WHERE booking_id = %s
             """, (now_iso, booking_id))
         except Exception as e:
@@ -4175,12 +4188,18 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
                 COALESCE(pp.primary_image, cp.image) as product_image,
                 COALESCE(pp.category, cp.category) as product_category,
                 COALESCE(pp.daily_rate, cp.price) as daily_rate,
+                COALESCE(pp.security_deposit, 0) as product_security_deposit,
+                pp.area as product_area,
+                pp.city as product_city,
+                pp.pincode as product_pincode,
+                pp.pickup_instructions as product_pickup_instructions,
                 d.status as delivery_status,
                 d.delivery_boy_name,
                 d.delivery_boy_phone,
                 d.picked_up_at,
                 o.delivery_method as order_delivery_method,
                 o.delivery_address as order_delivery_address,
+                o.delivery_address_snapshot as order_delivery_address_snapshot,
                 o.pickup_location as order_pickup_location,
                 o.custom_location as order_custom_location,
                 o.location_directions as order_location_directions,
@@ -4233,10 +4252,28 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
                 picked_up_val = r.get("picked_up_at") or r.get("order_picked_up_at") or r.get("rental_started_at") or r.get("activated_at")
 
                 del_method = r.get("order_delivery_method") or r.get("d_delivery_method") or "delivery"
-                del_addr = r.get("order_delivery_address") or r.get("d_delivery_address") or ""
-                pick_loc = r.get("order_pickup_location") or r.get("d_pickup_address") or ""
-                cust_loc = r.get("order_custom_location") or ""
-                loc_dir = r.get("order_location_directions") or ""
+                del_addr = (r.get("order_delivery_address") or r.get("d_delivery_address") or "").strip()
+                if not del_addr and r.get("order_delivery_address_snapshot"):
+                    try:
+                        snap = json.loads(r["order_delivery_address_snapshot"]) if isinstance(r["order_delivery_address_snapshot"], str) else r["order_delivery_address_snapshot"]
+                        if isinstance(snap, dict):
+                            del_addr = ", ".join(
+                                str(x).strip()
+                                for x in [snap.get("addressLine1") or snap.get("address"), snap.get("city"), snap.get("pincode")]
+                                if x and str(x).strip()
+                            )
+                    except Exception:
+                        pass
+
+                listing_loc_parts = [
+                    str(x).strip()
+                    for x in [r.get("product_area"), r.get("product_city"), r.get("product_pincode")]
+                    if x and str(x).strip()
+                ]
+                listing_loc = ", ".join(listing_loc_parts)
+                pick_loc = (r.get("order_pickup_location") or r.get("d_pickup_address") or listing_loc or "").strip()
+                cust_loc = (r.get("order_custom_location") or "").strip()
+                loc_dir = (r.get("order_location_directions") or r.get("product_pickup_instructions") or "").strip()
                 lat_val = r.get("order_lat") or r.get("d_delivery_lat")
                 lng_val = r.get("order_lng") or r.get("d_delivery_lng")
                 try:
@@ -4261,6 +4298,34 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
                     except Exception:
                         change_obj = None
 
+                s_date_str = str(r.get("start_date") or "").strip()
+                e_date_str = str(r.get("end_date") or "").strip()
+                dur_type = str(r.get("duration_type") or "full_day").strip().lower()
+                daily_rate_val = float(r.get("daily_rate") or 0.0)
+                total_val = float(r.get("total") or 0.0)
+                sec_deposit_val = float(r.get("product_security_deposit") or 0.0)
+
+                total_days_val = 1
+                if s_date_str and e_date_str and s_date_str != e_date_str:
+                    try:
+                        s_dt = datetime.fromisoformat(s_date_str[:10])
+                        e_dt = datetime.fromisoformat(e_date_str[:10])
+                        diff_days = (e_dt - s_dt).days
+                        if diff_days <= 0:
+                            total_days_val = 1
+                        elif diff_days == 1 and dur_type in ("full_day", "half_day", "half_day_morning", "half_day_afternoon", "custom_slot") and daily_rate_val > 0 and total_val > 0 and round(total_val / daily_rate_val) == 1:
+                            total_days_val = 1
+                        else:
+                            total_days_val = diff_days + 1
+                    except Exception:
+                        total_days_val = 1
+                elif dur_type in ("full_day", "half_day", "half_day_morning", "half_day_afternoon"):
+                    total_days_val = 1
+
+                if daily_rate_val <= 0 and total_val > 0:
+                    daily_rate_val = round(total_val / max(1, total_days_val), 2)
+                gross_rental_val = total_val if total_val > 0 else round(daily_rate_val * total_days_val, 2)
+
                 eff_status = "cancelled" if is_canc else (r.get("order_status") or r.get("security_status") or "pending")
 
                 bookings.append({
@@ -4273,8 +4338,9 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
                     "renterId": r.get("renter_id") or renter_email or "renter",
                     "renterName": r_name,
                     "renterEmail": renter_email,
-                    "startDate": r.get("start_date") or "",
-                    "endDate": r.get("end_date") or "",
+                    "startDate": s_date_str,
+                    "endDate": e_date_str,
+                    "totalDays": total_days_val,
                     "timeSlot": r.get("time_slot") or "full_day",
                     "durationType": r.get("duration_type") or "full_day",
                     "startTime": r.get("start_time") or "08:00",
@@ -4282,8 +4348,11 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
                     "startDatetime": r.get("start_datetime"),
                     "endDatetime": r.get("end_datetime"),
                     "cancellation": canc_info,
-                    "amount": float(r.get("total") or r.get("daily_rate") or 0.0),
-                    "total": float(r.get("total") or r.get("daily_rate") or 0.0),
+                    "dailyRate": daily_rate_val,
+                    "grossRental": gross_rental_val,
+                    "securityDeposit": sec_deposit_val,
+                    "amount": gross_rental_val,
+                    "total": gross_rental_val,
                     "status": eff_status,
                     "bookingStatus": eff_status.upper(),
                     "deliveryStatus": del_status,

@@ -9,17 +9,11 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  ShieldAlert,
   AlertTriangle,
   X,
-  Copy,
-  Check,
   ChevronLeft,
   ChevronRight,
   FileText,
-  User,
-  Phone,
-  Truck,
   CreditCard,
   Building,
 } from "lucide-react";
@@ -72,10 +66,6 @@ export default function DeliveryKyc() {
 
   // Approve State
   const [approveDialogOpen, setApproveDialogOpen] = useState<boolean>(false);
-
-  // One-time Setup Token (Held ONLY in local state, cleared on close)
-  const [oneTimeSetupToken, setOneTimeSetupToken] = useState<string | null>(null);
-  const [tokenCopied, setTokenCopied] = useState<boolean>(false);
 
   // Reject State
   const [rejectDialogOpen, setRejectDialogOpen] = useState<boolean>(false);
@@ -179,7 +169,7 @@ export default function DeliveryKyc() {
   // 4. Mutations
   const approveMutation = useMutation({
     mutationFn: (partnerId: string) => deliveryKycService.approveKyc(partnerId),
-    onSuccess: (res) => {
+    onSuccess: () => {
       setApproveDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-kyc-summary"] });
       queryClient.invalidateQueries({ queryKey: ["admin-kyc-list"] });
@@ -187,13 +177,7 @@ export default function DeliveryKyc() {
       if (selectedPartnerId) {
         queryClient.invalidateQueries({ queryKey: ["admin-delivery-partner-detail", selectedPartnerId] });
       }
-
-      if (res.data?.setup_token) {
-        setOneTimeSetupToken(res.data.setup_token);
-        setTokenCopied(false);
-      } else {
-        toast.success("Partner KYC approved successfully.");
-      }
+      toast.success("Partner KYC approved successfully.");
     },
     onError: (err: any) => {
       const msg = err.response?.data?.detail || err.message || "Failed to approve partner KYC.";
@@ -230,7 +214,16 @@ export default function DeliveryKyc() {
       const blobUrl = URL.createObjectURL(blob);
       setPreviewDoc({ doc, blobUrl });
     } catch (err: any) {
-      const msg = err.response?.data?.detail || "Could not load document preview.";
+      let msg = "Could not load document preview.";
+      if (err?.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const parsed = JSON.parse(text);
+          if (parsed?.detail) msg = parsed.detail;
+        } catch {}
+      } else if (err?.response?.data?.detail) {
+        msg = err.response.data.detail;
+      }
       toast.error(msg);
     } finally {
       setPreviewLoading(false);
@@ -242,25 +235,6 @@ export default function DeliveryKyc() {
       URL.revokeObjectURL(previewDoc.blobUrl);
     }
     setPreviewDoc(null);
-  };
-
-  // Close Setup Token Dialog: clear state and reset mutation
-  const handleCloseSetupTokenDialog = () => {
-    setOneTimeSetupToken(null);
-    setTokenCopied(false);
-    approveMutation.reset();
-  };
-
-  const handleCopyToken = async () => {
-    if (!oneTimeSetupToken) return;
-    try {
-      await navigator.clipboard.writeText(oneTimeSetupToken);
-      setTokenCopied(true);
-      toast.success("Setup token copied to clipboard.");
-      setTimeout(() => setTokenCopied(false), 2500);
-    } catch {
-      toast.error("Failed to copy token.");
-    }
   };
 
   const columns: Column<DeliveryPartnerListItem>[] = [
@@ -343,9 +317,12 @@ export default function DeliveryKyc() {
     },
   ];
 
-  const pendingCount = summaryData?.by_status?.SUBMITTED ?? 0;
-  const approvedCount = summaryData?.by_status?.APPROVED ?? 0;
-  const rejectedCount = summaryData?.by_status?.REJECTED ?? 0;
+  const kycCounts = summaryData?.counts ?? summaryData?.by_status ?? {};
+  const pendingCount =
+    summaryData?.pending_count ??
+    ((kycCounts.SUBMITTED ?? 0) + (kycCounts.UNDER_REVIEW ?? 0));
+  const approvedCount = kycCounts.APPROVED ?? 0;
+  const rejectedCount = kycCounts.REJECTED ?? 0;
   const oldestPendingTime = summaryData?.oldest_pending_submitted_at;
 
   return (
@@ -754,19 +731,28 @@ export default function DeliveryKyc() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setRejectDialogOpen(true)}
-                    className="px-4 py-2 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                    disabled={detailData.kyc?.status === "NOT_STARTED"}
+                    className="px-4 py-2 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <XCircle className="h-4 w-4" />
                     Reject KYC
                   </button>
 
-                  <button
-                    onClick={() => setApproveDialogOpen(true)}
-                    className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    Approve KYC
-                  </button>
+                  {detailData.kyc?.status === "APPROVED" ? (
+                    <span className="px-4 py-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4" />
+                      KYC Approved
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setApproveDialogOpen(true)}
+                      disabled={detailData.kyc?.status === "NOT_STARTED"}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      Approve KYC
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -784,7 +770,8 @@ export default function DeliveryKyc() {
         >
           <div className="p-4 space-y-4">
             <div className="max-h-[70vh] overflow-auto rounded-lg border border-[var(--admin-border)] bg-black/40 flex items-center justify-center p-2">
-              {previewDoc.doc.mime_type?.startsWith("image/") ? (
+              {previewDoc.doc.mime_type?.startsWith("image/") ||
+              /\.(png|jpe?g|webp|gif|bmp)$/i.test(previewDoc.doc.file_name || "") ? (
                 <img
                   src={previewDoc.blobUrl}
                   alt={previewDoc.doc.file_name}
@@ -822,9 +809,9 @@ export default function DeliveryKyc() {
             <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-start gap-2.5">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Credential Generation Notice</p>
+                <p className="font-bold">KYC Completion Confirmation</p>
                 <p className="mt-1 leading-relaxed">
-                  Approving this partner will generate a single-use setup token. You will be shown the token once so the partner can activate their mobile delivery app.
+                  Approving KYC will mark this partner&apos;s verification as complete and activate their delivery account so they can immediately start accepting orders.
                 </p>
               </div>
             </div>
@@ -847,65 +834,6 @@ export default function DeliveryKyc() {
                 className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {approveMutation.isPending ? "Approving..." : "Confirm Approval"}
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
-
-      {/* ONE-TIME SETUP TOKEN DIALOG (Never stored in localStorage, sessionStorage, or logs) */}
-      {oneTimeSetupToken && (
-        <Modal
-          isOpen={!!oneTimeSetupToken}
-          onClose={handleCloseSetupTokenDialog}
-          title="Single-Use Credential Setup Token"
-          size="md"
-        >
-          <div className="p-6 space-y-4">
-            <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs flex items-start gap-2.5">
-              <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold">Important: Single-Use Activation Token</p>
-                <p className="mt-1 leading-relaxed">
-                  Provide this token to the partner so they can activate their delivery account and configure their password. This token cannot be retrieved again after closing this window.
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <span className="text-[11px] font-semibold text-[var(--admin-text-muted)] block mb-1.5">
-                Setup Token
-              </span>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={oneTimeSetupToken}
-                  className="flex-1 font-mono text-xs px-3 py-2.5 rounded-lg bg-[var(--admin-elevated)] border border-[var(--admin-border)] text-[var(--admin-text)] select-all focus:outline-hidden"
-                />
-                <button
-                  onClick={handleCopyToken}
-                  className="px-3.5 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer shrink-0"
-                >
-                  {tokenCopied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" /> Copy
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-3 border-t border-[var(--admin-border)]">
-              <button
-                onClick={handleCloseSetupTokenDialog}
-                className="px-4 py-2 rounded-lg bg-[var(--admin-card)] border border-[var(--admin-border)] text-xs font-semibold text-[var(--admin-text)] hover:bg-[var(--admin-elevated)] transition-colors cursor-pointer"
-              >
-                Done / Close Window
               </button>
             </div>
           </div>

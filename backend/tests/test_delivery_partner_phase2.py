@@ -239,6 +239,17 @@ def test_direct_registration_with_password_and_login():
     assert login_email_res.status_code == 200
     assert login_email_res.json()["data"]["partner"]["id"] == partner_id
 
+    # 5. Admin approves KYC -> self-registered partner becomes ACTIVE directly (no setup_token detour)
+    admin_tok = create_mock_admin_token()
+    appr_res = client.post(
+        f"/api/admin/delivery-partners/{partner_id}/kyc/approve",
+        headers={"Authorization": f"Bearer {admin_tok}"},
+    )
+    assert appr_res.status_code == 200
+    assert appr_res.json()["data"]["status"] == "ACTIVE"
+    assert appr_res.json()["data"]["kyc_status"] == "APPROVED"
+    assert "setup_token" not in appr_res.json()["data"]
+
 
 def test_login_incorrect_password_and_lockout():
     """Verifies failed attempt tracking and account lockout after repeated failures."""

@@ -732,8 +732,8 @@ export function LiveRentalQueue({
       }`}
     >
       {/* 1. Header & Live Status Badge */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
           <div
             className={`h-9 w-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 ${
               isCancelled
@@ -743,22 +743,22 @@ export function LiveRentalQueue({
           >
             {isCancelled ? <Ban className="h-4.5 w-4.5" /> : <Timer className="h-4.5 w-4.5" />}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-extrabold text-sm sm:text-base text-neutral-950 dark:text-[#F5F5F5] font-display">
+              <h4 className="font-extrabold text-sm sm:text-base text-neutral-950 dark:text-[#F5F5F5] font-display whitespace-nowrap">
                 Live Rental Queue
               </h4>
               {isCancelled ? (
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+                <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 whitespace-nowrap shrink-0">
                   Queue Inactive • Cancelled
                 </span>
               ) : (
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-[#A1A1AA] border border-black/5 dark:border-white/5">
+                <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-[#A1A1AA] border border-black/5 dark:border-white/5 whitespace-nowrap shrink-0">
                   Stage {currentIndex + 1} of 8
                 </span>
               )}
             </div>
-            <p className="text-xs text-neutral-500 dark:text-[#A1A1AA]">
+            <p className="text-xs text-neutral-500 dark:text-[#A1A1AA] mt-0.5">
               {isCancelled
                 ? "Booking was cancelled. Active queue workflow is terminated and history is preserved."
                 : "Synchronized milestone tracking & persistent duration verification."}
@@ -767,21 +767,21 @@ export function LiveRentalQueue({
         </div>
 
         {/* Current status chip & Booked On Display */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {bookedOnFormatted && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-white/10 text-neutral-800 dark:text-[#F5F5F5] border border-black/10 dark:border-white/10 shadow-2xs">
-              <Calendar className="h-3.5 w-3.5 text-neutral-500 dark:text-[#A1A1AA]" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-neutral-100 dark:bg-white/10 text-neutral-800 dark:text-[#F5F5F5] border border-black/10 dark:border-white/10 shadow-2xs whitespace-nowrap shrink-0">
+              <Calendar className="h-3.5 w-3.5 text-neutral-500 dark:text-[#A1A1AA] shrink-0" />
               <span>Booked On: <span className="font-mono font-bold">{bookedOnFormatted}</span></span>
             </div>
           )}
           {isCancelled ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25 whitespace-nowrap shrink-0">
               <XCircle className="h-3.5 w-3.5 shrink-0" />
               <span>Booking Cancelled</span>
             </span>
           ) : (
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
                 currentIndex === 7
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
                   : currentIndex >= 2 && currentIndex <= 4
@@ -805,7 +805,7 @@ export function LiveRentalQueue({
             aria-expanded={isExpanded}
             aria-controls={`rental-queue-details-${orderId}`}
             aria-label={isExpanded ? "Collapse Live Rental Queue" : "Expand Live Rental Queue"}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border border-black/10 dark:border-white/10 bg-neutral-100 dark:bg-white/10 hover:bg-neutral-200 dark:hover:bg-white/15 text-neutral-800 dark:text-[#F5F5F5] shrink-0 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border border-black/10 dark:border-white/10 bg-neutral-100 dark:bg-white/10 hover:bg-neutral-200 dark:hover:bg-white/15 text-neutral-800 dark:text-[#F5F5F5] whitespace-nowrap shrink-0 shadow-2xs"
           >
             <span>{isExpanded ? "Collapse" : "Expand"}</span>
             <ChevronDown

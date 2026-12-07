@@ -501,20 +501,26 @@ export default function Profile() {
         )}
 
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-950 dark:text-white font-display tracking-tight">
-                Profile &amp; Identity
-              </h1>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 font-medium">
-                Manage your personal identity, profile picture, payout channels, and security.
-              </p>
-            </div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-950 dark:text-white font-display tracking-tight">
+              Profile &amp; Identity
+            </h1>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 font-medium">
+              Manage your personal identity, profile picture, payout channels, and security.
+            </p>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
-            {/* Theme Dropdown Menu */}
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <Button
+              onClick={saveProfile}
+              className="hidden sm:inline-flex min-h-[40px] bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 font-semibold text-xs px-4 py-2 rounded-xl shadow-xs transition-colors items-center justify-center gap-2 cursor-pointer"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              <span>Save Profile Changes</span>
+            </Button>
+
+            {/* Theme Dropdown Menu (Top-Right Corner) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -522,25 +528,25 @@ export default function Profile() {
                   id="profile-theme-toggle-btn"
                   aria-label={`Current theme: ${themeMode} mode (${theme} active). Click to choose theme.`}
                   title={`Theme: ${themeMode.charAt(0).toUpperCase() + themeMode.slice(1)} Mode`}
-                  className="min-h-[42px] px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-[#262626] text-neutral-900 dark:text-neutral-100 text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white select-none"
+                  className="min-h-[40px] px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-[#262626] text-neutral-900 dark:text-neutral-100 text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white select-none"
                 >
                   {themeMode === "light" ? (
                     <>
                       <Sun className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                      <span>Light Mode</span>
+                      <span className="hidden sm:inline">Light Mode</span>
                     </>
                   ) : themeMode === "dark" ? (
                     <>
                       <Moon className="h-4 w-4 text-indigo-400" aria-hidden="true" />
-                      <span>Dark Mode</span>
+                      <span className="hidden sm:inline">Dark Mode</span>
                     </>
                   ) : (
                     <>
                       <Laptop className="h-4 w-4 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
-                      <span>System Mode</span>
+                      <span className="hidden sm:inline">System Mode</span>
                     </>
                   )}
-                  <ChevronDown className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400 opacity-70 ml-0.5" aria-hidden="true" />
+                  <ChevronDown className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400 opacity-70" aria-hidden="true" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-xl p-1.5 z-50">
@@ -597,21 +603,13 @@ export default function Profile() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
-            <Button
-              onClick={saveProfile}
-              className="min-h-[42px] bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 font-semibold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              <span>Save Profile Changes</span>
-            </Button>
           </div>
         </div>
 
         {/* Profile Overview Surface (Monochrome — zero overlapping -mt-16 occlusion) */}
         <div className="rounded-3xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs">
           {/* Clean Header Strip */}
-          <div className="px-6 py-4 bg-neutral-950 dark:bg-[#1E1E1E] text-white flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800">
+          <div className="px-5 py-3 bg-neutral-950 dark:bg-[#1E1E1E] text-white flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800">
             <div className="inline-flex items-center gap-2 text-xs font-semibold">
               <CheckCircle2
                 className={cn("h-4 w-4 shrink-0", isPendingApproval ? "text-amber-400" : "text-emerald-400")}
@@ -633,9 +631,9 @@ export default function Profile() {
           </div>
 
           {/* User Details Row */}
-          <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             {/* Real Profile Photo & Key Info */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
               {/* Photo Box */}
               <div className="flex flex-col items-center gap-3 shrink-0">
                 <ProfilePhoto
@@ -722,104 +720,6 @@ export default function Profile() {
               </div>
             </div>
           </div>
-
-          {/* Marketplace Stats Row */}
-          {statsError && !stats && !loadingStats ? (
-            <div className="flex items-center justify-between gap-3 p-4 mx-3 sm:mx-6 mb-4 sm:mb-6 rounded-2xl bg-red-500/10 border border-red-500/25 text-xs">
-              <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-medium">
-                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{statsError}</span>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setLoadingStats(true);
-                  loadUserStats();
-                }}
-                className="text-xs font-bold shrink-0"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Retry</span>
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-3 sm:p-4 mx-3 sm:mx-6 mb-4 sm:mb-6 rounded-2xl bg-neutral-50 dark:bg-[#262626] border border-neutral-200 dark:border-neutral-700/80 text-center">
-              {/* Metric 1: Completed Rentals */}
-              <div className="p-2 space-y-0.5">
-                {loadingStats ? (
-                  <div className="h-7 w-12 bg-neutral-200 dark:bg-neutral-800 rounded-lg mx-auto" />
-                ) : (
-                  <div className="text-xl font-semibold text-neutral-950 dark:text-white font-display tabular-nums">
-                    {stats?.completed_rentals ?? 0}
-                  </div>
-                )}
-                <div className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Completed Rentals</div>
-              </div>
-
-              {/* Metric 2: Lender Rating & Reviews */}
-              <div className="p-2 space-y-0.5">
-                {loadingStats ? (
-                  <div className="h-7 w-16 bg-neutral-200 dark:bg-neutral-800 rounded-lg mx-auto" />
-                ) : (
-                  <div className="text-xl font-semibold text-neutral-950 dark:text-white font-display flex items-center justify-center gap-1 tabular-nums">
-                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-                    <span>
-                      {stats?.lender_rating !== null && stats?.lender_rating !== undefined
-                        ? stats.lender_rating.toFixed(1)
-                        : "New"}
-                    </span>
-                  </div>
-                )}
-                <div className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                  {stats?.review_count && stats.review_count > 0
-                    ? `Lender Rating (${stats.review_count})`
-                    : "No ratings yet"}
-                </div>
-              </div>
-
-              {/* Metric 3: On-Time Return Rate */}
-              <div className="p-2 space-y-0.5">
-                {loadingStats ? (
-                  <div className="h-7 w-14 bg-neutral-200 dark:bg-neutral-800 rounded-lg mx-auto" />
-                ) : (
-                  <div className="text-xl font-semibold text-neutral-950 dark:text-white font-display flex items-center justify-center gap-1 tabular-nums">
-                    <Award className="h-4 w-4 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
-                    <span>
-                      {stats?.on_time_return_rate !== null && stats?.on_time_return_rate !== undefined
-                        ? `${stats.on_time_return_rate}%`
-                        : "N/A"}
-                    </span>
-                  </div>
-                )}
-                <div className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                  {stats?.on_time_return_rate !== null && stats?.on_time_return_rate !== undefined
-                    ? "On-Time Return Rate"
-                    : "No return history"}
-                </div>
-              </div>
-
-              {/* Metric 4: Avg Response Time */}
-              <div className="p-2 space-y-0.5">
-                {loadingStats ? (
-                  <div className="h-7 w-14 bg-neutral-200 dark:bg-neutral-800 rounded-lg mx-auto" />
-                ) : (
-                  <div className="text-xl font-semibold text-neutral-950 dark:text-white font-display flex items-center justify-center gap-1 tabular-nums">
-                    <Clock className="h-4 w-4 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
-                    <span>
-                      {stats?.average_response_time_minutes !== null && stats?.average_response_time_minutes !== undefined
-                        ? stats.average_response_time_minutes < 60
-                          ? `< 1 hr`
-                          : `${Math.round(stats.average_response_time_minutes / 60)} hrs`
-                        : "No data"}
-                    </span>
-                  </div>
-                )}
-                <div className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Avg Response Time</div>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Section Navigation Tabs */}
@@ -837,7 +737,7 @@ export default function Profile() {
             )}
           >
             <UserIcon className="h-4 w-4" aria-hidden="true" />
-            <span>General Creator Details</span>
+            <span>Profile Details</span>
           </button>
 
           <button
@@ -889,25 +789,20 @@ export default function Profile() {
           </button>
         </div>
 
-        {/* Content Section Grid */}
-        <div className="grid lg:grid-cols-3 gap-8 items-start">
-          {/* Left 2 Columns: Active Tab Form Container */}
-          <div className="lg:col-span-2 space-y-6">
+        {/* Content Section (Full Width) */}
+        <div className="space-y-3">
+          {/* Active Tab Form Container */}
+          <div className="space-y-3">
             {activeTab === "details" && (
-              <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
+              <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-4 sm:pt-5 p-4 sm:p-5 space-y-4 text-left">
                 <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <UserIcon className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                   <span className="text-xs sm:text-[13px] font-semibold text-neutral-950 dark:text-white">
-                    General Creator Details
-                  </span>
-                </div>
-                <div className="absolute -top-3 right-4 px-1.5 bg-white dark:bg-[#1E1E1E] z-10">
-                  <span className="text-xs text-neutral-600 dark:text-neutral-400 font-semibold">
-                    Public Marketplace Info
+                    Profile Details
                   </span>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-5">
+                <div className="grid sm:grid-cols-2 gap-3.5">
                   <Input
                     label="Full Name"
                     icon={<UserIcon className="h-4 w-4" />}
@@ -918,45 +813,52 @@ export default function Profile() {
                     }
                   />
                   <Input
-                    label="Role / Occupation"
-                    icon={<Briefcase className="h-4 w-4" />}
+                    label="Complete Address"
+                    icon={<MapPin className="h-4 w-4" />}
                     cutoutBgClass="bg-white dark:bg-[#1E1E1E]"
-                    value={form.occupation}
+                    value={form.address}
                     onChange={(e) =>
-                      setForm({ ...form, occupation: e.target.value })
+                      setForm({ ...form, address: e.target.value })
                     }
+                    placeholder="House/Flat No, Street, Area, Landmark, City, Pincode"
                   />
                 </div>
 
-                {/* Bio Textarea */}
-                <div className="space-y-2">
-                  <label
-                    htmlFor="profile-bio-input"
-                    className="text-xs font-bold text-neutral-900 dark:text-neutral-100 flex items-center justify-between"
-                  >
-                    <span>Creator Bio / Rental Notes</span>
-                    <span className="text-xs text-neutral-600 dark:text-neutral-400 font-normal tabular-nums">
-                      {(form.bio || "").length} characters
-                    </span>
-                  </label>
-                  <textarea
-                    id="profile-bio-input"
-                    rows={4}
-                    value={form.bio || ""}
-                    onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                    placeholder="Tell renters about your filmmaking background and equipment care guidelines..."
-                    className="w-full bg-neutral-50 dark:bg-[#262626] text-neutral-950 dark:text-white placeholder:text-neutral-500 text-xs rounded-2xl p-4 border border-neutral-200 dark:border-neutral-700/80 focus:outline-none focus:border-neutral-950 dark:focus:border-white transition-colors font-medium resize-none"
+                <div className="grid sm:grid-cols-3 gap-3.5">
+                  <Input
+                    label="PAN (Read-only)"
+                    icon={<ShieldCheck className="h-4 w-4" />}
+                    cutoutBgClass="bg-white dark:bg-[#1E1E1E]"
+                    value={
+                      kycLoading
+                        ? "Checking..."
+                        : kycData?.maskedNumber ||
+                          user?.panMasked ||
+                          (user?.panNumber ? `XXXXX${user.panNumber.slice(-5)}` : "Not linked")
+                    }
+                    disabled
+                    readOnly
+                    className="opacity-75 cursor-not-allowed"
+                  />
+                  <Input
+                    label="Email (Read-only)"
+                    icon={<Mail className="h-4 w-4" />}
+                    cutoutBgClass="bg-white dark:bg-[#1E1E1E]"
+                    value={form.email || user?.email || ""}
+                    disabled
+                    readOnly
+                    className="opacity-75 cursor-not-allowed"
+                  />
+                  <Input
+                    label="Phone (Read-only)"
+                    icon={<Phone className="h-4 w-4" />}
+                    cutoutBgClass="bg-white dark:bg-[#1E1E1E]"
+                    value={form.phone || user?.phone || ""}
+                    disabled
+                    readOnly
+                    className="opacity-75 cursor-not-allowed"
                   />
                 </div>
-
-                <Input
-                  label="Portfolio / Showreel URL"
-                  icon={<Globe className="h-4 w-4" />}
-                  cutoutBgClass="bg-white dark:bg-[#1E1E1E]"
-                  value={form.website}
-                  onChange={(e) => setForm({ ...form, website: e.target.value })}
-                  placeholder="https://yourportfolio.com"
-                />
 
                 <div className="pt-2 flex justify-end">
                   <Button
@@ -964,7 +866,7 @@ export default function Profile() {
                     size="sm"
                     className="min-h-[40px] font-semibold text-xs px-6 py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
                   >
-                    Save Creator Info
+                    Save Profile Details
                   </Button>
                 </div>
               </div>
@@ -1088,7 +990,7 @@ export default function Profile() {
                   </span>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-5">
+                <div className="grid sm:grid-cols-3 gap-3.5">
                   <div className="space-y-1.5">
                     <label
                       htmlFor="profile-pan-input"
@@ -1305,11 +1207,11 @@ export default function Profile() {
             )}
           </div>
 
-          {/* Right Column: Verification & Trust Badges */}
-          <div className="space-y-6">
+          {/* Bottom Stack: Verification, Handover, Support & Session */}
+          <div className="space-y-3">
             {/* Verification Status Card */}
-            <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-6 border border-neutral-200 dark:border-neutral-700/80 space-y-5 shadow-xs">
-              <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-700/80 pb-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-700/80 space-y-3 shadow-xs">
+              <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-700/80 pb-2.5">
                 <h3 className="font-semibold text-base text-neutral-950 dark:text-white flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                   <span>Verification &amp; Trust Status</span>
@@ -1325,8 +1227,8 @@ export default function Profile() {
                 </Button>
               </div>
 
-              <div className="space-y-3">
-                <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-[#262626] border border-neutral-200 dark:border-neutral-700/80 space-y-2.5">
+              <div className="space-y-2">
+                <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-[#262626] border border-neutral-200 dark:border-neutral-700/80 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       {kycLoading ? (
@@ -1452,13 +1354,13 @@ export default function Profile() {
             </div>
 
             {/* Handover & Pickup Info */}
-            <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-6 border border-neutral-200 dark:border-neutral-800 space-y-4 shadow-xs">
-              <h3 className="font-semibold text-base text-neutral-950 dark:text-white flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
+            <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 space-y-3 shadow-xs">
+              <h3 className="font-semibold text-base text-neutral-950 dark:text-white flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-2.5">
                 <MapPin className="h-5 w-5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                 <span>Handover Preferences</span>
               </h3>
 
-              <div className="space-y-3 text-xs font-medium">
+              <div className="space-y-2 text-xs font-medium">
                 <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                   <span>Handover Mode:</span>
                   <span className="font-semibold text-neutral-950 dark:text-white">
@@ -1481,7 +1383,7 @@ export default function Profile() {
             </div>
 
             {/* Support Callout */}
-            <div className="rounded-3xl bg-neutral-100/70 dark:bg-[#1E1E1E] p-6 border border-neutral-200 dark:border-neutral-800 space-y-3 text-center shadow-xs">
+            <div className="rounded-3xl bg-neutral-100/70 dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 space-y-2 text-center shadow-xs">
               <HelpCircle className="h-8 w-8 text-neutral-700 dark:text-neutral-300 mx-auto stroke-[1.75]" aria-hidden="true" />
               <h4 className="text-xs font-semibold text-neutral-950 dark:text-white">
                 Need help updating account credentials?
@@ -1500,7 +1402,7 @@ export default function Profile() {
             </div>
 
             {/* Account Security & Sign Out Section */}
-            <div className="rounded-3xl p-6 border border-red-500/30 bg-red-500/5 space-y-4">
+            <div className="rounded-3xl p-4 sm:p-5 border border-red-500/30 bg-red-500/5 space-y-3">
               <div>
                 <h3 className="font-semibold text-sm text-red-700 dark:text-red-400 flex items-center gap-2">
                   <LogOut className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />

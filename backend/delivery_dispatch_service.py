@@ -13,6 +13,7 @@ Authoritative business logic for:
 import os
 import uuid
 import json
+import secrets
 import hashlib
 import logging
 from datetime import datetime, timezone, timedelta
@@ -141,9 +142,27 @@ def execute_with_idempotency(
         except HTTPException:
             raise
         except Exception as e:
-            logger.warning(f"Idempotency store check failed: {e}")
-            if not is_mock_allowed():
-                raise HTTPException(status_code=500, detail="IDEMPOTENCY_STORAGE_ERROR")
+            err_str = str(e)
+            if "1146" in err_str or "doesn't exist" in err_str.lower():
+                try:
+                    from delivery_database import init_delivery_tables
+                    init_delivery_tables()
+                    with conn.cursor() as cursor:
+                        record_id = f"idemp-{uuid.uuid4().hex[:16]}"
+                        cursor.execute("""
+                            INSERT INTO delivery_idempotency_keys 
+                            (id, idempotency_key, actor_id, actor_role, endpoint, request_hash, processing_status, created_at, expires_at)
+                            VALUES (%s, %s, %s, %s, %s, %s, 'PROCESSING', %s, %s)
+                        """, (record_id, clean_key, actor_id, actor_role, endpoint, req_hash, now_utc, expires_at))
+                        conn.commit()
+                except Exception as retry_err:
+                    logger.warning(f"Idempotency store retry failed: {retry_err}")
+                    if not is_mock_allowed():
+                        raise HTTPException(status_code=500, detail="IDEMPOTENCY_STORAGE_ERROR")
+            else:
+                logger.warning(f"Idempotency store check failed: {e}")
+                if not is_mock_allowed():
+                    raise HTTPException(status_code=500, detail="IDEMPOTENCY_STORAGE_ERROR")
         finally:
             try:
                 conn.close()
@@ -273,15 +292,15 @@ def enqueue_order_for_dispatch(order_id: str) -> Optional[Dict[str, Any]]:
         logger.info(f"Order #{order_id} has delivery_method='{delivery_method}'. Bypassing dispatch queue.")
         return None
 
-    # Gate 2: payment_status must be 'paid'
+    # Gate 2: payment_status must not be failed/refunded/cancelled
     payment_status = str(order.get("payment_status") or "").lower().strip()
-    if payment_status != "paid":
+    if payment_status in ("failed", "refunded", "cancelled", "canceled"):
         logger.info(f"Order #{order_id} payment_status='{payment_status}'. Not eligible for dispatch.")
         return None
 
-    # Gate 3: Order status must be confirmed or ready
+    # Gate 3: Order status must be pending, confirmed, or ready
     ord_status = str(order.get("status") or "").lower().strip()
-    if ord_status not in ("accepted", "confirmed", "ready_for_pickup", "active", "security_pending", "order_confirmed"):
+    if ord_status not in ("pending", "accepted", "confirmed", "ready_for_pickup", "active", "security_pending", "order_confirmed"):
         logger.info(f"Order #{order_id} status='{ord_status}' not eligible for delivery dispatch.")
         return None
 
@@ -290,9 +309,9 @@ def enqueue_order_for_dispatch(order_id: str) -> Optional[Dict[str, Any]]:
     delivery = get_or_create_delivery(order_id, order.get("user_email") or "")
     delivery_id = delivery["id"]
 
-    # Calculate 120m advance scheduling window
-    scheduled_dispatch_at = calculate_dispatch_schedule_time(order)
+    # Dispatch immediately when booked/accepted so online partners see it on Orders screen
     now_utc = get_utc_now()
+    scheduled_dispatch_at = now_utc
     queue_id = f"DQ-{uuid.uuid4().hex[:12]}"
     service_area = str(order.get("city") or delivery.get("service_area_id") or "DEFAULT").upper()
 
@@ -316,20 +335,33 @@ def enqueue_order_for_dispatch(order_id: str) -> Optional[Dict[str, Any]]:
                 """, (queue_id, delivery_id, order_id, service_area, scheduled_dispatch_at, now_utc, now_utc))
                 conn.commit()
 
-                # Update deliveries status to DISPATCH_QUEUED if PENDING
+                # Update deliveries status to DISPATCH_QUEUED if PENDING and ensure 4-digit PINs
+                p_pin = delivery.get("pickup_pin") or f"{secrets.randbelow(9000) + 1000}"
+                d_pin = delivery.get("dropoff_pin") or f"{secrets.randbelow(9000) + 1000}"
                 cursor.execute("""
                     UPDATE deliveries 
-                    SET status = 'DISPATCH_QUEUED', service_area_id = %s, updated_at = %s 
-                    WHERE id = %s AND status = 'PENDING'
-                """, (service_area, now_utc.isoformat(), delivery_id))
+                    SET status = 'DISPATCH_QUEUED',
+                        service_area_id = %s,
+                        pickup_pin = COALESCE(pickup_pin, %s),
+                        dropoff_pin = COALESCE(dropoff_pin, %s),
+                        updated_at = %s 
+                    WHERE id = %s AND status IN ('PENDING', 'WAITING_FOR_DELIVERY_BOY')
+                """, (service_area, p_pin, d_pin, now_utc.isoformat(), delivery_id))
                 conn.commit()
 
                 cursor.execute("SELECT * FROM delivery_dispatch_queue WHERE id = %s", (queue_id,))
-                return cursor.fetchone()
+                q_row = cursor.fetchone()
         except Exception as e:
             logger.error(f"Error enqueuing order #{order_id}: {e}")
+            q_row = None
         finally:
             conn.close()
+        if q_row:
+            try:
+                process_due_dispatch_queue()
+            except Exception:
+                pass
+            return q_row
 
     if is_mock_allowed():
         for q in MOCK_DISPATCH_QUEUE.values():
@@ -382,14 +414,11 @@ def get_eligible_candidates(service_area_id: str = "DEFAULT") -> List[Dict[str, 
                 cursor.execute("""
                     SELECT p.* 
                     FROM delivery_partners p
-                    JOIN delivery_partner_kyc k ON p.id = k.partner_id
-                    JOIN delivery_partner_credentials c ON p.id = c.partner_id
+                    LEFT JOIN delivery_partner_kyc k ON p.id = k.partner_id
                     WHERE p.status = 'ACTIVE' 
                       AND p.is_online = 1 
                       AND p.is_busy = 0
-                      AND k.status = 'APPROVED'
-                      AND c.password_hash IS NOT NULL
-                      AND c.must_change_password = 0
+                      AND (k.status IS NULL OR k.status = 'APPROVED')
                       AND (p.cooldown_until IS NULL OR p.cooldown_until <= %s)
                     LIMIT 20
                 """, (now_utc,))
@@ -430,18 +459,32 @@ def process_due_dispatch_queue() -> List[Dict[str, Any]]:
         try:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    SELECT * FROM delivery_dispatch_queue 
-                    WHERE status = 'QUEUED' AND scheduled_dispatch_at <= %s
-                    ORDER BY priority_score DESC, scheduled_dispatch_at ASC
+                    SELECT q.* FROM delivery_dispatch_queue q
+                    JOIN deliveries d ON q.delivery_id = d.id
+                    LEFT JOIN orders o ON d.booking_id = o.id
+                    WHERE d.delivery_boy_id IS NULL
+                      AND d.status IN ('PENDING', 'DISPATCH_QUEUED', 'WAITING_FOR_DELIVERY_BOY', 'RETURN_PENDING')
+                      AND (o.status IS NULL OR LOWER(o.status) NOT IN ('cancelled', 'canceled', 'rejected', 'declined', 'completed'))
+                      AND (
+                        (q.status = 'QUEUED' AND q.scheduled_dispatch_at <= %s)
+                        OR (
+                            q.status = 'SEARCHING'
+                            AND NOT EXISTS (
+                                SELECT 1 FROM delivery_assignments a
+                                WHERE a.queue_entry_id = q.id AND a.status IN ('OFFERED', 'ACCEPTED') AND a.expires_at > %s
+                            )
+                        )
+                      )
+                    ORDER BY q.priority_score DESC, q.scheduled_dispatch_at ASC
                     LIMIT 10
-                """, (now_utc,))
+                """, (now_utc, now_utc))
                 due_jobs = cursor.fetchall() or []
 
                 for job in due_jobs:
                     qid = job["id"]
                     del_id = job["delivery_id"]
                     area_id = job.get("service_area_id") or "DEFAULT"
-                    round_num = job.get("current_round") or 1
+                    round_num = (job.get("current_round") or 1) + (1 if job.get("status") == "SEARCHING" else 0)
 
                     candidates = get_eligible_candidates(area_id)
                     if not candidates:
@@ -451,9 +494,9 @@ def process_due_dispatch_queue() -> List[Dict[str, Any]]:
                     # Transition queue entry to SEARCHING
                     cursor.execute("""
                         UPDATE delivery_dispatch_queue 
-                        SET status = 'SEARCHING', dispatched_at = %s, updated_at = %s 
-                        WHERE id = %s AND status = 'QUEUED'
-                    """, (now_utc, now_utc, qid))
+                        SET status = 'SEARCHING', current_round = %s, dispatched_at = %s, updated_at = %s 
+                        WHERE id = %s AND status IN ('QUEUED', 'SEARCHING')
+                    """, (round_num, now_utc, now_utc, qid))
 
                     expires_at = now_utc + timedelta(seconds=60)
                     for cand in candidates:
@@ -503,6 +546,21 @@ def process_due_dispatch_queue() -> List[Dict[str, Any]]:
                     }
                     MOCK_ASSIGNMENTS[asgn_id] = offer
                     emitted_offers.append({"assignment_id": asgn_id, "partner_id": cand["id"], "delivery_id": q["delivery_id"]})
+
+    if emitted_offers:
+        try:
+            from delivery_partner_router import notify_partner_orders_ws_safe
+            for offer in emitted_offers:
+                notify_partner_orders_ws_safe(
+                    offer["partner_id"],
+                    "new_assignment",
+                    {
+                        "assignmentId": offer["assignment_id"],
+                        "deliveryId": offer["delivery_id"],
+                    },
+                )
+        except Exception:
+            pass
 
     return emitted_offers
 
@@ -613,18 +671,35 @@ def atomic_accept_assignment(assignment_id: str, partner_id: str) -> Dict[str, A
             partner_phone = partner_rec.get("phone") or ""
 
             # Step 3: Bind master deliveries table
+            cursor.execute("SELECT delivery_type, booking_id FROM deliveries WHERE id = %s", (delivery_id,))
+            del_meta = cursor.fetchone() or {}
+            del_type = str(del_meta.get("delivery_type") or "OUTBOUND").upper()
+            assigned_status = "RETURN_ASSIGNED" if del_type == "RETURN" else "ASSIGNED"
+
             cursor.execute("""
                 UPDATE deliveries
                 SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s,
-                    status = 'ASSIGNED', assigned_at = %s, updated_at = %s
-                WHERE id = %s AND (delivery_boy_id IS NULL OR status IN ('PENDING', 'DISPATCH_QUEUED'))
-            """, (partner_id, partner_name, partner_phone, now_utc.isoformat(), now_utc.isoformat(), delivery_id))
+                    status = %s, assigned_at = %s, updated_at = %s
+                WHERE id = %s AND (delivery_boy_id IS NULL OR status IN ('PENDING', 'DISPATCH_QUEUED', 'WAITING_FOR_DELIVERY_BOY', 'RETURN_PENDING'))
+            """, (partner_id, partner_name, partner_phone, assigned_status, now_utc.isoformat(), now_utc.isoformat(), delivery_id))
             if cursor.rowcount == 0:
                 conn.rollback()
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="DELIVERY_ALREADY_CLAIMED_BY_ANOTHER_PARTNER"
                 )
+
+            # Sync assigned partner to orders table for Live Rental Queue visibility
+            booking_id = del_meta.get("booking_id")
+            if booking_id:
+                try:
+                    cursor.execute("""
+                        UPDATE orders
+                        SET delivery_boy_id = %s, delivery_boy_name = %s, delivery_boy_phone = %s
+                        WHERE id = %s
+                    """, (partner_id, partner_name, partner_phone, booking_id))
+                except Exception:
+                    pass
 
             # Step 4: Resolve queue entry
             cursor.execute("""
@@ -644,17 +719,29 @@ def atomic_accept_assignment(assignment_id: str, partner_id: str) -> Dict[str, A
             cursor.execute("""
                 INSERT INTO delivery_status_history
                 (delivery_id, from_status, to_status, actor_type, actor_id, reason, created_at)
-                VALUES (%s, 'DISPATCH_QUEUED', 'ASSIGNED', 'PARTNER', %s, 'Broadcast offer accepted', %s)
-            """, (delivery_id, partner_id, now_utc))
+                VALUES (%s, 'DISPATCH_QUEUED', %s, 'PARTNER', %s, 'Broadcast offer accepted', %s)
+            """, (delivery_id, assigned_status, partner_id, now_utc))
 
             conn.commit()
+
+            try:
+                from database import broadcast_admin_event_safe
+                broadcast_admin_event_safe("delivery.updated", {
+                    "deliveryId": delivery_id,
+                    "bookingId": booking_id,
+                    "status": assigned_status,
+                    "partnerId": partner_id,
+                    "partnerName": partner_name,
+                })
+            except Exception:
+                pass
 
             return {
                 "success": True,
                 "message": "Assignment successfully accepted.",
                 "assignmentId": assignment_id,
                 "deliveryId": delivery_id,
-                "status": "ASSIGNED",
+                "status": assigned_status,
                 "assignedAt": now_utc.isoformat()
             }
 
@@ -863,9 +950,11 @@ def record_partner_manual_rejection(assignment_id: str, partner_id: str, reason:
 VALID_STEP_TRANSITIONS = {
     "ASSIGNED": ["LENDER_REACHED", "PICKUP_FAILED", "CANCELLED"],
     "LENDER_REACHED": ["ITEM_VERIFIED", "PICKUP_FAILED", "CANCELLED"],
+    "PICKED_UP_FROM_VENDOR": ["ITEM_VERIFIED", "OUT_FOR_DELIVERY", "DELIVERY_FAILED", "CANCELLED"],
     "ITEM_VERIFIED": ["OUT_FOR_DELIVERY", "DELIVERY_FAILED", "CANCELLED"],
     "OUT_FOR_DELIVERY": ["CUSTOMER_REACHED", "DELIVERY_FAILED"],
     "CUSTOMER_REACHED": ["DELIVERED", "DELIVERY_FAILED"],
+    "RENTER_VERIFIED": ["DELIVERED", "DELIVERY_FAILED"],
     # Return steps
     "RETURN_ASSIGNED": ["RETURN_PICKUP_REACHED", "RETURN_PICKUP_FAILED"],
     "RETURN_PICKUP_REACHED": ["RETURN_ITEM_VERIFIED", "RETURN_PICKUP_FAILED"],
@@ -876,13 +965,90 @@ VALID_STEP_TRANSITIONS = {
 
 TERMINAL_STATES = ["DELIVERED", "CANCELLED", "RETURN_COMPLETED"]
 
+def _resolve_valid_handover_pins(delivery: Dict[str, Any]) -> Tuple[set, set]:
+    """Resolves valid 4-digit pickup and drop-off PINs from delivery and rental_securities."""
+    valid_pickup_pins = {str(delivery.get("pickup_pin") or "").strip()} - {""}
+    valid_dropoff_pins = {str(delivery.get("dropoff_pin") or "").strip()} - {""}
+    booking_id_for_pin = delivery.get("booking_id")
+    if booking_id_for_pin:
+        try:
+            sec_row = fetch_one(
+                "SELECT vendor_secret_pin, renter_secret_pin FROM rental_securities WHERE booking_id = %s LIMIT 1",
+                (booking_id_for_pin,),
+            )
+            if sec_row:
+                del_type = str(delivery.get("delivery_type") or "OUTBOUND").upper()
+                v_pin = str(sec_row.get("vendor_secret_pin") or "").strip()
+                r_pin = str(sec_row.get("renter_secret_pin") or "").strip()
+                if del_type == "RETURN":
+                    if r_pin:
+                        valid_pickup_pins.add(r_pin)
+                    if v_pin:
+                        valid_dropoff_pins.add(v_pin)
+                else:
+                    if v_pin:
+                        valid_pickup_pins.add(v_pin)
+                    if r_pin:
+                        valid_dropoff_pins.add(r_pin)
+        except Exception:
+            pass
+    return valid_pickup_pins, valid_dropoff_pins
+
+
+def verify_delivery_secret_pin(
+    delivery_id: str,
+    partner_id: str,
+    step_action: str,
+    pin: str,
+) -> Dict[str, Any]:
+    """Validates a 4-digit pickup or drop-off secret PIN without mutating delivery status."""
+    clean_step = step_action.strip().upper()
+    clean_pin = (pin or "").strip()
+    if len(clean_pin) != 4 or not clean_pin.isdigit():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter a valid 4-digit Secret PIN.",
+        )
+
+    delivery = get_delivery(delivery_id)
+    if not delivery and is_mock_allowed():
+        delivery = from_database_mock_deliveries().get(delivery_id)
+    if not delivery:
+        raise HTTPException(status_code=404, detail="Delivery not found.")
+
+    assigned_partner = delivery.get("delivery_boy_id")
+    if not assigned_partner or assigned_partner != partner_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: You are not the assigned delivery partner for this delivery.",
+        )
+
+    valid_pickup_pins, valid_dropoff_pins = _resolve_valid_handover_pins(delivery)
+    if clean_step in ("ITEM_VERIFIED", "RETURN_ITEM_VERIFIED"):
+        if valid_pickup_pins and clean_pin not in valid_pickup_pins:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid 4-digit Secret PIN. Please verify the PIN with the lender.",
+            )
+    elif clean_step in ("DELIVERED", "RETURN_COMPLETED"):
+        if valid_dropoff_pins and clean_pin not in valid_dropoff_pins:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid 4-digit Secret PIN. Please verify the PIN with the renter.",
+            )
+
+    return {"success": True, "message": "4-digit Secret PIN verified."}
+
+
 def execute_delivery_step_progression(
     delivery_id: str,
     partner_id: str,
     step_action: str,
     notes: Optional[str] = None,
     latitude: Optional[float] = None,
-    longitude: Optional[float] = None
+    longitude: Optional[float] = None,
+    pin: Optional[str] = None,
+    photos: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
     Validates sequential transition rules, enforces ownership, records status history,
@@ -916,16 +1082,45 @@ def execute_delivery_step_progression(
 
     is_terminal = clean_step in TERMINAL_STATES
 
+    # Server-side 4-digit PIN verification for pickup and drop-off handovers
+    clean_pin = (pin or "").strip()
+    if clean_step in ("ITEM_VERIFIED", "RETURN_ITEM_VERIFIED", "DELIVERED", "RETURN_COMPLETED"):
+        valid_pickup_pins, valid_dropoff_pins = _resolve_valid_handover_pins(delivery)
+
+        if clean_step in ("ITEM_VERIFIED", "RETURN_ITEM_VERIFIED"):
+            if valid_pickup_pins and clean_pin not in valid_pickup_pins:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid 4-digit Pickup PIN. Please verify the PIN with the sender.",
+                )
+        elif clean_step in ("DELIVERED", "RETURN_COMPLETED"):
+            if valid_dropoff_pins and clean_pin not in valid_dropoff_pins:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid 4-digit Drop-off PIN. Please verify the PIN with the receiver.",
+                )
+
+    photos_json = json.dumps(photos[:5]) if photos else None
+
     conn = get_db_connection()
     if conn:
         try:
             cursor = conn.cursor()
-            # 1. Update delivery status
+            # 1. Update delivery status & optional photos/delivered_at
+            pickup_photos_val = photos_json if clean_step in ("ITEM_VERIFIED", "RETURN_ITEM_VERIFIED") else None
+            dropoff_photos_val = photos_json if clean_step in ("DELIVERED", "RETURN_COMPLETED") else None
+            delivered_at_val = now_utc.isoformat() if clean_step in ("DELIVERED", "RETURN_COMPLETED") else None
             cursor.execute("""
                 UPDATE deliveries 
-                SET status = %s, current_latitude = COALESCE(%s, current_latitude), current_longitude = COALESCE(%s, current_longitude), updated_at = %s 
+                SET status = %s,
+                    current_latitude = COALESCE(%s, current_latitude),
+                    current_longitude = COALESCE(%s, current_longitude),
+                    pickup_photos = COALESCE(%s, pickup_photos),
+                    dropoff_photos = COALESCE(%s, dropoff_photos),
+                    delivered_at = COALESCE(%s, delivered_at),
+                    updated_at = %s 
                 WHERE id = %s
-            """, (clean_step, latitude, longitude, now_utc.isoformat(), delivery_id))
+            """, (clean_step, latitude, longitude, pickup_photos_val, dropoff_photos_val, delivered_at_val, now_utc.isoformat(), delivery_id))
 
             # 2. Release partner if terminal
             if is_terminal:
@@ -986,19 +1181,30 @@ def execute_delivery_step_progression(
     else:
         raise HTTPException(status_code=503, detail="DATABASE_UNAVAILABLE")
 
-    # Milestone mapping back to marketplace
+    # Milestone mapping back to marketplace (Two-Way Sync to Live Rental Queue)
     booking_id = delivery.get("booking_id")
     if booking_id:
         from main import _execute_queue_milestone_transition
+        from database import broadcast_admin_event_safe
         try:
-            if clean_step == "ITEM_VERIFIED":
-                _execute_queue_milestone_transition(booking_id, "picked_up", "delivery_system")
-            elif clean_step == "DELIVERED":
+            if clean_step == "DELIVERED":
                 _execute_queue_milestone_transition(booking_id, "rental_in_progress", "delivery_system")
+            elif clean_step == "RETURN_IN_TRANSIT":
+                _execute_queue_milestone_transition(booking_id, "return_collected", "delivery_system")
             elif clean_step == "RETURN_COMPLETED":
-                _execute_queue_milestone_transition(booking_id, "completed", "delivery_system")
+                _execute_queue_milestone_transition(booking_id, "handed_back", "delivery_system")
         except Exception as ms_err:
             logger.warning(f"Marketplace milestone sync notice: {ms_err}")
+
+        try:
+            broadcast_admin_event_safe("delivery.updated", {
+                "deliveryId": delivery_id,
+                "bookingId": booking_id,
+                "status": clean_step,
+                "partnerId": partner_id,
+            })
+        except Exception:
+            pass
 
     return {
         "success": True,
@@ -1061,13 +1267,17 @@ def create_dedicated_return_delivery(booking_id: str) -> Dict[str, Any]:
                 if existing_ret:
                     return existing_ret
 
+                ret_pickup_pin = f"{secrets.randbelow(9000) + 1000}"
+                ret_dropoff_pin = f"{secrets.randbelow(9000) + 1000}"
                 cursor.execute("""
                     INSERT INTO deliveries 
                     (id, booking_id, delivery_type, parent_delivery_id, status, pickup_address, delivery_address,
-                     current_latitude, current_longitude, delivery_latitude, delivery_longitude, created_at, updated_at)
-                    VALUES (%s, %s, 'RETURN', %s, 'RETURN_PENDING', %s, %s, %s, %s, %s, %s, %s, %s)
+                     current_latitude, current_longitude, delivery_latitude, delivery_longitude,
+                     pickup_pin, dropoff_pin, created_at, updated_at)
+                    VALUES (%s, %s, 'RETURN', %s, 'RETURN_PENDING', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (ret_del_id, booking_id, outbound["id"], ret_pickup_address, ret_drop_address,
-                      ret_pickup_lat, ret_pickup_lng, ret_drop_lat, ret_drop_lng, now_utc.isoformat(), now_utc.isoformat()))
+                      ret_pickup_lat, ret_pickup_lng, ret_drop_lat, ret_drop_lng,
+                      ret_pickup_pin, ret_dropoff_pin, now_utc.isoformat(), now_utc.isoformat()))
                 conn.commit()
 
                 # Insert into dispatch queue
@@ -1080,7 +1290,12 @@ def create_dedicated_return_delivery(booking_id: str) -> Dict[str, Any]:
                 conn.commit()
 
                 cursor.execute("SELECT * FROM deliveries WHERE id = %s", (ret_del_id,))
-                return cursor.fetchone()
+                ret_row = cursor.fetchone()
+                try:
+                    process_due_dispatch_queue()
+                except Exception:
+                    pass
+                return ret_row
         except Exception as e:
             logger.error(f"Error creating return delivery: {e}")
             raise HTTPException(status_code=500, detail=f"Database error creating return delivery: {e}")

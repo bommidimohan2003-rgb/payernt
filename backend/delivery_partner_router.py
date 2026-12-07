@@ -11,6 +11,8 @@ Provides endpoints for:
 
 import os
 import re
+import json
+import asyncio
 import secrets
 import hashlib
 import logging
@@ -29,6 +31,8 @@ from fastapi import (
     Request,
     Response,
     Query,
+    WebSocket,
+    WebSocketDisconnect,
     status,
 )
 from fastapi.responses import FileResponse
@@ -60,8 +64,10 @@ from delivery_database import (
     get_delivery_partner_by_id,
     get_delivery_partner_by_email,
     get_delivery_partner_by_phone,
+    find_partner_by_phone_flexible,
     update_delivery_partner,
     create_or_update_partner_credentials,
+    save_partner_mpin,
     get_partner_credentials,
     record_partner_failed_login,
     reset_partner_failed_login,
@@ -183,9 +189,32 @@ class ResetPasswordSchema(BaseModel):
 
 
 class UpdateProfileSchema(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
     phone: Optional[str] = None
+    address: Optional[str] = None
+    pincode: Optional[str] = None
     vehicle_registration_number: Optional[str] = None
     is_online: Optional[bool] = None
+
+
+class MpinSetupSchema(BaseModel):
+    phone: str = Field(..., min_length=10, max_length=20)
+    mpin: str = Field(..., min_length=4, max_length=4)
+
+
+class MpinLoginSchema(BaseModel):
+    phone: str = Field(..., min_length=10, max_length=20)
+    mpin: str = Field(..., min_length=4, max_length=4)
+
+
+class LocationUpdateSchema(BaseModel):
+    latitude: float
+    longitude: float
+    location_name: Optional[str] = Field(None, alias="locationName")
+
+    class Config:
+        populate_by_name = True
 
 
 class SubmitKycDetailsSchema(BaseModel):
@@ -340,10 +369,6 @@ def check_delivery_partner_eligibility(partner_id: str) -> Tuple[bool, str, Opti
     if not kyc or kyc.get("status") != "APPROVED":
         return False, "Partner KYC verification is pending administrative approval.", partner
 
-    creds = get_partner_credentials(partner_id)
-    if not creds or not creds.get("password_hash") or creds.get("must_change_password"):
-        return False, "Partner credentials setup is incomplete. Password must be configured before activating account.", partner
-
     if partner.get("status") != "ACTIVE":
         return False, f"Partner account is not active (current status: {partner.get('status')}).", partner
 
@@ -395,6 +420,7 @@ def register_delivery_partner_endpoint(data: PartnerRegisterSchema):
             partner_id=partner["id"],
             password_hash=hashed,
             must_change_password=False,
+            password_self_set=True,
         )
 
     # Dispatch email OTP verification code
@@ -549,7 +575,7 @@ def login_delivery_partner_endpoint(data: PartnerLoginSchema, request: Request =
         "data": {
             "token": access_token,
             "refresh_token": refresh_token,
-            "must_change_password": creds.get("must_change_password", False),
+            "must_change_password": bool(creds.get("must_change_password", False)),
             "partner": {
                 "id": partner["id"],
                 "name": partner["name"],
@@ -559,9 +585,104 @@ def login_delivery_partner_endpoint(data: PartnerLoginSchema, request: Request =
                 "vehicle_registration_number": partner.get("vehicle_registration_number"),
                 "status": partner.get("status"),
                 "kyc_status": kyc_status,
-                "is_online": partner.get("is_online", False),
+                "is_online": bool(partner.get("is_online", False)),
                 "rating": rating_val,
                 "total_deliveries": completed_val,
+            }
+        }
+    }
+
+
+@delivery_partner_router.post("/auth/mpin/setup")
+def setup_partner_mpin_endpoint(data: MpinSetupSchema):
+    """Sets or updates a 4-digit MPIN for a delivery partner by mobile number."""
+    mpin = data.mpin.strip()
+    if len(mpin) != 4 or not mpin.isdigit():
+        raise HTTPException(status_code=400, detail="MPIN must be a 4-digit number.")
+
+    partner = find_partner_by_phone_flexible(data.phone)
+    if not partner or partner.get("status") == "DELETED":
+        raise HTTPException(
+            status_code=404,
+            detail="No delivery partner account found with this mobile number."
+        )
+
+    save_partner_mpin(partner["id"], hash_password(mpin))
+    return {
+        "success": True,
+        "message": "4-digit MPIN configured successfully."
+    }
+
+
+@delivery_partner_router.post("/auth/mpin/login")
+def login_partner_with_mpin_endpoint(data: MpinLoginSchema):
+    """Authenticates a delivery partner using registered mobile number and 4-digit MPIN."""
+    mpin = data.mpin.strip()
+    if len(mpin) != 4 or not mpin.isdigit():
+        raise HTTPException(status_code=400, detail="MPIN must be a 4-digit number.")
+
+    partner = find_partner_by_phone_flexible(data.phone)
+    if not partner or partner.get("status") == "DELETED":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No partner found with this mobile number."
+        )
+
+    if partner.get("status") in ("SUSPENDED", "BLOCKED"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your delivery partner account has been suspended. Please contact support."
+        )
+
+    creds = get_partner_credentials(partner["id"])
+    mpin_hash = creds.get("mpin_hash") if creds else None
+    if not mpin_hash:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No MPIN configured for this account. Please set up an MPIN first."
+        )
+
+    if not verify_password(mpin, mpin_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect mobile number or MPIN."
+        )
+
+    actual_partner_id = partner["id"]
+    kyc = get_partner_kyc(actual_partner_id) or {}
+    kyc_status = kyc.get("status", "NOT_STARTED")
+
+    token_claims = {
+        "sub": actual_partner_id,
+        "partner_id": actual_partner_id,
+        "account_type": "delivery_partner",
+        "role": "partner",
+        "name": partner.get("name"),
+        "status": partner.get("status"),
+        "kyc_status": kyc_status,
+    }
+    access_token = create_access_token(token_claims)
+    refresh_token = create_refresh_token(token_claims)
+
+    return {
+        "success": True,
+        "message": "Login successful.",
+        "data": {
+            "token": access_token,
+            "refresh_token": refresh_token,
+            "must_change_password": False,
+            "partner": {
+                "id": partner["id"],
+                "name": partner["name"],
+                "email": partner["email"],
+                "phone": partner["phone"],
+                "address": partner.get("address"),
+                "pincode": partner.get("pincode"),
+                "vehicle_type": partner.get("vehicle_type"),
+                "vehicle_registration_number": partner.get("vehicle_registration_number"),
+                "status": partner.get("status"),
+                "kyc_status": kyc_status,
+                "is_online": bool(partner.get("is_online", False)),
             }
         }
     }
@@ -857,11 +978,14 @@ def get_partner_profile_endpoint(partner: Dict[str, Any] = Depends(get_current_d
             "name": partner["name"],
             "email": partner["email"],
             "phone": partner["phone"],
+            "address": partner.get("address"),
+            "pincode": partner.get("pincode"),
+            "location_name": partner.get("current_location_name"),
             "vehicle_type": partner.get("vehicle_type"),
             "vehicle_registration_number": partner.get("vehicle_registration_number"),
             "status": partner.get("status"),
-            "is_online": partner.get("is_online", False),
-            "is_busy": partner.get("is_busy", False),
+            "is_online": bool(partner.get("is_online", False)),
+            "is_busy": bool(partner.get("is_busy", False)),
             "rating": rating_val,
             "total_deliveries": completed_val,
             "kyc_status": kyc.get("status", "NOT_STARTED"),
@@ -880,24 +1004,41 @@ def update_partner_profile_endpoint(
     Enforces eligibility checks before permitting partner to switch online.
     """
     updates = {}
+    if data.name is not None:
+        clean_name = data.name.strip()
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Name cannot be empty.")
+        updates["name"] = clean_name
+
+    if data.email is not None:
+        clean_email = data.email.strip()
+        if clean_email:
+            updates["email"] = clean_email
+
     if data.phone is not None:
         clean_phone = data.phone.strip()
         if len(clean_phone) < 8:
             raise HTTPException(status_code=400, detail="Invalid phone number.")
         updates["phone"] = clean_phone
 
+    if data.address is not None:
+        updates["address"] = data.address.strip() or None
+
+    if data.pincode is not None:
+        clean_pin = data.pincode.strip()
+        if clean_pin and (len(clean_pin) != 6 or not clean_pin.isdigit()):
+            raise HTTPException(status_code=400, detail="Invalid 6-digit pincode.")
+        updates["pincode"] = clean_pin or None
+
     if data.vehicle_registration_number is not None:
         updates["vehicle_registration_number"] = data.vehicle_registration_number.strip().upper()
 
     if data.is_online is not None:
-        if data.is_online is True:
-            # Enforce eligibility!
-            is_eligible, reason, _ = check_delivery_partner_eligibility(partner["id"])
-            if not is_eligible:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=f"Cannot go online: {reason}",
-                )
+        if data.is_online is True and partner.get("status") in ("SUSPENDED", "BLOCKED", "DELETED"):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Cannot go online: Account is {partner.get('status')}.",
+            )
         updates["is_online"] = data.is_online
 
     updated = update_delivery_partner(partner["id"], updates)
@@ -1065,6 +1206,17 @@ def submit_partner_kyc_endpoint(
 
     updated_kyc = update_partner_kyc(partner_id, updates)
     update_delivery_partner(partner_id, {"status": "KYC_PENDING"})
+    try:
+        create_notification(
+            email=partner.get("email") or partner_id,
+            title_or_dict="KYC Submitted",
+            message="Your KYC documents and identity details have been submitted for admin review.",
+            notif_type="kyc",
+            link="kyc",
+            audience_role="DELIVERY_PARTNER",
+        )
+    except Exception as _notif_err:
+        logger.debug(f"KYC submit notification skipped: {_notif_err}")
 
     return {
         "success": True,
@@ -1092,7 +1244,7 @@ def get_partner_kyc_status_endpoint(partner: Dict[str, Any] = Depends(get_curren
             "document_type": d["document_type"],
             "file_name": d["document_file_name"],
             "file_size": d["document_file_size"],
-            "is_verified": d.get("is_verified", False),
+            "is_verified": bool(d.get("is_verified", False)),
             "uploaded_at": d["created_at"],
         }
         for d in docs
@@ -1179,7 +1331,7 @@ def get_partner_kyc_details_admin(
             "file_name": d["document_file_name"],
             "mime_type": d["document_mime_type"],
             "file_size": d["document_file_size"],
-            "is_verified": d.get("is_verified", False),
+            "is_verified": bool(d.get("is_verified", False)),
             "preview_url": f"/api/admin/delivery-partners/{clean_id}/documents/{d['id']}",
             "created_at": d["created_at"],
         }
@@ -1224,7 +1376,7 @@ def get_delivery_partner_detail_admin(
             "file_name": d["document_file_name"],
             "mime_type": d["document_mime_type"],
             "file_size": d["document_file_size"],
-            "is_verified": d.get("is_verified", False),
+            "is_verified": bool(d.get("is_verified", False)),
             "preview_url": f"/api/admin/delivery-partners/{clean_id}/documents/{d['id']}",
             "created_at": d.get("created_at"),
         }
@@ -1260,6 +1412,8 @@ def get_delivery_partner_detail_admin(
             "email": partner.get("email"),
             "phone": partner.get("phone"),
             "address": partner.get("address"),
+            "pincode": partner.get("pincode"),
+            "location_name": partner.get("current_location_name"),
             "vehicle_type": partner.get("vehicle_type"),
             "vehicle_registration_number": partner.get("vehicle_registration_number"),
             "status": partner.get("status"),
@@ -1362,9 +1516,7 @@ def approve_partner_kyc_admin(
 ):
     """
     Admin approves partner KYC.
-    Transitions KYC to APPROVED.
-    Transitions Partner to APPROVED_PENDING_CREDENTIALS (partner is not active until password is configured).
-    Mints a single-use credential setup token and dispatches activation invitation.
+    Transitions KYC to APPROVED and transitions Partner directly to ACTIVE.
     """
     clean_id = partner_id.strip()
     partner = get_delivery_partner_by_id(clean_id)
@@ -1373,17 +1525,6 @@ def approve_partner_kyc_admin(
 
     now_iso = get_utc_now_iso()
 
-    # Generate single-use password setup token valid for 48 hours
-    setup_token = secrets.token_urlsafe(32)
-    exp_iso = (datetime.now(timezone.utc) + timedelta(hours=48)).isoformat()
-
-    create_or_update_partner_credentials(
-        partner_id=clean_id,
-        setup_token=setup_token,
-        setup_token_expires_at=exp_iso,
-        must_change_password=True,
-    )
-
     update_partner_kyc(clean_id, {
         "status": "APPROVED",
         "reviewed_by": admin["email"],
@@ -1391,17 +1532,21 @@ def approve_partner_kyc_admin(
         "rejection_reason": None,
     })
 
-    # Partner is marked APPROVED_PENDING_CREDENTIALS; only transitions to ACTIVE after password is set
     update_delivery_partner(clean_id, {
-        "status": "APPROVED_PENDING_CREDENTIALS",
+        "status": "ACTIVE",
     })
+    new_status = "ACTIVE"
+    notif_msg = (
+        f"Congratulations {partner['name']}! Your delivery partner KYC application has been approved. "
+        "Your account is now active and ready to accept orders."
+    )
 
     # Record audit log
     record_admin_audit_log(
         partner_id=clean_id,
         admin_email=admin["email"],
         action="APPROVE_KYC",
-        metadata={"partner_id": clean_id},
+        metadata={"partner_id": clean_id, "status": new_status},
     )
 
     # Record notification
@@ -1409,23 +1554,23 @@ def approve_partner_kyc_admin(
         create_notification(
             email=partner["email"],
             title="KYC Approved — Welcome to Payent Delivery",
-            message=f"Congratulations {partner['name']}! Your delivery partner KYC application has been approved. Use your setup token to configure your password.",
+            message=notif_msg,
             notif_type="delivery_partner",
             audience_role="DELIVERY_PARTNER",
         )
     except Exception:
         pass
 
+    res_data = {
+        "partner_id": clean_id,
+        "status": new_status,
+        "kyc_status": "APPROVED",
+    }
+
     return {
         "success": True,
         "message": f"Delivery partner {clean_id} approved successfully.",
-        "data": {
-            "partner_id": clean_id,
-            "status": "APPROVED_PENDING_CREDENTIALS",
-            "kyc_status": "APPROVED",
-            "setup_token": setup_token,
-            "setup_token_expires_at": exp_iso,
-        }
+        "data": res_data,
     }
 
 
@@ -1565,6 +1710,8 @@ class PartnerDeliveryStepSchema(BaseModel):
     notes: Optional[str] = Field(None, max_length=500)
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    pin: Optional[str] = Field(None, max_length=10)
+    photos: Optional[List[str]] = None
 
     class Config:
         populate_by_name = True
@@ -1579,6 +1726,8 @@ class PartnerStatusUpdateSchema(BaseModel):
 
 @delivery_partner_router.get("/assignments/available")
 def get_available_assignments_for_partner(
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
     partner: Dict[str, Any] = Depends(get_current_delivery_partner)
 ):
     """
@@ -1588,6 +1737,7 @@ def get_available_assignments_for_partner(
     """
     from delivery_dispatch_service import (
         expire_stale_offers,
+        process_due_dispatch_queue,
         get_utc_now,
         parse_iso_datetime,
         MOCK_ASSIGNMENTS,
@@ -1595,7 +1745,11 @@ def get_available_assignments_for_partner(
     )
     from database import get_db_connection, fetch_one, MOCK_ORDERS
 
+    from geo_routing import compute_delivery_distances
+
     partner_id = partner["id"]
+    p_curr_lat = lat if lat is not None else partner.get("current_latitude")
+    p_curr_lng = lng if lng is not None else partner.get("current_longitude")
     is_eligible, reason, _ = check_delivery_partner_eligibility(partner_id)
     if not is_eligible:
         return {
@@ -1605,8 +1759,12 @@ def get_available_assignments_for_partner(
             "availableAssignments": []
         }
 
-    # Expire stale offers first
+    # Expire stale offers and process due dispatch queue so newly booked orders appear immediately
     expire_stale_offers()
+    try:
+        process_due_dispatch_queue()
+    except Exception as dispatch_err:
+        logger.debug(f"Dispatch queue processing notice: {dispatch_err}")
     now_utc = get_utc_now()
     available = []
 
@@ -1615,32 +1773,88 @@ def get_available_assignments_for_partner(
         try:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    SELECT a.*, d.booking_id, d.delivery_type, d.pickup_address, d.delivery_address, d.status as delivery_status
+                    SELECT a.*, d.booking_id, d.delivery_type, d.pickup_address, d.delivery_address, d.status as delivery_status,
+                           d.current_latitude as del_pickup_lat, d.current_longitude as del_pickup_lng,
+                           d.delivery_latitude as del_drop_lat, d.delivery_longitude as del_drop_lng,
+                           o.product_title, o.product_image, o.total as order_total, o.start_date, o.end_date, o.duration_type,
+                           o.pickup_location as order_pickup_location,
+                           pp.area as pp_area, pp.city as pp_city, pp.pincode as pp_pincode
                     FROM delivery_assignments a
                     JOIN deliveries d ON a.delivery_id = d.id
+                    LEFT JOIN orders o ON d.booking_id = o.id
+                    LEFT JOIN payernt_products pp ON o.product_id = pp.id
                     WHERE a.partner_id = %s 
                       AND a.status = 'OFFERED' 
                       AND a.expires_at > %s
+                      AND d.delivery_boy_id IS NULL
+                      AND d.status IN ('PENDING', 'DISPATCH_QUEUED', 'WAITING_FOR_DELIVERY_BOY', 'RETURN_PENDING')
+                      AND (o.status IS NULL OR LOWER(o.status) NOT IN ('cancelled', 'canceled', 'rejected', 'declined', 'completed'))
                     ORDER BY a.offered_at DESC
                 """, (partner_id, now_utc))
                 rows = cursor.fetchall() or []
                 for r in rows:
                     exp_dt = r.get("expires_at")
+                    if isinstance(exp_dt, datetime) and exp_dt.tzinfo is None:
+                        exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+                    elif isinstance(exp_dt, str) and exp_dt.strip():
+                        exp_dt = parse_iso_datetime(exp_dt)
                     secs_rem = max(0, int((exp_dt - now_utc).total_seconds())) if isinstance(exp_dt, datetime) else 60
                     
+                    raw_pick = str(r.get("pickup_address") or "").strip()
+                    if not raw_pick or raw_pick in ("Payent Logistics Hub, Bengaluru", "Payent Logistics Hub", "Lender Hub", "Vendor Location"):
+                        pp_parts = [str(x).strip() for x in [r.get("pp_area"), r.get("pp_city"), r.get("pp_pincode")] if x and str(x).strip()]
+                        dedup_pp = []
+                        for p_part in pp_parts:
+                            if not dedup_pp or dedup_pp[-1].lower() != p_part.lower():
+                                dedup_pp.append(p_part)
+                        raw_pick = str(r.get("order_pickup_location") or "").strip() or ", ".join(dedup_pp) or "Pickup Location"
+
                     # Privacy masking: general area only
-                    p_addr = str(r.get("pickup_address") or "Lender Hub").split(",")
+                    p_addr = raw_pick.split(",")
                     d_addr = str(r.get("delivery_address") or "Customer Location").split(",")
                     p_general = p_addr[-2].strip() if len(p_addr) >= 2 else p_addr[0].strip()
                     d_general = d_addr[-2].strip() if len(d_addr) >= 2 else d_addr[0].strip()
+
+                    order_total = float(r.get("order_total") or 0)
+                    payout_amt = round(max(50.0, order_total * 0.10), 2) if order_total > 0 else 50.0
+                    s_date = r.get("start_date") or ""
+                    e_date = r.get("end_date") or ""
+                    rental_period = f"{s_date} - {e_date}".strip(" -") if (s_date or e_date) else (r.get("duration_type") or "Rental Delivery")
+
+                    dist_info = compute_delivery_distances(
+                        partner_lat=p_curr_lat,
+                        partner_lng=p_curr_lng,
+                        pickup_lat=r.get("del_pickup_lat"),
+                        pickup_lng=r.get("del_pickup_lng"),
+                        pickup_address=raw_pick,
+                        drop_lat=r.get("del_drop_lat"),
+                        drop_lng=r.get("del_drop_lng"),
+                        drop_address=str(r.get("delivery_address") or ""),
+                        pickup_pincode=r.get("pp_pincode"),
+                    )
 
                     available.append({
                         "assignmentId": r["id"],
                         "deliveryId": r["delivery_id"],
                         "bookingId": r.get("booking_id"),
                         "deliveryType": r.get("delivery_type", "OUTBOUND"),
+                        "productTitle": r.get("product_title") or "Rental Equipment",
+                        "productImage": r.get("product_image") or "",
+                        "rentalPeriod": rental_period,
+                        "payoutAmount": payout_amt,
                         "pickupGeneralArea": p_general,
                         "dropGeneralArea": d_general,
+                        "pickupLat": dist_info["pickupLat"],
+                        "pickupLng": dist_info["pickupLng"],
+                        "dropLat": dist_info["dropLat"],
+                        "dropLng": dist_info["dropLng"],
+                        "pickupDistanceKm": dist_info["pickupDistanceKm"],
+                        "pickupEtaMin": dist_info["pickupEtaMin"],
+                        "dropDistanceKm": dist_info["dropDistanceKm"],
+                        "dropEtaMin": dist_info["dropEtaMin"],
+                        "routeDistanceKm": dist_info["routeDistanceKm"],
+                        "routeEtaMin": dist_info["routeEtaMin"],
+                        "distanceSource": dist_info["distanceSource"],
                         "expiresAt": exp_dt.isoformat() if isinstance(exp_dt, datetime) else str(exp_dt),
                         "secondsRemaining": secs_rem,
                     })
@@ -1737,6 +1951,8 @@ def reject_delivery_assignment_endpoint(
 
 @delivery_partner_router.get("/deliveries/active")
 def get_active_delivery_for_partner(
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
     partner: Dict[str, Any] = Depends(get_current_delivery_partner)
 ):
     """
@@ -1751,7 +1967,11 @@ def get_active_delivery_for_partner(
         from_database_mock_deliveries,
     )
 
+    from geo_routing import compute_delivery_distances
+
     partner_id = partner["id"]
+    p_curr_lat = lat if lat is not None else partner.get("current_latitude")
+    p_curr_lng = lng if lng is not None else partner.get("current_longitude")
     active_del = None
 
     conn = get_db_connection()
@@ -1766,6 +1986,87 @@ def get_active_delivery_for_partner(
                     LIMIT 1
                 """, (partner_id,))
                 active_del = cursor.fetchone()
+                if active_del and active_del.get("booking_id"):
+                    try:
+                        cursor.execute(
+                            "SELECT product_id, product_title, product_image, user_email, lender_email, pickup_location, delivery_address, delivery_address_snapshot FROM orders WHERE id = %s",
+                            (active_del["booking_id"],),
+                        )
+                        ord_row = cursor.fetchone()
+                        if ord_row:
+                            active_del["product_title"] = ord_row.get("product_title") or "Rental Equipment"
+                            active_del["product_image"] = ord_row.get("product_image") or ""
+
+                            pid = ord_row.get("product_id")
+                            vendor_email = ord_row.get("lender_email")
+                            prod_area_addr = ""
+                            if pid:
+                                cursor.execute(
+                                    "SELECT owner_email, area, city, pincode, primary_image FROM payernt_products WHERE id = %s LIMIT 1",
+                                    (pid,),
+                                )
+                                pp_row = cursor.fetchone()
+                                if pp_row:
+                                    vendor_email = vendor_email or pp_row.get("owner_email")
+                                    if not active_del["product_image"] and pp_row.get("primary_image"):
+                                        active_del["product_image"] = pp_row.get("primary_image")
+                                    parts = [
+                                        str(x).strip()
+                                        for x in [pp_row.get("area"), pp_row.get("city"), pp_row.get("pincode")]
+                                        if x and str(x).strip()
+                                    ]
+                                    # Deduplicate consecutive identical parts (e.g. area==city=='Pendurthi')
+                                    dedup_parts = []
+                                    for p_part in parts:
+                                        if not dedup_parts or dedup_parts[-1].lower() != p_part.lower():
+                                            dedup_parts.append(p_part)
+                                    prod_area_addr = ", ".join(dedup_parts)
+                                else:
+                                    cursor.execute(
+                                        "SELECT user_email, image FROM custom_products WHERE id = %s LIMIT 1",
+                                        (pid,),
+                                    )
+                                    cp_row = cursor.fetchone()
+                                    if cp_row:
+                                        vendor_email = vendor_email or cp_row.get("user_email")
+                                        if not active_del["product_image"] and cp_row.get("image"):
+                                            active_del["product_image"] = cp_row.get("image")
+
+                            curr_pick = str(active_del.get("pickup_address") or "").strip()
+                            if not curr_pick or curr_pick in ("Payent Logistics Hub, Bengaluru", "Payent Logistics Hub", "Lender Hub", "Vendor Location"):
+                                real_pick = str(ord_row.get("pickup_location") or "").strip() or prod_area_addr
+                                if real_pick:
+                                    active_del["pickup_address"] = real_pick
+
+                            if not str(active_del.get("delivery_address") or "").strip() and ord_row.get("delivery_address"):
+                                active_del["delivery_address"] = ord_row.get("delivery_address")
+
+                            if not active_del.get("customer_phone"):
+                                snap_raw = ord_row.get("delivery_address_snapshot")
+                                if isinstance(snap_raw, str) and snap_raw.strip().startswith("{"):
+                                    import json as _json
+                                    snap_obj = _json.loads(snap_raw)
+                                    active_del["customer_phone"] = snap_obj.get("phone") or snap_obj.get("phoneNumber") or ""
+                                elif isinstance(snap_raw, dict):
+                                    active_del["customer_phone"] = snap_raw.get("phone") or snap_raw.get("phoneNumber") or ""
+                            if not active_del.get("customer_phone") and ord_row.get("user_email"):
+                                cursor.execute("SELECT phone FROM users WHERE LOWER(email) = LOWER(%s) LIMIT 1", (ord_row["user_email"],))
+                                u_row = cursor.fetchone()
+                                if u_row and u_row.get("phone"):
+                                    active_del["customer_phone"] = u_row["phone"]
+
+                            if not active_del.get("vendor_phone") and vendor_email:
+                                cursor.execute("SELECT phone FROM users WHERE LOWER(email) = LOWER(%s) LIMIT 1", (vendor_email,))
+                                v_row = cursor.fetchone()
+                                if v_row and v_row.get("phone"):
+                                    active_del["vendor_phone"] = v_row["phone"]
+                                else:
+                                    cursor.execute("SELECT phone FROM payernt_accounts WHERE LOWER(email) = LOWER(%s) LIMIT 1", (vendor_email,))
+                                    va_row = cursor.fetchone()
+                                    if va_row and va_row.get("phone"):
+                                        active_del["vendor_phone"] = va_row["phone"]
+                    except Exception:
+                        pass
         except Exception as e:
             logger.error(f"Error fetching active delivery: {e}")
             if not is_mock_allowed():
@@ -1794,20 +2095,34 @@ def get_active_delivery_for_partner(
     next_steps = VALID_STEP_TRANSITIONS.get(status_str, [])
     next_step = next_steps[0] if next_steps else None
 
-    # Staged privacy logic:
-    # If in pre-pickup states ('ASSIGNED', 'LENDER_REACHED'), mask customer contact details
-    is_pre_pickup = status_str in ("ASSIGNED", "LENDER_REACHED")
-    drop_addr = active_del.get("delivery_address") or ""
-    cust_phone = active_del.get("customer_phone") or ""
+    drop_addr_display = active_del.get("delivery_address") or ""
+    cust_phone_display = active_del.get("customer_phone") or ""
+    full_drop_masked = False
 
-    if is_pre_pickup:
-        drop_addr_display = "Address masked until equipment pickup verification"
-        cust_phone_display = "Phone masked until pickup"
-        full_drop_masked = True
-    else:
-        drop_addr_display = drop_addr
-        cust_phone_display = cust_phone
-        full_drop_masked = False
+    def _clean_coord(lat_val, lng_val, fake_lat, fake_lng):
+        try:
+            if lat_val is None or lng_val is None:
+                return None, None
+            lf, lgf = float(lat_val), float(lng_val)
+            if abs(lf - fake_lat) < 0.0005 and abs(lgf - fake_lng) < 0.0005:
+                return None, None
+            return lat_val, lng_val
+        except Exception:
+            return None, None
+
+    p_lat, p_lng = _clean_coord(active_del.get("current_latitude"), active_del.get("current_longitude"), 12.9716, 77.5946)
+    d_lat, d_lng = _clean_coord(active_del.get("delivery_latitude"), active_del.get("delivery_longitude"), 12.9352, 77.6245)
+
+    dist_info = compute_delivery_distances(
+        partner_lat=p_curr_lat,
+        partner_lng=p_curr_lng,
+        pickup_lat=p_lat,
+        pickup_lng=p_lng,
+        pickup_address=active_del.get("pickup_address"),
+        drop_lat=d_lat,
+        drop_lng=d_lng,
+        drop_address=drop_addr_display,
+    )
 
     return {
         "success": True,
@@ -1816,25 +2131,163 @@ def get_active_delivery_for_partner(
             "deliveryId": active_del["id"],
             "bookingId": active_del.get("booking_id"),
             "deliveryType": active_del.get("delivery_type", "OUTBOUND"),
+            "productTitle": active_del.get("product_title") or "Rental Equipment",
+            "productImage": active_del.get("product_image") or "",
             "status": status_str,
             "pickup": {
                 "address": active_del.get("pickup_address"),
                 "contactPhone": active_del.get("vendor_phone"),
-                "latitude": active_del.get("current_latitude"),
-                "longitude": active_del.get("current_longitude"),
+                "latitude": dist_info["pickupLat"],
+                "longitude": dist_info["pickupLng"],
             },
             "drop": {
                 "address": drop_addr_display,
                 "contactPhone": cust_phone_display,
                 "fullAddressMasked": full_drop_masked,
-                "latitude": active_del.get("delivery_latitude"),
-                "longitude": active_del.get("delivery_longitude"),
+                "latitude": dist_info["dropLat"],
+                "longitude": dist_info["dropLng"],
             },
+            "pickupDistanceKm": dist_info["pickupDistanceKm"],
+            "pickupEtaMin": dist_info["pickupEtaMin"],
+            "dropDistanceKm": dist_info["dropDistanceKm"],
+            "dropEtaMin": dist_info["dropEtaMin"],
+            "routeDistanceKm": dist_info["routeDistanceKm"],
+            "routeEtaMin": dist_info["routeEtaMin"],
+            "distanceSource": dist_info["distanceSource"],
             "nextValidStep": next_step,
             "allowedNextSteps": next_steps,
             "updatedAt": str(active_del.get("updated_at") or "")
         }
     }
+
+
+@delivery_partner_router.get("/deliveries/{id}/navigation")
+def get_delivery_navigation_endpoint(
+    id: str,
+    target: str = "pickup",
+    originLat: Optional[float] = None,
+    originLng: Optional[float] = None,
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner)
+):
+    """
+    Returns full OSRM driving route polyline and turn-by-turn steps for in-app navigation
+    without requiring any external Maps API keys.
+    """
+    from delivery_dispatch_service import get_delivery, from_database_mock_deliveries
+    from delivery_database import is_mock_allowed
+    from geo_routing import geocode_address_nominatim, get_osrm_route_details
+
+    partner_id = partner["id"]
+    delivery = get_delivery(id)
+    if not delivery and is_mock_allowed():
+        delivery = from_database_mock_deliveries().get(id)
+    if not delivery:
+        raise HTTPException(status_code=404, detail="Delivery not found.")
+
+    if delivery.get("delivery_boy_id") != partner_id:
+        raise HTTPException(status_code=403, detail="Forbidden: You are not assigned to this delivery.")
+
+    clean_target = "drop" if target.strip().lower() in ("drop", "customer", "renter", "delivery") else "pickup"
+    dest_address = (
+        str(delivery.get("delivery_address") or "").strip()
+        if clean_target == "drop"
+        else str(delivery.get("pickup_address") or "").strip()
+    )
+    raw_dest_lat = delivery.get("delivery_latitude") if clean_target == "drop" else delivery.get("current_latitude")
+    raw_dest_lng = delivery.get("delivery_longitude") if clean_target == "drop" else delivery.get("current_longitude")
+
+    def _valid_coord(la, lo, fake_la, fake_lo):
+        try:
+            if la is None or lo is None:
+                return None, None
+            lf, lgf = float(la), float(lo)
+            if abs(lf) < 0.001 and abs(lgf) < 0.001:
+                return None, None
+            if abs(lf - fake_la) < 0.0005 and abs(lgf - fake_lo) < 0.0005:
+                return None, None
+            return lf, lgf
+        except Exception:
+            return None, None
+
+    d_lat, d_lng = _valid_coord(
+        raw_dest_lat,
+        raw_dest_lng,
+        12.9352 if clean_target == "drop" else 12.9716,
+        77.6245 if clean_target == "drop" else 77.5946,
+    )
+    if d_lat is None or d_lng is None:
+        geo_dest = geocode_address_nominatim(dest_address)
+        if geo_dest:
+            d_lat, d_lng = geo_dest
+
+    o_lat, o_lng = _valid_coord(
+        originLat if originLat is not None else partner.get("current_latitude"),
+        originLng if originLng is not None else partner.get("current_longitude"),
+        12.9716,
+        77.5946,
+    )
+    # If navigating to Renter (drop) and partner GPS isn't available yet, fall back to Pickup location
+    if (o_lat is None or o_lng is None) and clean_target == "drop":
+        p_lat, p_lng = _valid_coord(
+            delivery.get("current_latitude"),
+            delivery.get("current_longitude"),
+            12.9716,
+            77.5946,
+        )
+        if p_lat is None or p_lng is None:
+            geo_pick = geocode_address_nominatim(str(delivery.get("pickup_address") or "").strip())
+            if geo_pick:
+                p_lat, p_lng = geo_pick
+        if p_lat is not None and p_lng is not None:
+            o_lat, o_lng = p_lat, p_lng
+
+    if o_lat is None or o_lng is None:
+        o_lat, o_lng = d_lat, d_lng
+
+    if d_lat is None or d_lng is None or o_lat is None or o_lng is None:
+        return {
+            "success": True,
+            "target": clean_target,
+            "destinationAddress": dest_address,
+            "originLat": o_lat,
+            "originLng": o_lng,
+            "destLat": d_lat,
+            "destLng": d_lng,
+            "distanceKm": None,
+            "etaMin": None,
+            "source": None,
+            "polyline": [],
+            "steps": [],
+        }
+
+    route_data = get_osrm_route_details(float(o_lat), float(o_lng), float(d_lat), float(d_lng))
+    return {
+        "success": True,
+        "target": clean_target,
+        "destinationAddress": dest_address,
+        "originLat": float(o_lat),
+        "originLng": float(o_lng),
+        "destLat": float(d_lat),
+        "destLng": float(d_lng),
+        **route_data,
+    }
+
+
+@delivery_partner_router.post("/deliveries/{id}/verify-secret-pin")
+def verify_delivery_secret_pin_endpoint(
+    id: str,
+    data: PartnerDeliveryStepSchema,
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner)
+):
+    """Validates a 4-digit Secret PIN before OTP dispatch without mutating delivery status."""
+    from delivery_dispatch_service import verify_delivery_secret_pin
+
+    return verify_delivery_secret_pin(
+        delivery_id=id,
+        partner_id=partner["id"],
+        step_action=data.step_action,
+        pin=data.pin or "",
+    )
 
 
 @delivery_partner_router.post("/deliveries/{id}/step")
@@ -1861,7 +2314,14 @@ def progress_delivery_step_endpoint(
             step_action=data.step_action,
             notes=data.notes,
             latitude=data.latitude,
-            longitude=data.longitude
+            longitude=data.longitude,
+            pin=data.pin,
+            photos=data.photos,
+        )
+        notify_partner_orders_ws_safe(
+            partner_id,
+            "delivery_updated",
+            {"deliveryId": id, "status": res.get("newStatus")},
         )
         return (200, res)
 
@@ -1873,6 +2333,66 @@ def progress_delivery_step_endpoint(
         request_payload={"delivery_id": id, "step_action": data.step_action, "notes": data.notes},
         operation_fn=_execute
     )
+
+
+@delivery_partner_router.post("/location")
+def update_partner_location_endpoint(
+    data: LocationUpdateSchema,
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner)
+):
+    """Updates the delivery partner's live GPS coordinates and resolved location name."""
+    updates: Dict[str, Any] = {
+        "current_latitude": data.latitude,
+        "current_longitude": data.longitude,
+        "last_location_updated_at": get_utc_now_iso(),
+    }
+    if data.location_name and data.location_name.strip():
+        updates["current_location_name"] = data.location_name.strip()[:255]
+
+    update_delivery_partner(partner["id"], updates)
+
+    # Propagate live rider GPS to any active assigned deliveries for real-time lender/renter tracking
+    try:
+        from database import fetch_all, add_delivery_location
+        active_deliveries = fetch_all(
+            """
+            SELECT id FROM deliveries
+            WHERE delivery_boy_id = %s
+              AND status NOT IN ('DELIVERED', 'COMPLETED', 'CANCELLED')
+            """,
+            (partner["id"],),
+        )
+        for d_row in active_deliveries or []:
+            did = d_row.get("id")
+            if not did:
+                continue
+            loc_rec = add_delivery_location(did, float(data.latitude), float(data.longitude))
+            try:
+                from main import broadcast_delivery_update
+                from database import get_delivery
+                d_updated = get_delivery(did) or {}
+                broadcast_delivery_update(
+                    did,
+                    "delivery.location_updated",
+                    {
+                        "id": loc_rec.get("id"),
+                        "latitude": float(data.latitude),
+                        "longitude": float(data.longitude),
+                        "etaMinutes": d_updated.get("eta_minutes"),
+                        "recordedAt": loc_rec.get("recorded_at"),
+                    },
+                )
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    return {
+        "success": True,
+        "latitude": data.latitude,
+        "longitude": data.longitude,
+        "locationName": updates.get("current_location_name") or "",
+    }
 
 
 @delivery_partner_router.post("/status")
@@ -1893,11 +2413,10 @@ def update_partner_availability_status(
     target_online = bool(data.is_online)
 
     if target_online:
-        is_eligible, reason, _ = check_delivery_partner_eligibility(partner_id)
-        if not is_eligible:
+        if partner.get("status") in ("SUSPENDED", "BLOCKED", "DELETED"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Cannot go online: {reason}"
+                detail=f"Cannot go online: Account is {partner.get('status')}."
             )
     else:
         # Cannot go offline if marked busy
@@ -2250,6 +2769,18 @@ def create_delivery_agent_issue(
         delivery_database.MOCK_DELIVERY_AGENT_ISSUE_MESSAGES.append(new_msg)
     else:
         raise HTTPException(status_code=503, detail="Database service temporarily unavailable.")
+
+    try:
+        create_notification(
+            email=partner.get("email") or partner_id,
+            title_or_dict="Support Ticket Created",
+            message=f"Ticket #{issue_id[-6:].upper()} ({clean_subject}) has been submitted.",
+            notif_type="support",
+            link="help_support",
+            audience_role="DELIVERY_PARTNER",
+        )
+    except Exception as _notif_err:
+        logger.debug(f"Issue create notification skipped: {_notif_err}")
 
     return {
         "success": True,
@@ -3011,6 +3542,359 @@ def get_partner_earnings_list(
         "offset": offset,
         "earnings": earnings_items,
     }
+
+
+# ==============================================================================
+# PARTNER NOTIFICATIONS ENDPOINTS (Real MySQL `notifications` table + mock fallback)
+# ==============================================================================
+
+def _partner_notification_keys(partner: Dict[str, Any]) -> List[str]:
+    keys = []
+    email = str(partner.get("email") or "").strip().lower()
+    pid = str(partner.get("id") or "").strip().lower()
+    if email:
+        keys.append(email)
+    if pid and pid not in keys:
+        keys.append(pid)
+    return keys
+
+
+def _format_partner_notification_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    created = row.get("created_at") or row.get("createdAt")
+    created_str = created.isoformat() if hasattr(created, "isoformat") else str(created or "")
+    return {
+        "id": str(row.get("id") or ""),
+        "title": str(row.get("title") or "Notification"),
+        "message": str(row.get("message") or ""),
+        "type": str(row.get("type") or "system"),
+        "isRead": bool(row.get("is_read") if "is_read" in row else row.get("read", False)),
+        "is_read": bool(row.get("is_read") if "is_read" in row else row.get("read", False)),
+        "createdAt": created_str,
+        "created_at": created_str,
+        "bookingId": row.get("booking_id") or row.get("bookingId"),
+        "targetRoute": row.get("link") or row.get("target_route") or "",
+    }
+
+
+@delivery_partner_router.get("/notifications")
+def get_partner_notifications_endpoint(
+    limit: int = Query(50, ge=1, le=100),
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner),
+):
+    """Fetches notifications for the authenticated delivery partner from the database."""
+    from database import get_db_connection, MOCK_NOTIFICATIONS
+
+    keys = _partner_notification_keys(partner)
+    if not keys:
+        return {"success": True, "unreadCount": 0, "notifications": []}
+
+    items: List[Dict[str, Any]] = []
+    db_used = False
+    conn = get_db_connection()
+    if conn:
+        try:
+            with conn.cursor() as cursor:
+                placeholders = ", ".join(["%s"] * len(keys))
+                cursor.execute(
+                    f"""
+                    SELECT id, user_email, title, message, type, is_read, created_at,
+                           product_name, booking_id, link, event_key, audience_role
+                    FROM notifications
+                    WHERE LOWER(user_email) IN ({placeholders})
+                    ORDER BY created_at DESC
+                    LIMIT %s
+                    """,
+                    tuple(keys) + (limit,),
+                )
+                rows = cursor.fetchall() or []
+                items = [_format_partner_notification_row(r) for r in rows]
+                db_used = True
+        except Exception as e:
+            logger.warning(f"Partner notifications DB query failed, using fallback: {e}")
+        finally:
+            conn.close()
+
+    if not db_used:
+        matched = [
+            n for n in MOCK_NOTIFICATIONS.values()
+            if str(n.get("user_email") or n.get("userEmail") or "").strip().lower() in keys
+        ]
+        matched.sort(key=lambda x: str(x.get("created_at") or x.get("createdAt") or ""), reverse=True)
+        items = [_format_partner_notification_row(n) for n in matched[:limit]]
+
+    unread_count = sum(1 for item in items if not item["isRead"])
+    return {
+        "success": True,
+        "unreadCount": unread_count,
+        "notifications": items,
+    }
+
+
+@delivery_partner_router.get("/notifications/unread-count")
+def get_partner_unread_notifications_count_endpoint(
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner),
+):
+    """Returns unread notification count for the authenticated delivery partner."""
+    from database import get_db_connection, MOCK_NOTIFICATIONS
+
+    keys = _partner_notification_keys(partner)
+    if not keys:
+        return {"success": True, "unreadCount": 0}
+
+    conn = get_db_connection()
+    if conn:
+        try:
+            with conn.cursor() as cursor:
+                placeholders = ", ".join(["%s"] * len(keys))
+                cursor.execute(
+                    f"""
+                    SELECT COUNT(*) AS cnt
+                    FROM notifications
+                    WHERE LOWER(user_email) IN ({placeholders}) AND is_read = FALSE
+                    """,
+                    tuple(keys),
+                )
+                row = cursor.fetchone() or {}
+                return {"success": True, "unreadCount": int(row.get("cnt") or 0)}
+        except Exception as e:
+            logger.warning(f"Partner unread notification count DB query failed: {e}")
+        finally:
+            conn.close()
+
+    cnt = sum(
+        1
+        for n in MOCK_NOTIFICATIONS.values()
+        if str(n.get("user_email") or n.get("userEmail") or "").strip().lower() in keys
+        and not (n.get("is_read") or n.get("read"))
+    )
+    return {"success": True, "unreadCount": cnt}
+
+
+@delivery_partner_router.post("/notifications/{notif_id}/read")
+def mark_partner_notification_read_endpoint(
+    notif_id: str,
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner),
+):
+    """Marks a single partner notification as read in the database."""
+    from database import get_db_connection, MOCK_NOTIFICATIONS
+
+    keys = _partner_notification_keys(partner)
+    clean_id = notif_id.strip()
+    if clean_id in MOCK_NOTIFICATIONS:
+        n = MOCK_NOTIFICATIONS[clean_id]
+        owner = str(n.get("user_email") or n.get("userEmail") or "").strip().lower()
+        if owner in keys:
+            n["is_read"] = True
+            n["read"] = True
+
+    conn = get_db_connection()
+    if conn and keys:
+        try:
+            with conn.cursor() as cursor:
+                placeholders = ", ".join(["%s"] * len(keys))
+                cursor.execute(
+                    f"UPDATE notifications SET is_read = TRUE WHERE id = %s AND LOWER(user_email) IN ({placeholders})",
+                    (clean_id, *keys),
+                )
+                conn.commit()
+        except Exception as e:
+            logger.warning(f"Failed marking partner notification read: {e}")
+        finally:
+            conn.close()
+
+    return {"success": True, "id": clean_id}
+
+
+@delivery_partner_router.post("/notifications/read-all")
+def mark_all_partner_notifications_read_endpoint(
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner),
+):
+    """Marks all notifications for the authenticated partner as read in the database."""
+    from database import get_db_connection, MOCK_NOTIFICATIONS
+
+    keys = _partner_notification_keys(partner)
+    for n in MOCK_NOTIFICATIONS.values():
+        owner = str(n.get("user_email") or n.get("userEmail") or "").strip().lower()
+        if owner in keys:
+            n["is_read"] = True
+            n["read"] = True
+
+    conn = get_db_connection()
+    if conn and keys:
+        try:
+            with conn.cursor() as cursor:
+                placeholders = ", ".join(["%s"] * len(keys))
+                cursor.execute(
+                    f"UPDATE notifications SET is_read = TRUE WHERE LOWER(user_email) IN ({placeholders})",
+                    tuple(keys),
+                )
+                conn.commit()
+        except Exception as e:
+            logger.warning(f"Failed marking all partner notifications read: {e}")
+        finally:
+            conn.close()
+
+    return {"success": True}
+
+
+@delivery_partner_router.delete("/notifications")
+def clear_partner_notifications_endpoint(
+    partner: Dict[str, Any] = Depends(get_current_delivery_partner),
+):
+    """Deletes all notifications for the authenticated partner from the database."""
+    from database import get_db_connection, MOCK_NOTIFICATIONS
+
+    keys = _partner_notification_keys(partner)
+    to_delete = [
+        k for k, n in MOCK_NOTIFICATIONS.items()
+        if str(n.get("user_email") or n.get("userEmail") or "").strip().lower() in keys
+    ]
+    for k in to_delete:
+        del MOCK_NOTIFICATIONS[k]
+
+    conn = get_db_connection()
+    if conn and keys:
+        try:
+            with conn.cursor() as cursor:
+                placeholders = ", ".join(["%s"] * len(keys))
+                cursor.execute(
+                    f"DELETE FROM notifications WHERE LOWER(user_email) IN ({placeholders})",
+                    tuple(keys),
+                )
+                conn.commit()
+        except Exception as e:
+            logger.warning(f"Failed clearing partner notifications: {e}")
+        finally:
+            conn.close()
+
+    return {"success": True}
+
+
+class DeliveryPartnerOrdersWsManager:
+    """Thread-safe WebSocket connection manager for real-time partner order & assignment updates."""
+
+    def __init__(self):
+        self.partner_connections: Dict[str, List[WebSocket]] = {}
+        self.loop: Optional[asyncio.AbstractEventLoop] = None
+
+    async def connect(self, partner_id: str, websocket: WebSocket):
+        self.loop = asyncio.get_running_loop()
+        conns = self.partner_connections.setdefault(partner_id, [])
+        if websocket not in conns:
+            conns.append(websocket)
+
+    def disconnect(self, partner_id: str, websocket: WebSocket):
+        conns = self.partner_connections.get(partner_id)
+        if not conns:
+            return
+        self.partner_connections[partner_id] = [ws for ws in conns if ws != websocket]
+        if not self.partner_connections[partner_id]:
+            del self.partner_connections[partner_id]
+
+    async def _send_to_partner(self, partner_id: str, payload: Dict[str, Any]):
+        conns = list(self.partner_connections.get(partner_id, []))
+        dead: List[WebSocket] = []
+        for ws in conns:
+            try:
+                await ws.send_json(payload)
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            self.disconnect(partner_id, ws)
+
+    def notify_partner(self, partner_id: str, event_type: str, data: Optional[Dict[str, Any]] = None):
+        if not partner_id or partner_id not in self.partner_connections:
+            return
+        payload = {
+            "type": event_type,
+            "data": data or {},
+            "timestamp": get_utc_now_iso(),
+        }
+        try:
+            running_loop = asyncio.get_running_loop()
+            running_loop.create_task(self._send_to_partner(partner_id, payload))
+        except RuntimeError:
+            if self.loop and self.loop.is_running():
+                asyncio.run_coroutine_threadsafe(
+                    self._send_to_partner(partner_id, payload),
+                    self.loop,
+                )
+
+
+partner_orders_ws_manager = DeliveryPartnerOrdersWsManager()
+
+
+def notify_partner_orders_ws_safe(partner_id: str, event_type: str, data: Optional[Dict[str, Any]] = None):
+    try:
+        partner_orders_ws_manager.notify_partner(partner_id, event_type, data)
+    except Exception as exc:
+        logger.debug(f"Partner orders WS notify skipped: {exc}")
+
+
+@delivery_partner_router.websocket("/ws/orders")
+async def partner_orders_websocket(
+    websocket: WebSocket,
+    token: Optional[str] = Query(None),
+):
+    """Real-time WebSocket stream pushing new assignments & delivery updates to the authenticated partner."""
+    await websocket.accept()
+
+    auth_token = (token or "").strip()
+    if not auth_token:
+        auth_header = websocket.headers.get("authorization") or ""
+        if auth_header.startswith("Bearer "):
+            auth_token = auth_header.split(" ", 1)[1].strip()
+
+    if not auth_token:
+        await websocket.close(code=4001, reason="Authentication token required.")
+        return
+
+    payload = decode_access_token(auth_token, expected_type="access")
+    if not payload or ("sub" not in payload and "partner_id" not in payload):
+        await websocket.close(code=4001, reason="Invalid or expired token.")
+        return
+
+    jti = payload.get("jti")
+    if jti and is_token_revoked(jti):
+        await websocket.close(code=4001, reason="Token has been revoked.")
+        return
+
+    account_type = str(payload.get("account_type") or "").strip().lower()
+    if account_type != "delivery_partner":
+        await websocket.close(code=4003, reason="Delivery partner token required.")
+        return
+
+    partner_id = payload.get("partner_id") or payload.get("sub")
+    partner = get_delivery_partner_by_id(partner_id)
+    if not partner or partner.get("status") in ("DELETED", "SUSPENDED", "BLOCKED"):
+        await websocket.close(code=4003, reason="Partner account unavailable.")
+        return
+
+    await partner_orders_ws_manager.connect(partner["id"], websocket)
+    try:
+        await websocket.send_json({
+            "type": "connected",
+            "partnerId": partner["id"],
+            "timestamp": get_utc_now_iso(),
+        })
+        while True:
+            raw_msg = await websocket.receive_text()
+            if raw_msg.strip().lower() == "ping":
+                await websocket.send_json({"type": "pong", "timestamp": get_utc_now_iso()})
+            else:
+                try:
+                    parsed = json.loads(raw_msg)
+                    if isinstance(parsed, dict) and parsed.get("type") == "ping":
+                        await websocket.send_json({"type": "pong", "timestamp": get_utc_now_iso()})
+                except Exception:
+                    pass
+    except WebSocketDisconnect:
+        partner_orders_ws_manager.disconnect(partner["id"], websocket)
+    except Exception as exc:
+        logger.debug(f"Partner orders WS closed for {partner['id']}: {exc}")
+        partner_orders_ws_manager.disconnect(partner["id"], websocket)
+
+
 
 
 
