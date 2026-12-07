@@ -351,7 +351,7 @@ export default function Notifications() {
                               {n.title}
                             </h3>
                             {isUnread && (
-                              <span className="w-2 h-2 rounded-full bg-primary shrink-0 animate-pulse" />
+                              <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                             )}
                           </div>
 

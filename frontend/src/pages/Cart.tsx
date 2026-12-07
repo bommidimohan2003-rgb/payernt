@@ -347,7 +347,7 @@ export default function Cart() {
                     <div className="flex justify-between text-neutral-600 dark:text-[#AAB3BC]">
                       <span>Payent Shield Protection</span>
                       <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        <Sparkles className="h-3 w-3" />
+                        <ShieldCheck className="h-3 w-3" />
                         Covered (₹0 upfront)
                       </span>
                     </div>

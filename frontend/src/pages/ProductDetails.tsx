@@ -2046,9 +2046,6 @@ const productSchema = product ? {
                       Rental booking
                     </h2>
                   </div>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                    Pick a date, duration and pickup time.
-                  </p>
                 </div>
 
                 {/* Step 1: Date */}
@@ -2205,7 +2202,7 @@ const productSchema = product ? {
 
                   {/* Custom Hours Selector when Custom selected */}
                   {durationMode === "custom_slot" && (
-                    <div className="pt-1 grid grid-cols-4 gap-1.5">
+                    <div className="pt-1 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                       {[
                         { hours: 4, label: "4 Hours" },
                         { hours: 8, label: "8 Hours" },
@@ -2424,7 +2421,7 @@ const productSchema = product ? {
                         type="button"
                         onClick={handleProceedToCheckout}
                         disabled={categoryRestriction?.restricted}
-                        className="w-1/2 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 min-h-[40px]"
+                        className="w-full sm:w-1/2 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 min-h-[40px]"
                       >
                         <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Confirm Booking (₹{estimatedTotal.toLocaleString("en-IN")})</span>
@@ -2444,7 +2441,7 @@ const productSchema = product ? {
                         type="button"
                         onClick={handleCheckAvailability}
                         disabled={isCheckingAvailability}
-                        className="w-1/2 py-3 px-4 rounded-full font-bold text-xs sm:text-sm bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-95 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 min-h-[44px]"
+                        className="w-full sm:w-1/2 py-3 px-4 rounded-full font-bold text-xs sm:text-sm bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-95 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 min-h-[44px]"
                       >
                         <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{isCheckingAvailability ? "Verifying..." : "Re-check availability"}</span>
@@ -2458,7 +2455,7 @@ const productSchema = product ? {
                       id="check-availability-action-btn"
                       onClick={handleCheckAvailability}
                       disabled={isCheckingAvailability || categoryRestriction?.restricted}
-                      className="w-1/2 py-2.5 px-4 rounded-full font-bold text-sm shadow-xs transition-opacity inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:opacity-95 text-white dark:bg-white dark:text-neutral-950 disabled:opacity-70 disabled:cursor-not-allowed min-h-[40px]"
+                      className="w-full sm:w-1/2 py-2.5 px-4 rounded-full font-bold text-sm shadow-xs transition-opacity inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:opacity-95 text-white dark:bg-white dark:text-neutral-950 disabled:opacity-70 disabled:cursor-not-allowed min-h-[40px]"
                     >
                       {isCheckingAvailability ? (
                         <LatticeLoader

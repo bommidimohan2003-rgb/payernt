@@ -430,7 +430,7 @@ export default function About() {
       </section>
 
       {/* 4.5 PAYRENT (RENTER) & PAYERNT (LENDER) SIDES */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-t border-neutral-200 dark:border-neutral-800">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="max-w-2xl mb-12">
           <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
             Marketplace Architecture

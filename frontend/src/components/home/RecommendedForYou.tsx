@@ -168,17 +168,13 @@ export function RecommendedForYou() {
   }
 
   return (
-    <section className="w-full py-5 sm:py-7 bg-white dark:bg-[#1E1E1E] border-b border-neutral-200/80 dark:border-neutral-800/80">
+    <section className="w-full py-5 sm:py-7 bg-white dark:bg-[#1E1E1E]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-3 mb-2 sm:mb-2.5">
           <div className="min-w-0">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
               Recommended For You — Computers
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-              Curated laptops, workstations, and high-performance computing
-              hardware
-            </p>
           </div>
           <div className="hidden sm:flex items-center gap-1 shrink-0">
             <button

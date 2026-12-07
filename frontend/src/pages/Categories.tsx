@@ -614,7 +614,7 @@ export default function Categories() {
         {/* ================================================================= */}
         {/* TOP SEARCH & UTILITY BAR + CATEGORY SYMBOLS BAR                   */}
         {/* ================================================================= */}
-        <section className="bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-md sticky top-0 z-30 pt-3.5 pb-3 border-b border-neutral-200/80 dark:border-neutral-800/80 transition-colors">
+        <section className="bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-md sticky top-0 z-30 pt-3.5 pb-3 transition-colors">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-3">
             {/* Back Button + Search Input + Location Badge + User Links */}
             <div className="flex items-center justify-between gap-2 sm:gap-4">

@@ -62,7 +62,7 @@ export const DeviceVerificationPage: React.FC = () => {
 
           {loading ? (
             <div className="card-premium p-10 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl text-center space-y-4 shadow-xl">
-              <div className="h-14 w-14 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center mx-auto animate-pulse">
+              <div className="h-14 w-14 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center mx-auto">
                 <ShieldCheck className="h-7 w-7" />
               </div>
               <div className="space-y-1">

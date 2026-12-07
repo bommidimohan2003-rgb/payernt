@@ -100,7 +100,7 @@ export function CustomerReviews() {
   };
 
   return (
-    <section className="w-full py-5 sm:py-7 bg-neutral-50/50 dark:bg-[#1E1E1E] border-b border-neutral-200/80 dark:border-neutral-800/80">
+    <section className="w-full py-5 sm:py-7 bg-white dark:bg-[#1E1E1E]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-3.5">
@@ -108,10 +108,6 @@ export function CustomerReviews() {
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
               Real Stories, Real Experiences
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-              Verified reviews from lenders and renters across the paYent
-              community
-            </p>
           </div>
 
           {reviews.length > 1 && (
@@ -148,13 +144,13 @@ export function CustomerReviews() {
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-48 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 bg-neutral-100/70 dark:bg-[#1E1E1E] p-6 animate-shimmer"
+                className="h-48 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 bg-neutral-100/70 dark:bg-[#1E1E1E] p-6"
               />
             ))}
           </div>
         ) : error ? (
           /* Error State with Retry */
-          <div className="rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-white dark:bg-[#1E1E1E] p-6 sm:p-8 text-center shadow-xs">
+          <div className="py-6 sm:py-8 text-center">
             <div className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mb-3">
               <AlertCircle
                 className="h-5 w-5 stroke-[1.75]"
@@ -181,7 +177,7 @@ export function CustomerReviews() {
           </div>
         ) : reviews.length === 0 ? (
           /* Authentic Empty State */
-          <div className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] p-6 sm:p-8 text-center shadow-xs">
+          <div className="py-6 sm:py-8 text-center">
             <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mb-3">
               <MessageSquareQuote
                 className="h-5 w-5 stroke-[1.75]"
@@ -243,7 +239,7 @@ export function CustomerReviews() {
                 return (
                   <div
                     key={r.id || idx}
-                    className="snap-start shrink-0 w-[88vw] sm:w-[calc(33.333%-1rem)] flex flex-col justify-between rounded-2xl border border-neutral-200/90 dark:border-neutral-700/80 bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 shadow-xs"
+                    className="snap-start shrink-0 w-[82vw] sm:w-[calc(33.333%-1rem)] flex flex-col justify-between py-2 pr-4"
                   >
                     <div>
                       {/* Monochrome Rating (Accurate - No Fake 5-Star Defaults) */}

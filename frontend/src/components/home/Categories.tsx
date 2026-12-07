@@ -232,7 +232,7 @@ export function Categories() {
   };
 
   return (
-    <section className="w-full py-3 sm:py-4.5 bg-white dark:bg-[#1E1E1E] border-b border-neutral-200/80 dark:border-neutral-800/80">
+    <section className="w-full py-3 sm:py-4.5 bg-white dark:bg-[#1E1E1E]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header with Title and View All Link */}
         <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3">

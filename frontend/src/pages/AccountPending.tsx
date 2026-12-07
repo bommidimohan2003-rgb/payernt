@@ -272,8 +272,6 @@ export default function AccountPending() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between p-4 sm:p-6 lg:p-8 relative overflow-hidden select-none transition-colors duration-200">
-      {/* Subtle ambient lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Header Navigation */}
       <header className="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between pb-4">
@@ -408,7 +406,7 @@ export default function AccountPending() {
                 </span>
               ) : (
                 <span className="text-amber-500 dark:text-amber-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-amber-400" />
                   Under Review
                 </span>
               )}

@@ -182,7 +182,7 @@ export function ExploreRentals() {
   return (
     <section
       id="explore-rentals"
-      className="w-full py-5 sm:py-7 bg-neutral-50/50 dark:bg-[#1E1E1E] border-b border-neutral-200/80 dark:border-neutral-800/80 scroll-mt-20"
+      className="w-full py-5 sm:py-7 bg-neutral-50/50 dark:bg-[#1E1E1E] scroll-mt-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header with Title, Filter Button, and Sort Dropdown */}
@@ -191,9 +191,6 @@ export function ExploreRentals() {
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
               Explore Rentals
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-              Verified gear ready for instant pickup or scheduled delivery
-            </p>
           </div>
 
           <div className="flex items-center gap-2.5 self-start sm:self-auto">

@@ -106,7 +106,7 @@ export function NewArrivals() {
   const visibleProducts = products.slice(0, ITEMS_PER_PAGE);
 
   return (
-    <section className="w-full py-5 sm:py-7 bg-white dark:bg-[#1E1E1E] border-b border-neutral-200/80 dark:border-neutral-800/80">
+    <section className="w-full py-5 sm:py-7 bg-white dark:bg-[#1E1E1E]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex items-center justify-between gap-3 mb-2 sm:mb-2.5">
@@ -114,9 +114,6 @@ export function NewArrivals() {
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
               New Arrivals
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-              Freshly listed gear and newly registered hardware from verified owners
-            </p>
           </div>
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-1 mr-1">

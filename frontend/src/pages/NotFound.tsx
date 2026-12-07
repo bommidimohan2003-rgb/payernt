@@ -10,7 +10,7 @@ export default function NotFound() {
         <div className="flex items-center justify-start mb-6">
           <BackButton fallback="/payent" />
         </div>
-        <div className="text-8xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+        <div className="text-8xl font-bold text-neutral-950 dark:text-white tracking-tight">
           404
         </div>
         <h1 className="mt-4 text-2xl font-bold">Page not found</h1>

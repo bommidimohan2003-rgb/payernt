@@ -67,7 +67,7 @@ export function Hero() {
   return (
     <section
       aria-label="paYent Rentals Hero"
-      className="relative w-full overflow-hidden bg-white dark:bg-[#1E1E1E] border-b border-neutral-200/80 dark:border-neutral-800/80 py-2.5 sm:py-3.5 md:py-4 lg:py-5 transition-colors duration-200"
+      className="relative w-full overflow-hidden bg-white dark:bg-[#1E1E1E] py-2.5 sm:py-3.5 md:py-4 lg:py-5 transition-colors duration-200"
     >
       {/* Studio Window-Pane Lighting (Light Mode) & Overhead Softbox (Dark Mode) */}
       <div
@@ -94,51 +94,56 @@ export function Hero() {
 
       <div className="relative mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         {/* Identical two-column composition across mobile, tablet, and desktop */}
-        <div className="grid grid-cols-[minmax(0,48fr)_minmax(0,52fr)] items-center gap-2 sm:gap-4 md:gap-5 lg:gap-6 min-h-[140px] sm:min-h-[180px] md:min-h-[220px] lg:min-h-[300px]">
+        <div className="grid grid-cols-[minmax(0,48fr)_minmax(0,52fr)] items-center gap-2 sm:gap-4 md:gap-5 lg:gap-6 min-h-[155px] sm:min-h-[180px] md:min-h-[220px] lg:min-h-[300px]">
           {/* ========================================================
               LEFT COLUMN (48%): Editorial Typography & CTA
               ======================================================== */}
           <div className="z-10 text-left max-w-xl py-1 pr-1 sm:pr-2 md:pr-4">
-            {/* Main Heading: Light font for Rent / Anything, Bold for You Need */}
-            <h1 className="text-[1.25rem] sm:text-[1.85rem] md:text-[2.25rem] lg:text-[2.85rem] xl:text-[3.15rem] font-sans tracking-tight leading-[1.08] text-balance">
-              <span className="sr-only">Rent Anything</span>
-              <span aria-hidden="true" className="block font-light text-neutral-900 dark:text-neutral-100">
+            {/* Main Heading: Dot-matrix typography for Rent / Anything, Medium for You Need */}
+            <h1 className="text-[1.45rem] sm:text-[1.85rem] md:text-[2.25rem] lg:text-[2.85rem] xl:text-[3.15rem] font-sans tracking-tight leading-[1.08] text-balance">
+              <span className="sr-only">Rent Anything You Need</span>
+              <span
+                aria-hidden="true"
+                className="block font-extrabold leading-[1.2] pb-0.5 text-transparent bg-clip-text bg-[radial-gradient(circle,#171717_0.95px,transparent_1.05px)] sm:bg-[radial-gradient(circle,#171717_1.05px,transparent_1.15px)] dark:bg-[radial-gradient(circle,#f5f5f5_0.95px,transparent_1.05px)] dark:sm:bg-[radial-gradient(circle,#f5f5f5_1.05px,transparent_1.15px)] [background-size:2.5px_2.5px] sm:[background-size:3px_3px]"
+              >
                 <span className="block">Rent</span>
-                <span className="block">Anything</span>
+                <span className="block pb-1">Anything</span>
               </span>
-              <span className="block font-bold text-neutral-950 dark:text-white mt-0.5 sm:mt-1">
+              <span aria-hidden="true" className="block font-medium text-neutral-950 dark:text-white mt-0.5 sm:mt-1">
                 You Need
               </span>
             </h1>
 
-            {/* Horizontal Monochrome Accent Divider */}
+            {/* Horizontal Monochrome Accent Divider (Empty track that fills with black/white) */}
             <div
-              className="w-10 sm:w-12 md:w-14 h-[3px] sm:h-[3.5px] md:h-1 bg-neutral-950 dark:bg-white rounded-full mt-2.5 mb-2.5 sm:mt-3 sm:mb-3"
+              className="w-10 sm:w-12 md:w-14 h-[4px] sm:h-[4.5px] md:h-[5px] rounded-full border border-neutral-950/35 dark:border-white/35 bg-transparent overflow-hidden mt-2 mb-2 sm:mt-3 sm:mb-3"
               aria-hidden="true"
-            />
+            >
+              <div
+                className="h-full bg-neutral-950 dark:bg-white rounded-full transition-[width] duration-100 ease-out"
+                style={{ width: `${Math.round((currentText.length / HERO_CAPTION.length) * 100)}%` }}
+              />
+            </div>
 
-            {/* Single Fixed Caption with Continuous Typing Animation */}
-            <div className="min-h-[2rem] sm:min-h-[2.25rem] md:min-h-[2.4rem] flex items-center">
-              <p className="sr-only">{HERO_CAPTION}</p>
-              <p
-                aria-hidden="true"
-                className="text-xs sm:text-sm md:text-[0.95rem] lg:text-[1.0625rem] xl:text-lg font-normal tracking-normal leading-snug text-neutral-600 dark:text-neutral-300 lg:whitespace-nowrap"
-              >
-                <span>{currentText}</span>
-                <span
-                  className="inline-block w-[1.5px] sm:w-[2px] h-3.5 sm:h-4 md:h-[1.125rem] ml-0.5 sm:ml-1 bg-neutral-950 dark:bg-white align-middle"
-                  aria-hidden="true"
-                />
+            {/* Editorial Subhead Caption */}
+            <div className="py-0.5">
+              <p className="border-l-2 border-neutral-950 dark:border-white pl-2 sm:pl-3 text-[11px] sm:text-sm md:text-[0.95rem] lg:text-[1.0625rem] leading-snug tracking-tight lg:whitespace-nowrap">
+                <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                  Get What You Need,{" "}
+                </span>
+                <span className="font-normal text-neutral-500 dark:text-neutral-400">
+                  Without Owning It.
+                </span>
               </p>
             </div>
 
             {/* Outlined Pill CTA Button */}
-            <div className="mt-2 sm:mt-3 md:mt-3.5 flex items-center">
+            <div className="mt-2.5 sm:mt-3 md:mt-3.5 flex items-center">
               <button
                 type="button"
                 onClick={handleScrollToExplore}
                 id="hero-explore-rentals-cta"
-                className="group inline-flex items-center gap-1.5 sm:gap-2.5 min-h-[44px] px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full border border-neutral-950 dark:border-white bg-transparent text-neutral-950 dark:text-white hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 text-xs md:text-sm font-semibold transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white whitespace-nowrap"
+                className="group inline-flex items-center gap-1.5 sm:gap-2.5 min-h-[38px] sm:min-h-[44px] px-3.5 py-1.5 sm:px-6 sm:py-2.5 rounded-full border border-neutral-950 dark:border-white bg-transparent text-neutral-950 dark:text-white hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 text-[11px] sm:text-xs md:text-sm font-semibold transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white whitespace-nowrap"
               >
                 <span>Explore Rentals</span>
                 <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.75] group-hover:translate-x-1 transition-transform motion-reduce:transform-none" aria-hidden="true" />
@@ -150,12 +155,12 @@ export function Hero() {
               RIGHT COLUMN (52%): Standalone Studio Trio with Grounded Contact Shadows
               Single <img> per product swapped dynamically via isDarkTheme
               ======================================================== */}
-          <div className="relative w-full h-[140px] sm:h-[180px] md:h-[220px] lg:h-[300px] select-none">
+          <div className="relative w-full h-[155px] sm:h-[180px] md:h-[220px] lg:h-[300px] select-none">
             {/* 1. SILVER LAPTOP */}
             <div className="absolute top-[1%] right-[5%] sm:top-[2%] sm:right-[8%] md:top-[2%] md:right-[9%] lg:-top-[5%] xl:-top-[7%] lg:right-[10%] w-[58%] sm:w-[53%] md:w-[51%] lg:w-[50%] max-w-[320px] z-10">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-[3%] left-[10%] right-[8%] h-[20%] rounded-full bg-black/18 dark:bg-black/75 blur-md rotate-[26deg]"
+                className="pointer-events-none absolute -bottom-[3%] left-[10%] right-[8%] h-[20%] rounded-full bg-black/12 dark:bg-black/70 blur-md rotate-[26deg]"
               />
               <img
                 src={isDarkTheme ? "/hero_laptop_dark.webp" : "/hero_laptop.webp"}
@@ -173,7 +178,7 @@ export function Hero() {
             <div className="absolute top-[16%] left-[1%] sm:top-[17%] sm:left-[2%] md:top-[18%] md:left-[3%] lg:top-[18%] lg:left-[3%] w-[38%] sm:w-[35%] md:w-[34%] lg:w-[33%] max-w-[195px] z-20 rotate-[6deg]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-[1%] left-[14%] right-[4%] h-[18%] rounded-full bg-black/22 dark:bg-black/80 blur-md"
+                className="pointer-events-none absolute bottom-[1%] left-[14%] right-[4%] h-[18%] rounded-full bg-black/15 dark:bg-black/75 blur-md"
               />
               <img
                 src={isDarkTheme ? "/hero_headphones_dark.webp" : "/hero_headphones.webp"}
@@ -188,10 +193,10 @@ export function Hero() {
             </div>
 
             {/* 3. MONOCHROME DSLR CAMERA */}
-            <div className="absolute bottom-[-3%] right-[22%] sm:bottom-[-2%] sm:right-[25%] md:bottom-[-2%] md:right-[27%] lg:bottom-[-2%] lg:right-[28%] w-[31%] sm:w-[30%] md:w-[28%] lg:w-[27%] max-w-[170px] z-30">
+            <div className="absolute bottom-0 right-[22%] sm:bottom-[-2%] sm:right-[25%] md:bottom-[-2%] md:right-[27%] lg:bottom-[-2%] lg:right-[28%] w-[31%] sm:w-[30%] md:w-[28%] lg:w-[27%] max-w-[170px] z-30">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-[3%] left-[8%] right-[2%] h-[18%] rounded-full bg-black/25 dark:bg-black/85 blur-md"
+                className="pointer-events-none absolute -bottom-[3%] left-[8%] right-[2%] h-[18%] rounded-full bg-black/18 dark:bg-black/80 blur-md"
               />
               <img
                 src={isDarkTheme ? "/hero_camera_dark.webp" : "/hero_camera.webp"}
