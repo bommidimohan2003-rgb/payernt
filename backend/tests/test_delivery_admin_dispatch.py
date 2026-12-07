@@ -520,3 +520,100 @@ def test_job_details_pii_masking_all_step_transitions(status, expected_masked):
         assert job["customer_phone"] == raw_phone
         assert job["delivery_address"] == raw_addr
 
+
+def test_job_detail_live_sql_uses_real_orders_and_users_schema(monkeypatch):
+    """
+    Regression test for admin Orders & Dispatch job detail drawer:
+    Ensures SQL queries only reference real columns in `orders` (user_email, delivery_address_snapshot)
+    and `users` (email, full_name, phone) — never nonexistent customer_name/renter_id/users.id.
+    """
+    import delivery_admin_dispatch_router
+
+    executed_queries = []
+
+    class FakeCursor:
+        def __init__(self):
+            self._next_rows = []
+            self._next_row = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def execute(self, sql, params=None):
+            executed_queries.append(sql)
+            low = sql.lower()
+            if "from orders" in low:
+                assert "customer_name" not in low
+                assert "customer_phone" not in low
+                assert "user_id" not in low
+                self._next_row = {
+                    "user_email": "renter@example.com",
+                    "delivery_address": "12 MG Road, Indiranagar, Bengaluru",
+                    "delivery_address_snapshot": '{"fullName":"Rohan Sharma","phone":"+919876543210"}',
+                }
+            elif "from users" in low:
+                assert "where id" not in low
+                self._next_row = {"full_name": "Rohan Sharma", "phone": "+919876543210", "email": "renter@example.com"}
+            elif "from deliveries where id" in low:
+                self._next_row = {
+                    "id": "del-ord_1796184053221",
+                    "booking_id": "ord_1796184053221",
+                    "delivery_type": "OUTBOUND",
+                    "status": "DISPATCH_QUEUED",
+                    "pickup_address": "Hub, Bengaluru",
+                    "delivery_address": "12 MG Road, Indiranagar, Bengaluru",
+                    "delivery_boy_id": None,
+                    "delivery_boy_name": None,
+                    "created_at": "2026-12-03T01:00:00Z",
+                    "updated_at": "2026-12-03T01:00:00Z",
+                }
+            elif "from deliveries" in low:
+                self._next_rows = [
+                    {
+                        "id": "del-ord_1796184053221",
+                        "booking_id": "ord_1796184053221",
+                        "delivery_type": "OUTBOUND",
+                        "status": "DISPATCH_QUEUED",
+                        "delivery_boy_id": None,
+                        "delivery_boy_name": None,
+                        "created_at": "2026-12-03T01:00:00Z",
+                        "updated_at": "2026-12-03T01:00:00Z",
+                    }
+                ]
+            else:
+                self._next_rows = []
+                self._next_row = None
+
+        def fetchone(self):
+            return self._next_row
+
+        def fetchall(self):
+            return self._next_rows
+
+    class FakeConn:
+        def cursor(self):
+            return FakeCursor()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(delivery_admin_dispatch_router, "get_db_connection", lambda: FakeConn())
+
+    admin_tok = make_admin_token()
+    res = client.get(
+        "/api/admin/delivery/jobs/del-ord_1796184053221",
+        headers={"Authorization": f"Bearer {admin_tok}"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["success"] is True
+    assert body["job"]["booking_id"] == "ord_1796184053221"
+    assert body["job"]["customer_name"] == "Rohan Sharma"
+    assert body["job"]["is_customer_masked"] is True
+    assert "***** 3210" in body["job"]["customer_phone"]
+    assert len(body["job"]["legs"]) == 1
+    assert any("from orders" in q.lower() for q in executed_queries)
+

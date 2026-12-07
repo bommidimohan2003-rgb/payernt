@@ -1047,7 +1047,18 @@ export const api = {
     url: string,
     options: RequestInit & { timeoutMs?: number } = {},
   ): Promise<Response> {
-    const token = storage.get<string | null>(STORAGE_KEYS.token, null);
+    const rawFallbackToken =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("paye₹nt_token") ||
+          window.localStorage.getItem("payernt_token") ||
+          window.localStorage.getItem("payent:token") ||
+          window.localStorage.getItem("payent_token") ||
+          window.localStorage.getItem("payent_auth_token") ||
+          window.localStorage.getItem("token")
+        : null;
+    const token =
+      storage.get<string | null>(STORAGE_KEYS.token, null) ||
+      (rawFallbackToken ? rawFallbackToken.trim().replace(/^"|"$/g, "") : null);
     const refreshToken = storage.get<string | null>(STORAGE_KEYS.refreshToken, null);
     const headers = new Headers(options.headers || {});
     if (token && !headers.has("Authorization")) {
@@ -3157,6 +3168,7 @@ export const api = {
       `${API_BASE}/api/bookings/${bookingId}/delivery`,
       {
         method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         signal,
       },
     );

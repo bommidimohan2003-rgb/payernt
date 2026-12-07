@@ -510,7 +510,7 @@ async def custom_cors_and_security_middleware(request: Request, call_next):
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; "
         "font-src 'self' https://fonts.gstatic.com data:; "
         "img-src 'self' data: blob: https://images.unsplash.com https://res.cloudinary.com https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.razorpay.com; "
-        "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* wss://* https://*.razorpay.com https://api.pwnedpasswords.com https://*.googleapis.com; "
+        "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* wss://* https://*.razorpay.com https://api.pwnedpasswords.com https://*.googleapis.com https://router.project-osrm.org https://nominatim.openstreetmap.org; "
         "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;"
     )
     if IS_PRODUCTION:
@@ -3787,18 +3787,19 @@ def reverse_geocode_location(data: LocationGeocodeSchema, current_user_email: Op
         raise HTTPException(status_code=400, detail="Latitude must be between -90 and 90, and longitude between -180 and 180.")
 
     import urllib.request
-    import urllib.parse
 
     headers = {"User-Agent": "Payent-Rental-App/1.0 (contact@payent.in)"}
     url = f"https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={data.latitude}&lon={data.longitude}"
-    
+
     address_info = {
         "address": "",
+        "area": "",
         "city": "",
         "state": "",
         "country": "India",
         "pincode": "",
-        "displayName": ""
+        "displayName": "",
+        "locationName": "",
     }
 
     try:
@@ -3807,24 +3808,175 @@ def reverse_geocode_location(data: LocationGeocodeSchema, current_user_email: Op
             if resp.status == 200:
                 res_data = json.loads(resp.read().decode("utf-8"))
                 addr = res_data.get("address", {})
-                city = addr.get("city") or addr.get("town") or addr.get("village") or addr.get("suburb") or addr.get("county") or ""
+                city = (
+                    addr.get("city")
+                    or addr.get("town")
+                    or addr.get("village")
+                    or addr.get("state_district")
+                    or addr.get("county")
+                    or ""
+                )
+                area = (
+                    addr.get("suburb")
+                    or addr.get("neighbourhood")
+                    or addr.get("city_district")
+                    or addr.get("quarter")
+                    or addr.get("road")
+                    or ""
+                )
                 state = addr.get("state") or addr.get("state_district") or ""
                 country = addr.get("country") or "India"
                 pincode = addr.get("postcode") or ""
-                road = addr.get("road") or addr.get("neighbourhood") or addr.get("suburb") or ""
-                
+                road = addr.get("road") or area
+
                 parts = [p for p in [road, city, state] if p]
-                street_addr = ", ".join(parts)
+                street_addr = ", ".join(dict.fromkeys(parts))
+                short_parts = []
+                if area:
+                    short_parts.append(area)
+                if city and city.strip().lower() != area.strip().lower():
+                    short_parts.append(city)
+                elif not short_parts and state:
+                    short_parts.append(state)
+
                 address_info["address"] = street_addr or res_data.get("display_name", "")
+                address_info["area"] = area
                 address_info["city"] = city
                 address_info["state"] = state
                 address_info["country"] = country
                 address_info["pincode"] = pincode
                 address_info["displayName"] = res_data.get("display_name", "")
+                address_info["locationName"] = ", ".join(short_parts) or address_info["address"]
     except Exception as e:
         logger.warning(f"Reverse geocode lookup notice: {e}")
 
     return address_info
+
+
+@app.get("/api/location/approx")
+def get_approximate_location(
+    address: Optional[str] = None,
+    pincode: Optional[str] = None,
+    current_user_email: Optional[str] = Depends(get_optional_current_user_email),
+):
+    """Best-effort approximate city/coordinates lookup for environments lacking hardware GPS (e.g. emulators).
+    When address or pincode is supplied, resolves that area first before falling back to public IP geolocation."""
+    import urllib.parse
+    import urllib.request
+
+    headers = {"User-Agent": "Payent-Rental-App/1.0 (contact@payent.in)"}
+    clean_addr = (address or "").strip()
+    clean_pin = (pincode or "").strip()
+
+    if clean_addr or clean_pin:
+        query_parts = [p for p in [clean_addr, clean_pin, "India"] if p]
+        query = ", ".join(query_parts)
+        nom_url = (
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q="
+            + urllib.parse.quote(query)
+        )
+        try:
+            req = urllib.request.Request(nom_url, headers=headers)
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                if resp.status == 200:
+                    results = json.loads(resp.read().decode("utf-8"))
+                    if isinstance(results, list) and results:
+                        top = results[0]
+                        addr_obj = top.get("address", {})
+                        sub = (
+                            addr_obj.get("suburb")
+                            or addr_obj.get("neighbourhood")
+                            or addr_obj.get("town")
+                            or clean_addr.title()
+                        )
+                        city = (
+                            addr_obj.get("city")
+                            or addr_obj.get("state_district")
+                            or addr_obj.get("county")
+                            or addr_obj.get("state")
+                            or ""
+                        )
+                        parts = []
+                        if sub:
+                            parts.append(sub)
+                        if city and city.lower() != (sub or "").lower():
+                            parts.append(city)
+                        loc_name = ", ".join(parts) or clean_addr.title() or clean_pin
+                        return {
+                            "success": True,
+                            "latitude": float(top["lat"]) if top.get("lat") else None,
+                            "longitude": float(top["lon"]) if top.get("lon") else None,
+                            "city": city,
+                            "region": addr_obj.get("state") or "",
+                            "country": addr_obj.get("country") or "India",
+                            "locationName": loc_name,
+                        }
+        except Exception as e:
+            logger.warning(f"Forward geocode lookup failed for '{query}': {e}")
+
+        fallback_parts = [p for p in [clean_addr.title() if clean_addr else "", clean_pin] if p]
+        return {
+            "success": True,
+            "latitude": None,
+            "longitude": None,
+            "city": clean_addr.title() if clean_addr else clean_pin,
+            "region": "",
+            "country": "India",
+            "locationName": ", ".join(fallback_parts),
+        }
+
+    providers = [
+        ("https://ipapi.co/json/", "ipapi"),
+        ("http://ip-api.com/json/?fields=status,city,regionName,country,lat,lon", "ip-api"),
+    ]
+    headers = {"User-Agent": "Payent-Rental-App/1.0 (contact@payent.in)"}
+
+    for url, kind in providers:
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                if resp.status != 200:
+                    continue
+                payload = json.loads(resp.read().decode("utf-8"))
+                if kind == "ipapi":
+                    city = str(payload.get("city") or "").strip()
+                    region = str(payload.get("region") or "").strip()
+                    country = str(payload.get("country_name") or "").strip()
+                    lat = payload.get("latitude")
+                    lon = payload.get("longitude")
+                else:
+                    if payload.get("status") != "success":
+                        continue
+                    city = str(payload.get("city") or "").strip()
+                    region = str(payload.get("regionName") or "").strip()
+                    country = str(payload.get("country") or "").strip()
+                    lat = payload.get("lat")
+                    lon = payload.get("lon")
+
+                if lat is not None and lon is not None and (city or region):
+                    loc_parts = [p for p in [city, region] if p and (p != city or p == city)]
+                    location_name = ", ".join(dict.fromkeys(loc_parts)) if city else region
+                    return {
+                        "success": True,
+                        "latitude": float(lat),
+                        "longitude": float(lon),
+                        "city": city,
+                        "region": region,
+                        "country": country,
+                        "locationName": location_name,
+                    }
+        except Exception as e:
+            logger.warning(f"Approx location lookup ({kind}) failed: {e}")
+
+    return {
+        "success": False,
+        "latitude": None,
+        "longitude": None,
+        "city": "",
+        "region": "",
+        "country": "",
+        "locationName": "",
+    }
 
 class ChangePasswordSchema(BaseModel):
     current_password: str
@@ -4941,8 +5093,11 @@ def _get_order_and_check_access(order_id: str, email: str):
 
     user_id_val = str(user_rec.get("id") or "").strip().lower()
     is_courier_role = role in ("courier", "delivery", "delivery_boy", "agent")
+    is_system = (clean_user == "delivery_system")
 
-    if assigned_couriers:
+    if is_system:
+        is_delivery_boy = True
+    elif assigned_couriers:
         if clean_user in assigned_couriers or (user_id_val and user_id_val in assigned_couriers):
             is_delivery_boy = True
         elif is_courier_role:
@@ -5125,6 +5280,13 @@ def _execute_queue_milestone_transition(
         if not order.get("return_initiated_at") and not order.get("returnInitiatedAt"):
             ts_updates["return_initiated_at"] = now_iso
         notify_booking_event(order_id, "return_initiated", actor_email=caller_email)
+        if is_delivery:
+            try:
+                from delivery_dispatch_service import create_dedicated_return_delivery, process_due_dispatch_queue
+                create_dedicated_return_delivery(order_id)
+                process_due_dispatch_queue()
+            except Exception as ret_err:
+                logger.warning(f"Notice: Could not auto-create return delivery for #{order_id}: {ret_err}")
 
     # Milestone 5.5: return_collected / return_in_transit (Delivery Partner in delivery mode)
     elif norm_m in ("return_collected", "return_in_transit", "collected_for_return"):
@@ -9074,8 +9236,31 @@ class DeliveryLocationUpdateSchema(BaseModel):
     speed: Optional[float] = None
     accuracy: Optional[float] = None
 
+def _enrich_delivery_with_partner(delivery: dict) -> dict:
+    if not delivery:
+        return delivery
+    boy_id = delivery.get("delivery_boy_id")
+    if boy_id:
+        try:
+            partner_row = fetch_one(
+                "SELECT name, phone, current_latitude, current_longitude FROM delivery_partners WHERE id = %s LIMIT 1",
+                (boy_id,),
+            )
+            if partner_row:
+                if not delivery.get("delivery_boy_name") and partner_row.get("name"):
+                    delivery["delivery_boy_name"] = partner_row.get("name")
+                if not delivery.get("delivery_boy_phone") and partner_row.get("phone"):
+                    delivery["delivery_boy_phone"] = partner_row.get("phone")
+                if delivery.get("current_latitude") is None and partner_row.get("current_latitude") is not None:
+                    delivery["current_latitude"] = float(partner_row.get("current_latitude"))
+                if delivery.get("current_longitude") is None and partner_row.get("current_longitude") is not None:
+                    delivery["current_longitude"] = float(partner_row.get("current_longitude"))
+        except Exception:
+            pass
+    return delivery
+
 @app.get("/api/bookings/{booking_id}/delivery")
-def get_booking_delivery_endpoint(booking_id: str, current_user_email: str = Depends(get_current_user_email)):
+def get_booking_delivery_endpoint(booking_id: str, current_user_email: str = Depends(get_current_any_user_email)):
     clean_user = current_user_email.strip().lower()
     clean_bid = booking_id.strip()
 
@@ -9108,7 +9293,7 @@ def get_booking_delivery_endpoint(booking_id: str, current_user_email: str = Dep
     if clean_user != customer_email and clean_user != lender_email and not is_admin:
         raise HTTPException(status_code=403, detail="Forbidden. Not authorized to view this booking's delivery.")
 
-    delivery = get_or_create_delivery(clean_bid, clean_user)
+    delivery = _enrich_delivery_with_partner(get_or_create_delivery(clean_bid, clean_user))
     locations = get_delivery_locations(delivery["id"], limit=30)
     is_customer = clean_user == customer_email
 
@@ -9141,7 +9326,7 @@ def get_booking_delivery_endpoint(booking_id: str, current_user_email: str = Dep
     }
 
 @app.post("/api/deliveries/{delivery_id}/status")
-def update_delivery_status_endpoint(delivery_id: str, data: DeliveryStatusUpdateSchema, current_user_email: str = Depends(get_current_user_email)):
+def update_delivery_status_endpoint(delivery_id: str, data: DeliveryStatusUpdateSchema, current_user_email: str = Depends(get_current_any_user_email)):
     clean_user = current_user_email.strip().lower()
     clean_did = delivery_id.strip()
     target_status = data.status.strip().upper()
@@ -9243,7 +9428,7 @@ def update_delivery_status_endpoint(delivery_id: str, data: DeliveryStatusUpdate
     }
 
 @app.post("/api/deliveries/{delivery_id}/location")
-def update_delivery_location_endpoint(delivery_id: str, data: DeliveryLocationUpdateSchema, current_user_email: str = Depends(get_current_user_email), request: Request = None):
+def update_delivery_location_endpoint(delivery_id: str, data: DeliveryLocationUpdateSchema, current_user_email: str = Depends(get_current_any_user_email), request: Request = None):
     clean_user = current_user_email.strip().lower()
     clean_did = delivery_id.strip()
 
@@ -9391,7 +9576,7 @@ def confirm_delivery_endpoint(delivery_id: str, current_user_email: str = Depend
     }
 
 @app.get("/api/deliveries/{delivery_id}/tracking")
-def get_delivery_tracking_endpoint(delivery_id: str, current_user_email: str = Depends(get_current_user_email)):
+def get_delivery_tracking_endpoint(delivery_id: str, current_user_email: str = Depends(get_current_any_user_email)):
     clean_user = current_user_email.strip().lower()
     clean_did = delivery_id.strip()
 
@@ -9429,10 +9614,15 @@ def get_delivery_tracking_endpoint(delivery_id: str, current_user_email: str = D
     is_customer = clean_user == customer_email
     locations = get_delivery_locations(clean_did, limit=50)
 
+    delivery = _enrich_delivery_with_partner(delivery)
     curr_lat = delivery.get("current_latitude") if delivery.get("current_latitude") is not None else delivery.get("currentLatitude")
     curr_lng = delivery.get("current_longitude") if delivery.get("current_longitude") is not None else delivery.get("currentLongitude")
     dest_lat = delivery.get("delivery_latitude") if delivery.get("delivery_latitude") is not None else delivery.get("deliveryLatitude")
     dest_lng = delivery.get("delivery_longitude") if delivery.get("delivery_longitude") is not None else delivery.get("deliveryLongitude")
+
+    eta_val = delivery.get("eta_minutes")
+    if eta_val is None and curr_lat is not None and curr_lng is not None and dest_lat is not None and dest_lng is not None:
+        eta_val = estimate_delivery_eta_minutes(float(curr_lat), float(curr_lng), float(dest_lat), float(dest_lng))
 
     return {
         "success": True,
@@ -9440,18 +9630,36 @@ def get_delivery_tracking_endpoint(delivery_id: str, current_user_email: str = D
         "tracking": {
             "id": delivery["id"],
             "bookingId": delivery.get("booking_id"),
+            "booking_id": delivery.get("booking_id"),
             "status": delivery.get("status"),
             "pickupAddress": delivery.get("pickup_address"),
+            "pickup_address": delivery.get("pickup_address"),
             "deliveryAddress": delivery.get("delivery_address"),
+            "delivery_address": delivery.get("delivery_address"),
             "deliveryLatitude": float(dest_lat) if dest_lat is not None else None,
             "deliveryLongitude": float(dest_lng) if dest_lng is not None else None,
+            "delivery_latitude": float(dest_lat) if dest_lat is not None else None,
+            "delivery_longitude": float(dest_lng) if dest_lng is not None else None,
             "currentLatitude": float(curr_lat) if curr_lat is not None else None,
             "currentLongitude": float(curr_lng) if curr_lng is not None else None,
-            "etaMinutes": delivery.get("eta_minutes"),
+            "current_latitude": float(curr_lat) if curr_lat is not None else None,
+            "current_longitude": float(curr_lng) if curr_lng is not None else None,
+            "deliveryBoyId": delivery.get("delivery_boy_id"),
+            "delivery_boy_id": delivery.get("delivery_boy_id"),
+            "deliveryBoyName": delivery.get("delivery_boy_name"),
+            "delivery_boy_name": delivery.get("delivery_boy_name"),
+            "deliveryBoyPhone": delivery.get("delivery_boy_phone"),
+            "delivery_boy_phone": delivery.get("delivery_boy_phone"),
+            "etaMinutes": eta_val,
+            "eta_minutes": eta_val,
             "startedAt": delivery.get("started_at"),
+            "started_at": delivery.get("started_at"),
             "nearDestinationAt": delivery.get("near_destination_at"),
+            "near_destination_at": delivery.get("near_destination_at"),
             "deliveredAt": delivery.get("delivered_at"),
+            "delivered_at": delivery.get("delivered_at"),
             "customerConfirmedAt": delivery.get("customer_confirmed_at"),
+            "customer_confirmed_at": delivery.get("customer_confirmed_at"),
             "isCustomer": is_customer,
             "locations": locations,
             "delivery": delivery,
@@ -9459,7 +9667,7 @@ def get_delivery_tracking_endpoint(delivery_id: str, current_user_email: str = D
     }
 
 @app.get("/api/deliveries/{delivery_id}/locations")
-def get_delivery_locations_endpoint(delivery_id: str, limit: int = Query(50, ge=1, le=200), current_user_email: str = Depends(get_current_user_email)):
+def get_delivery_locations_endpoint(delivery_id: str, limit: int = Query(50, ge=1, le=200), current_user_email: str = Depends(get_current_any_user_email)):
     clean_user = current_user_email.strip().lower()
     clean_did = delivery_id.strip()
     delivery = get_delivery(clean_did)

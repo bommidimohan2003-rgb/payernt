@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   AlertCircle,
   Calendar,
@@ -1473,7 +1474,7 @@ export function RentalRequests({
                               {req.totalDays}
                             </span>
                             <span className="text-xs text-neutral-500 dark:text-[#A1A1AA] font-semibold">
-                              Days Total
+                              {req.totalDays === 1 ? "Day Total" : "Days Total"}
                             </span>
                           </div>
                           <div className="p-2.5 rounded-xl bg-neutral-100/60 dark:bg-white/[0.03] border border-black/5 dark:border-white/5 text-[11px] space-y-1">
@@ -1958,6 +1959,15 @@ export function RentalRequests({
                               <KeyRound className="h-4 w-4 text-[#A1A1AA]" />
                               <span>Direct Handover PIN</span>
                             </button>
+
+                            <Link
+                              to="/payernt/tracking/$id"
+                              params={{ id: req.id }}
+                              className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                            >
+                              <Navigation className="h-4 w-4" />
+                              <span>Track Delivery Boy</span>
+                            </Link>
                           </div>
                         )}
 
@@ -1970,6 +1980,14 @@ export function RentalRequests({
                                 In Delivery Transit / Handover to Borrower
                               </span>
                             </div>
+                            <Link
+                              to="/payernt/tracking/$id"
+                              params={{ id: req.id }}
+                              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm cursor-pointer inline-flex items-center gap-2"
+                            >
+                              <Navigation className="h-3.5 w-3.5" />
+                              <span>Track Delivery Boy</span>
+                            </Link>
                             <button
                               onClick={() => handleOpenHandoverModal(req)}
                               className="px-5 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-sm cursor-pointer"

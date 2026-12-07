@@ -114,6 +114,7 @@ def init_delivery_tables():
         add_column_safely("delivery_partners", "address VARCHAR(500) NULL")
         add_column_safely("delivery_partners", "pincode VARCHAR(20) NULL")
         add_column_safely("delivery_partners", "current_location_name VARCHAR(255) NULL")
+        add_column_safely("delivery_partners", "email_verified BOOLEAN NOT NULL DEFAULT FALSE")
         add_index_safely("delivery_partners", "idx_del_partners_email", "email")
         add_index_safely("delivery_partners", "idx_del_partners_phone", "phone")
         add_index_safely("delivery_partners", "idx_del_partners_status", "status")
@@ -137,6 +138,7 @@ def init_delivery_tables():
         add_column_safely("delivery_partner_credentials", "setup_token VARCHAR(255) NULL")
         add_column_safely("delivery_partner_credentials", "setup_token_expires_at VARCHAR(100) NULL")
         add_column_safely("delivery_partner_credentials", "mpin_hash VARCHAR(255) NULL")
+        add_column_safely("delivery_partner_credentials", "password_self_set BOOLEAN NOT NULL DEFAULT FALSE")
         add_index_safely("delivery_partner_credentials", "idx_del_cred_setup_token", "setup_token")
 
         # 3. delivery_partner_kyc
@@ -345,9 +347,42 @@ def init_delivery_tables():
         """)
         add_index_safely("delivery_status_history", "idx_dsh_delivery", "delivery_id, created_at")
 
+        # Ensure delivery_partners table has dispatch cooldown columns
+        add_column_safely("delivery_partners", "consecutive_rejections INT DEFAULT 0")
+        add_column_safely("delivery_partners", "cooldown_until VARCHAR(100) NULL")
+
         # Ensure deliveries table has dispatch-required columns
         add_column_safely("deliveries", "delivery_type VARCHAR(50) NOT NULL DEFAULT 'OUTBOUND'")
         add_column_safely("deliveries", "service_area_id VARCHAR(64) NOT NULL DEFAULT 'DEFAULT'")
+        add_column_safely("deliveries", "assigned_at VARCHAR(100) NULL")
+        add_column_safely("deliveries", "cancellation_reason VARCHAR(255) NULL")
+        add_column_safely("deliveries", "pickup_pin VARCHAR(10) NULL")
+        add_column_safely("deliveries", "dropoff_pin VARCHAR(10) NULL")
+        add_column_safely("deliveries", "pickup_photos LONGTEXT NULL")
+        add_column_safely("deliveries", "dropoff_photos LONGTEXT NULL")
+
+        # 14. delivery_idempotency_keys
+        execute_query("""
+            CREATE TABLE IF NOT EXISTS delivery_idempotency_keys (
+                id VARCHAR(64) PRIMARY KEY,
+                idempotency_key VARCHAR(255) NOT NULL,
+                actor_id VARCHAR(255) NOT NULL,
+                actor_role VARCHAR(64) NOT NULL,
+                endpoint VARCHAR(255) NOT NULL,
+                request_hash VARCHAR(64) NOT NULL,
+                processing_status VARCHAR(32) NOT NULL DEFAULT 'PROCESSING',
+                response_code INT NULL,
+                response_body LONGTEXT NULL,
+                created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+                expires_at DATETIME(3) NULL
+            )
+        """)
+        add_index_safely(
+            "delivery_idempotency_keys",
+            "uniq_del_idemp_scope",
+            "actor_id, actor_role, endpoint, idempotency_key",
+            unique=True,
+        )
 
         logger.info("Delivery Partner relational tables successfully verified in TiDB.")
     except Exception as e:
@@ -678,19 +713,26 @@ def create_or_update_partner_credentials(
     password_hash: Optional[str] = None,
     must_change_password: bool = False,
     setup_token: Optional[str] = None,
-    setup_token_expires_at: Optional[str] = None
+    setup_token_expires_at: Optional[str] = None,
+    password_self_set: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Stores or updates partner password hash or activation setup token."""
     clean_id = (partner_id or "").strip()
     now_iso = get_utc_now_iso()
 
     existing = get_partner_credentials(clean_id) or {}
+    self_set_val = (
+        bool(password_self_set)
+        if password_self_set is not None
+        else bool(existing.get("password_self_set", False))
+    )
     record = {
         "partner_id": clean_id,
         "password_hash": password_hash if password_hash is not None else existing.get("password_hash"),
         "must_change_password": must_change_password,
         "setup_token": setup_token if setup_token is not None else existing.get("setup_token"),
         "setup_token_expires_at": setup_token_expires_at if setup_token_expires_at is not None else existing.get("setup_token_expires_at"),
+        "password_self_set": self_set_val,
         "credential_issued_at": existing.get("credential_issued_at") or now_iso,
         "last_login_at": existing.get("last_login_at"),
         "failed_login_attempts": existing.get("failed_login_attempts", 0),
@@ -705,17 +747,19 @@ def create_or_update_partner_credentials(
         execute_query("""
             INSERT INTO delivery_partner_credentials (
                 partner_id, password_hash, must_change_password, setup_token,
-                setup_token_expires_at, credential_issued_at, failed_login_attempts, updated_at
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                setup_token_expires_at, password_self_set, credential_issued_at, failed_login_attempts, updated_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON DUPLICATE KEY UPDATE
                 password_hash = VALUES(password_hash),
                 must_change_password = VALUES(must_change_password),
                 setup_token = VALUES(setup_token),
                 setup_token_expires_at = VALUES(setup_token_expires_at),
+                password_self_set = VALUES(password_self_set),
                 updated_at = VALUES(updated_at)
         """, (
             clean_id, record["password_hash"], record["must_change_password"],
             record["setup_token"], record["setup_token_expires_at"],
+            record["password_self_set"],
             record["credential_issued_at"], record["failed_login_attempts"], record["updated_at"]
         ))
     except Exception as e:
@@ -1125,7 +1169,6 @@ def check_delivery_partner_eligibility(partner_id: str) -> Tuple[bool, str, Opti
     - Partner account exists
     - Not suspended/blocked
     - KYC status is APPROVED
-    - Credentials setup is complete (password configured, must_change_password=False)
     - Account status is ACTIVE
     Returns (is_eligible, reason_message, partner_dict).
     """
@@ -1139,10 +1182,6 @@ def check_delivery_partner_eligibility(partner_id: str) -> Tuple[bool, str, Opti
     kyc = get_partner_kyc(partner_id)
     if not kyc or kyc.get("status") != "APPROVED":
         return False, "Partner KYC verification is pending administrative approval.", partner
-
-    creds = get_partner_credentials(partner_id)
-    if not creds or not creds.get("password_hash") or creds.get("must_change_password"):
-        return False, "Partner credentials setup is incomplete. Password must be configured before activating account.", partner
 
     if partner.get("status") != "ACTIVE":
         return False, f"Partner account is not active (current status: {partner.get('status')}).", partner

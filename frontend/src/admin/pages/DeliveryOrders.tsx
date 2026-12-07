@@ -587,8 +587,16 @@ export default function DeliveryOrders() {
                   <p className="text-xs text-[var(--admin-text-muted)]">Loading job details...</p>
                 </div>
               ) : jobDetailError ? (
-                <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs">
-                  Failed to load delivery job details.
+                <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs space-y-2">
+                  <p className="font-medium">
+                    {(jobDetailError as any)?.response?.data?.detail || "Failed to load delivery job details."}
+                  </p>
+                  <button
+                    onClick={() => refetchJobDetail()}
+                    className="px-2.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[11px] font-medium cursor-pointer"
+                  >
+                    Retry
+                  </button>
                 </div>
               ) : selectedJob ? (
                 <>

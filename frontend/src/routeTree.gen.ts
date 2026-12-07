@@ -81,6 +81,7 @@ import { Route as AdminSupportRouteImport } from './routes/admin/support'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminWalletRouteImport } from './routes/admin/wallet'
 import { Route as DeliveryIdRouteImport } from './routes/delivery.$id'
+import { Route as LenderTrackingIdRouteImport } from './routes/lender-tracking.$id'
 import { Route as PayentIndexRouteImport } from './routes/payent/index'
 import { Route as PayentSplatRouteImport } from './routes/payent/$'
 import { Route as PayentBookingsRouteImport } from './routes/payent/bookings'
@@ -118,6 +119,7 @@ import { Route as PayentBookingsIdRouteImport } from './routes/payent/bookings.$
 import { Route as PayentProductsIdRouteImport } from './routes/payent/products.$id'
 import { Route as PayerntProductsIdRouteImport } from './routes/payernt/products.$id'
 import { Route as PayerntProductsCreateRouteImport } from './routes/payernt/products.create'
+import { Route as PayerntTrackingIdRouteImport } from './routes/payernt/tracking.$id'
 import { Route as PayrentBookingsIdRouteImport } from './routes/payrent/bookings.$id'
 import { Route as VerifyDeviceTokenRouteImport } from './routes/verify.device.$token'
 import { Route as AdminProductsIdReviewRouteImport } from './routes/admin/products.$id.review'
@@ -483,6 +485,11 @@ const DeliveryIdRoute = DeliveryIdRouteImport.update({
   path: '/delivery/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LenderTrackingIdRoute = LenderTrackingIdRouteImport.update({
+  id: '/lender-tracking/$id',
+  path: '/lender-tracking/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PayentIndexRoute = PayentIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -668,6 +675,11 @@ const PayerntProductsCreateRoute = PayerntProductsCreateRouteImport.update({
   path: '/create',
   getParentRoute: () => PayerntProductsRoute,
 } as any)
+const PayerntTrackingIdRoute = PayerntTrackingIdRouteImport.update({
+  id: '/tracking/$id',
+  path: '/tracking/$id',
+  getParentRoute: () => PayerntRoute,
+} as any)
 const PayrentBookingsIdRoute = PayrentBookingsIdRouteImport.update({
   id: '/bookings/$id',
   path: '/bookings/$id',
@@ -761,6 +773,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/admin/wallet': typeof AdminWalletRoute
   '/delivery/$id': typeof DeliveryIdRoute
+  '/lender-tracking/$id': typeof LenderTrackingIdRoute
   '/payent/$': typeof PayentSplatRoute
   '/payent/bookings': typeof PayentBookingsRouteWithChildren
   '/payent/cart': typeof PayentCartRoute
@@ -799,6 +812,7 @@ export interface FileRoutesByFullPath {
   '/payent/products/$id': typeof PayentProductsIdRoute
   '/payernt/products/$id': typeof PayerntProductsIdRouteWithChildren
   '/payernt/products/create': typeof PayerntProductsCreateRoute
+  '/payernt/tracking/$id': typeof PayerntTrackingIdRoute
   '/payrent/bookings/$id': typeof PayrentBookingsIdRoute
   '/verify/device/$token': typeof VerifyDeviceTokenRoute
   '/admin/products/$id/review': typeof AdminProductsIdReviewRoute
@@ -873,6 +887,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/admin/wallet': typeof AdminWalletRoute
   '/delivery/$id': typeof DeliveryIdRoute
+  '/lender-tracking/$id': typeof LenderTrackingIdRoute
   '/payent/$': typeof PayentSplatRoute
   '/payent/bookings': typeof PayentBookingsRouteWithChildren
   '/payent/cart': typeof PayentCartRoute
@@ -911,6 +926,7 @@ export interface FileRoutesByTo {
   '/payent/products/$id': typeof PayentProductsIdRoute
   '/payernt/products/$id': typeof PayerntProductsIdRouteWithChildren
   '/payernt/products/create': typeof PayerntProductsCreateRoute
+  '/payernt/tracking/$id': typeof PayerntTrackingIdRoute
   '/payrent/bookings/$id': typeof PayrentBookingsIdRoute
   '/verify/device/$token': typeof VerifyDeviceTokenRoute
   '/admin/products/$id/review': typeof AdminProductsIdReviewRoute
@@ -989,6 +1005,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/admin/wallet': typeof AdminWalletRoute
   '/delivery/$id': typeof DeliveryIdRoute
+  '/lender-tracking/$id': typeof LenderTrackingIdRoute
   '/payent/$': typeof PayentSplatRoute
   '/payent/bookings': typeof PayentBookingsRouteWithChildren
   '/payent/cart': typeof PayentCartRoute
@@ -1027,6 +1044,7 @@ export interface FileRoutesById {
   '/payent/products/$id': typeof PayentProductsIdRoute
   '/payernt/products/$id': typeof PayerntProductsIdRouteWithChildren
   '/payernt/products/create': typeof PayerntProductsCreateRoute
+  '/payernt/tracking/$id': typeof PayerntTrackingIdRoute
   '/payrent/bookings/$id': typeof PayrentBookingsIdRoute
   '/verify/device/$token': typeof VerifyDeviceTokenRoute
   '/admin/products/$id/review': typeof AdminProductsIdReviewRoute
@@ -1106,6 +1124,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/wallet'
     | '/delivery/$id'
+    | '/lender-tracking/$id'
     | '/payent/$'
     | '/payent/bookings'
     | '/payent/cart'
@@ -1144,6 +1163,7 @@ export interface FileRouteTypes {
     | '/payent/products/$id'
     | '/payernt/products/$id'
     | '/payernt/products/create'
+    | '/payernt/tracking/$id'
     | '/payrent/bookings/$id'
     | '/verify/device/$token'
     | '/admin/products/$id/review'
@@ -1218,6 +1238,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/wallet'
     | '/delivery/$id'
+    | '/lender-tracking/$id'
     | '/payent/$'
     | '/payent/bookings'
     | '/payent/cart'
@@ -1256,6 +1277,7 @@ export interface FileRouteTypes {
     | '/payent/products/$id'
     | '/payernt/products/$id'
     | '/payernt/products/create'
+    | '/payernt/tracking/$id'
     | '/payrent/bookings/$id'
     | '/verify/device/$token'
     | '/admin/products/$id/review'
@@ -1333,6 +1355,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/wallet'
     | '/delivery/$id'
+    | '/lender-tracking/$id'
     | '/payent/$'
     | '/payent/bookings'
     | '/payent/cart'
@@ -1371,6 +1394,7 @@ export interface FileRouteTypes {
     | '/payent/products/$id'
     | '/payernt/products/$id'
     | '/payernt/products/create'
+    | '/payernt/tracking/$id'
     | '/payrent/bookings/$id'
     | '/verify/device/$token'
     | '/admin/products/$id/review'
@@ -1419,6 +1443,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   WishlistRoute: typeof WishlistRoute
   DeliveryIdRoute: typeof DeliveryIdRoute
+  LenderTrackingIdRoute: typeof LenderTrackingIdRoute
   ProductIdRoute: typeof ProductIdRoute
   VerifyTokenRoute: typeof VerifyTokenRoute
   VerifyDeviceTokenRoute: typeof VerifyDeviceTokenRoute
@@ -1930,6 +1955,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeliveryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lender-tracking/$id': {
+      id: '/lender-tracking/$id'
+      path: '/lender-tracking/$id'
+      fullPath: '/lender-tracking/$id'
+      preLoaderRoute: typeof LenderTrackingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payent/': {
       id: '/payent/'
       path: '/'
@@ -2189,6 +2221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayerntProductsCreateRouteImport
       parentRoute: typeof PayerntProductsRoute
     }
+    '/payernt/tracking/$id': {
+      id: '/payernt/tracking/$id'
+      path: '/tracking/$id'
+      fullPath: '/payernt/tracking/$id'
+      preLoaderRoute: typeof PayerntTrackingIdRouteImport
+      parentRoute: typeof PayerntRoute
+    }
     '/payrent/bookings/$id': {
       id: '/payrent/bookings/$id'
       path: '/bookings/$id'
@@ -2416,6 +2455,7 @@ interface PayerntRouteChildren {
   PayerntSettingsRoute: typeof PayerntSettingsRoute
   PayerntWalletRoute: typeof PayerntWalletRoute
   PayerntIndexRoute: typeof PayerntIndexRoute
+  PayerntTrackingIdRoute: typeof PayerntTrackingIdRoute
 }
 
 const PayerntRouteChildren: PayerntRouteChildren = {
@@ -2436,6 +2476,7 @@ const PayerntRouteChildren: PayerntRouteChildren = {
   PayerntSettingsRoute: PayerntSettingsRoute,
   PayerntWalletRoute: PayerntWalletRoute,
   PayerntIndexRoute: PayerntIndexRoute,
+  PayerntTrackingIdRoute: PayerntTrackingIdRoute,
 }
 
 const PayerntRouteWithChildren =
@@ -2494,6 +2535,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   WishlistRoute: WishlistRoute,
   DeliveryIdRoute: DeliveryIdRoute,
+  LenderTrackingIdRoute: LenderTrackingIdRoute,
   ProductIdRoute: ProductIdRoute,
   VerifyTokenRoute: VerifyTokenRoute,
   VerifyDeviceTokenRoute: VerifyDeviceTokenRoute,

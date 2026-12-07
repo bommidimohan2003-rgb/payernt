@@ -24,6 +24,8 @@ import {
   Lock,
   ClipboardCheck,
   Shield,
+  Bike,
+  Navigation,
 } from "lucide-react";
 import { toast } from "sonner";
 import { MainLayout } from "@/layouts/MainLayout";
@@ -86,6 +88,9 @@ export default function DeliveryTracking() {
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>("just now");
+  const [osrmStats, setOsrmStats] = useState<{ distanceKm: number; durationMin: number } | null>(null);
+  const [geocodedDest, setGeocodedDest] = useState<{ lat: number; lng: number } | null>(null);
+  const [geocodedPickup, setGeocodedPickup] = useState<{ lat: number; lng: number } | null>(null);
 
   // Renter Handover OTP & Secret PIN Modal State
   const [showRenterOtpModal, setShowRenterOtpModal] = useState(false);
@@ -131,7 +136,18 @@ export default function DeliveryTracking() {
     }
     try {
       setError(null);
-      const res = await api.getBookingDelivery(token, bookingId);
+      let res: BookingDeliveryResponse;
+      try {
+        res = await api.getBookingDelivery(token, bookingId);
+      } catch (firstErr: unknown) {
+        const msg = (firstErr as { message?: string })?.message || "";
+        if (msg.toLowerCase().includes("timed out")) {
+          await new Promise((r) => setTimeout(r, 1000));
+          res = await api.getBookingDelivery(token, bookingId);
+        } else {
+          throw firstErr;
+        }
+      }
       setData(res);
       if (res.locations) {
         setLocations(res.locations);
@@ -362,14 +378,37 @@ export default function DeliveryTracking() {
       // Handled silently
     }
 
-    // Polling fallback every 15 seconds if active
+    // Auto-tracking polling fallback every 5 seconds if active
     const fallbackPoll = setInterval(() => {
       if (!isCompleted) {
         api
           .getDeliveryTracking(token, deliveryId)
           .then((res) => {
             if (res.tracking) {
-              setData((prev) => (prev ? { ...prev, delivery: res.tracking } : prev));
+              const t = res.tracking as any;
+              const inner = t.delivery || {};
+              setData((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      delivery: {
+                        ...prev.delivery,
+                        ...inner,
+                        status: t.status ?? inner.status ?? prev.delivery.status,
+                        pickup_address: t.pickup_address ?? t.pickupAddress ?? inner.pickup_address ?? prev.delivery.pickup_address,
+                        delivery_address: t.delivery_address ?? t.deliveryAddress ?? inner.delivery_address ?? prev.delivery.delivery_address,
+                        delivery_latitude: t.delivery_latitude ?? t.deliveryLatitude ?? inner.delivery_latitude ?? prev.delivery.delivery_latitude,
+                        delivery_longitude: t.delivery_longitude ?? t.deliveryLongitude ?? inner.delivery_longitude ?? prev.delivery.delivery_longitude,
+                        current_latitude: t.current_latitude ?? t.currentLatitude ?? inner.current_latitude ?? prev.delivery.current_latitude,
+                        current_longitude: t.current_longitude ?? t.currentLongitude ?? inner.current_longitude ?? prev.delivery.current_longitude,
+                        delivery_boy_id: t.delivery_boy_id ?? t.deliveryBoyId ?? inner.delivery_boy_id ?? prev.delivery.delivery_boy_id,
+                        delivery_boy_name: t.delivery_boy_name ?? t.deliveryBoyName ?? inner.delivery_boy_name ?? prev.delivery.delivery_boy_name,
+                        delivery_boy_phone: t.delivery_boy_phone ?? t.deliveryBoyPhone ?? inner.delivery_boy_phone ?? prev.delivery.delivery_boy_phone,
+                        eta_minutes: t.eta_minutes ?? t.etaMinutes ?? inner.eta_minutes ?? prev.delivery.eta_minutes,
+                      },
+                    }
+                  : prev
+              );
               if (res.tracking.locations) {
                 setLocations(res.tracking.locations);
               }
@@ -378,7 +417,7 @@ export default function DeliveryTracking() {
           })
           .catch(() => {});
       }
-    }, 15000);
+    }, 5000);
 
     return () => {
       clearInterval(fallbackPoll);
@@ -509,6 +548,88 @@ export default function DeliveryTracking() {
     }
   };
 
+  const geocodeAddressWithFallback = useCallback(
+    async (rawAddr: string, signal: AbortSignal): Promise<{ lat: number; lng: number } | null> => {
+      const cleaned = rawAddr
+        .replace(/\(phone:[^)]*\)/gi, "")
+        .replace(/\bflat\s*#?\s*\w+/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const parts = cleaned
+        .split(",")
+        .map((p) => p.trim())
+        .filter((p) => p.length > 1);
+
+      const pincodeMatch = cleaned.match(/\b\d{6}\b/);
+      const candidates = Array.from(
+        new Set(
+          [
+            cleaned,
+            parts.length >= 3 ? parts.slice(-3).join(", ") : "",
+            parts.length >= 2 ? parts.slice(-2).join(", ") : "",
+            parts.length >= 1 ? parts[parts.length - 1] : "",
+            pincodeMatch ? `${pincodeMatch[0]}, India` : "",
+          ].filter((q) => q.length >= 3)
+        )
+      );
+
+      for (const query of candidates) {
+        if (signal.aborted) return null;
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`,
+            { signal }
+          );
+          if (!res.ok) continue;
+          const results = await res.json();
+          const first = Array.isArray(results) ? results[0] : null;
+          const lat = Number(first?.lat);
+          const lng = Number(first?.lon);
+          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            return { lat, lng };
+          }
+        } catch {
+          // Try next broader candidate
+        }
+      }
+      return null;
+    },
+    []
+  );
+
+  useEffect(() => {
+    const deliv = data?.delivery;
+    if (!deliv) return;
+    if (deliv.delivery_latitude != null && deliv.delivery_longitude != null) {
+      return;
+    }
+    const addr = deliv.delivery_address?.trim();
+    if (!addr) return;
+
+    const controller = new AbortController();
+    geocodeAddressWithFallback(addr, controller.signal).then((coords) => {
+      if (coords) setGeocodedDest(coords);
+    });
+
+    return () => controller.abort();
+  }, [data?.delivery?.delivery_latitude, data?.delivery?.delivery_longitude, data?.delivery?.delivery_address, geocodeAddressWithFallback]);
+
+  useEffect(() => {
+    const deliv = data?.delivery;
+    if (!deliv) return;
+    if (locations.length > 0) return;
+    const addr = deliv.pickup_address?.trim();
+    if (!addr) return;
+
+    const controller = new AbortController();
+    geocodeAddressWithFallback(addr, controller.signal).then((coords) => {
+      if (coords) setGeocodedPickup(coords);
+    });
+
+    return () => controller.abort();
+  }, [data?.delivery?.pickup_address, locations.length, geocodeAddressWithFallback]);
+
   if (loading) {
     return (
       <MainLayout>
@@ -539,7 +660,7 @@ export default function DeliveryTracking() {
   }
 
   const { delivery, booking, isCustomer, counterparty } = data;
-  const etaMinutes = delivery.eta_minutes;
+  const etaMinutes = osrmStats?.durationMin ?? delivery.eta_minutes;
   const isDelivered = delivery.status === "DELIVERED";
   const isConfirmed = Boolean(delivery.customer_confirmed_at);
 
@@ -587,19 +708,40 @@ export default function DeliveryTracking() {
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
           {/* Left Column: Interactive Map & Progress */}
           <div className="space-y-6">
-            <DeliveryMap
-              pickupLat={delivery.pickup_address ? (delivery.current_latitude ?? 12.9716) : 12.9716}
-              pickupLng={77.5946}
-              pickupLabel="Lender Dispatch Hub"
-              deliveryLat={delivery.delivery_latitude ?? 12.9352}
-              deliveryLng={delivery.delivery_longitude ?? 77.6245}
-              deliveryLabel={delivery.delivery_address || "Customer Delivery Address"}
-              currentLat={delivery.current_latitude}
-              currentLng={delivery.current_longitude}
-              history={locations}
-              status={delivery.status}
-              className="h-[460px] w-full"
-            />
+            {(() => {
+              const isPickupLeg =
+                !isCustomer &&
+                ["PENDING", "ASSIGNED", "ACCEPTED", "HEADING_TO_LENDER", "LENDER_REACHED", "PREPARING", "READY"].includes(
+                  delivery.status
+                );
+              const activeDestLat = isPickupLeg
+                ? (geocodedPickup?.lat ?? delivery.delivery_latitude ?? geocodedDest?.lat)
+                : (delivery.delivery_latitude ?? geocodedDest?.lat);
+              const activeDestLng = isPickupLeg
+                ? (geocodedPickup?.lng ?? delivery.delivery_longitude ?? geocodedDest?.lng)
+                : (delivery.delivery_longitude ?? geocodedDest?.lng);
+              const activeDestLabel = isPickupLeg
+                ? delivery.pickup_address || "Your Pickup Hub"
+                : delivery.delivery_address || "Customer Delivery Address";
+
+              return (
+                <DeliveryMap
+                  pickupLat={locations[0]?.latitude ?? geocodedPickup?.lat ?? delivery.current_latitude}
+                  pickupLng={locations[0]?.longitude ?? geocodedPickup?.lng ?? delivery.current_longitude}
+                  pickupLabel={delivery.pickup_address || "Start Point"}
+                  deliveryLat={activeDestLat}
+                  deliveryLng={activeDestLng}
+                  deliveryLabel={activeDestLabel}
+                  currentLat={delivery.current_latitude}
+                  currentLng={delivery.current_longitude}
+                  heading={locations.length > 0 ? locations[locations.length - 1]?.heading : null}
+                  history={locations}
+                  status={delivery.status}
+                  onRouteStats={setOsrmStats}
+                  className="h-[460px] w-full"
+                />
+              );
+            })()}
 
             {/* Delivery Progress Bar */}
             <div className="card-premium p-5 space-y-4">
@@ -609,40 +751,58 @@ export default function DeliveryTracking() {
               </h3>
 
               <div className="grid grid-cols-4 gap-1.5 sm:gap-2 pt-2">
-                {[
-                  { key: "PENDING", label: "Confirmed" },
-                  { key: "READY", label: "Packaged" },
-                  { key: "OUT_FOR_DELIVERY", label: "On the way" },
-                  { key: "DELIVERED", label: "Delivered" },
-                ].map((step, idx) => {
-                  const states = ["PENDING", "PREPARING", "READY", "OUT_FOR_DELIVERY", "NEAR_DESTINATION", "DELIVERED"];
-                  const currentIdx = states.indexOf(delivery.status);
-                  const stepIdx = states.indexOf(step.key);
-                  const isDone = currentIdx >= stepIdx;
-                  const isCurrent =
-                    step.key === "OUT_FOR_DELIVERY"
-                      ? delivery.status === "OUT_FOR_DELIVERY" || delivery.status === "NEAR_DESTINATION"
-                      : delivery.status === step.key;
+                {(() => {
+                  const statusStepMap: Record<string, number> = {
+                    PENDING: 0,
+                    ASSIGNED: 0,
+                    ACCEPTED: 0,
+                    HEADING_TO_LENDER: 0,
+                    PREPARING: 1,
+                    READY: 1,
+                    LENDER_REACHED: 1,
+                    PICKED_UP: 1,
+                    OUT_FOR_DELIVERY: 2,
+                    IN_TRANSIT: 2,
+                    NEAR_DESTINATION: 2,
+                    ARRIVED_AT_RENTER: 2,
+                    DELIVERED: 3,
+                    RENTER_VERIFIED: 3,
+                    RENTAL_ACTIVATED: 3,
+                    COMPLETED: 3,
+                  };
+                  const currentStepIdx = statusStepMap[delivery.status] ?? 0;
 
-                  return (
-                    <div key={step.key} className="flex flex-col items-center text-center gap-1.5 min-w-0">
-                      <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                          isDone
-                            ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
-                            : isCurrent
-                              ? "bg-primary text-primary-foreground border-2 border-primary animate-pulse"
-                              : "bg-secondary text-muted-foreground border border-border"
-                        }`}
-                      >
-                        {isDone ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                  return [
+                    { key: "PENDING", label: "Confirmed" },
+                    { key: "READY", label: "Packaged" },
+                    { key: "OUT_FOR_DELIVERY", label: "On the way" },
+                    { key: "DELIVERED", label: "Delivered" },
+                  ].map((step, idx) => {
+                    const isDone =
+                      currentStepIdx > idx ||
+                      (currentStepIdx === 3 && idx === 3);
+                    const isCurrent = currentStepIdx === idx && !isDone;
+
+                    return (
+                      <div key={step.key} className="flex flex-col items-center text-center gap-1.5 min-w-0">
+                        <div
+                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                            isDone
+                              ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
+                              : isCurrent
+                                ? "bg-primary text-primary-foreground border-2 border-primary animate-pulse"
+                                : "bg-secondary text-muted-foreground border border-border"
+                          }`}
+                        >
+                          {isDone ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                        </div>
+                        <span className={`text-[10px] sm:text-[11px] font-medium leading-tight truncate max-w-full ${isDone || isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"}`}>
+                          {step.label}
+                        </span>
                       </div>
-                      <span className={`text-[10px] sm:text-[11px] font-medium leading-tight truncate max-w-full ${isDone ? "text-foreground font-semibold" : "text-muted-foreground"}`}>
-                        {step.label}
-                      </span>
-                    </div>
-                  );
-                })}
+                    );
+                  });
+                })()}
               </div>
             </div>
           </div>
@@ -651,29 +811,118 @@ export default function DeliveryTracking() {
           <div className="space-y-6">
             {/* ETA Card */}
             <div className="card-premium p-5 space-y-3 bg-gradient-to-br from-card to-secondary/30">
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
-                Estimated Arrival
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
+                  Estimated Arrival (OSRM)
+                </span>
+                {etaMinutes != null && etaMinutes > 0 && !isDelivered && (
+                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    {new Date(Date.now() + etaMinutes * 60000).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                )}
+              </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-extrabold tracking-tight text-foreground font-display">
                   {isDelivered
                     ? "Delivered"
-                    : etaMinutes != null && etaMinutes > 0
-                      ? `${etaMinutes} mins`
-                      : "ETA Calculating"}
+                    : delivery.status === "NEAR_DESTINATION" && (etaMinutes == null || etaMinutes <= 1)
+                      ? "Arriving now"
+                      : etaMinutes != null && etaMinutes > 0
+                        ? `${etaMinutes} mins`
+                        : "Awaiting Route"}
                 </span>
-                {!isDelivered && etaMinutes != null && (
-                  <span className="text-xs text-muted-foreground">remaining</span>
+                {!isDelivered && etaMinutes != null && etaMinutes > 0 && (
+                  <span className="text-xs text-muted-foreground">
+                    {osrmStats ? `remaining • ${osrmStats.distanceKm} km` : "remaining"}
+                  </span>
                 )}
               </div>
               <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
-                {isDelivered
+                {isDelivered || delivery.status === "COMPLETED"
                   ? "Package delivered successfully."
-                  : delivery.status === "OUT_FOR_DELIVERY" || delivery.status === "NEAR_DESTINATION"
-                    ? "Live GPS courier in transit."
-                    : "Courier has not dispatched yet."}
+                  : delivery.status === "NEAR_DESTINATION" || delivery.status === "ARRIVED_AT_RENTER"
+                    ? "Bike courier is arriving at your location."
+                    : delivery.status === "OUT_FOR_DELIVERY" ||
+                        delivery.status === "IN_TRANSIT" ||
+                        delivery.status === "PICKED_UP"
+                      ? "Live bike courier moving to destination."
+                      : delivery.status === "LENDER_REACHED"
+                        ? "Courier reached pickup hub, heading out soon."
+                        : "Courier will begin live transit shortly."}
               </p>
+            </div>
+
+            {/* Live Bike Tracking Details Card */}
+            <div className="card-premium p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5">
+                  <Bike className="h-3.5 w-3.5 text-emerald-500" />
+                  Live Tracking Details
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {delivery.current_latitude != null ? "GPS Active" : "Standby"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="p-2.5 rounded-xl bg-secondary/40 border border-border/60">
+                  <span className="text-[10px] text-muted-foreground block">Distance Left</span>
+                  <span className="font-bold text-foreground text-sm">
+                    {isDelivered
+                      ? "0.0 km"
+                      : osrmStats
+                        ? `${osrmStats.distanceKm} km`
+                        : "—"}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-secondary/40 border border-border/60">
+                  <span className="text-[10px] text-muted-foreground block">Last GPS Sync</span>
+                  <span className="font-bold text-foreground text-sm capitalize">
+                    {lastUpdated}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1 border-t border-border text-xs">
+                <div className="flex items-start gap-2 text-muted-foreground">
+                  <Navigation className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span className="truncate">
+                    From: <strong className="text-foreground">{delivery.pickup_address || "Dispatch Hub"}</strong>
+                  </span>
+                </div>
+                <div className="flex items-start gap-2 text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 text-indigo-500 shrink-0 mt-0.5" />
+                  <span className="truncate">
+                    To: <strong className="text-foreground">{delivery.delivery_address || "Customer Address"}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {(delivery.delivery_boy_name || delivery.delivery_boy_phone) && (
+                <div className="pt-2 border-t border-border flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+                      Assigned Delivery Partner
+                    </span>
+                    <span className="font-semibold text-foreground truncate block">
+                      {delivery.delivery_boy_name || "Assigned Courier"}
+                    </span>
+                  </div>
+                  {delivery.delivery_boy_phone && (
+                    <a
+                      href={`tel:${delivery.delivery_boy_phone}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-emerald-500/20 shrink-0"
+                    >
+                      <Phone className="h-3 w-3" />
+                      Call
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Booked Gear Info Card */}
