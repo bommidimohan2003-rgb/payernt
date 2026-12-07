@@ -273,170 +273,178 @@ export default function Dashboard() {
         <KycStatusBanner role="renter" />
 
         {/* 1. WELCOME & COMMAND HERO */}
-        <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 sm:p-7 shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="flex items-center gap-4 sm:gap-5">
-              <ProfilePhoto
-                src={user?.profilePhotoUrl || user?.profile_photo_url || user?.avatar}
-                alt={user?.fullName || "User"}
-                size="xl"
-                shape="rounded"
-                className="shadow-sm border border-neutral-200 dark:border-white/15 shrink-0"
-              />
-              <div>
+        <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-gradient-to-br from-white via-neutral-50/80 to-neutral-100/70 dark:from-[#1E1E1E] dark:via-[#1A1A1A] dark:to-[#151515] p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="relative shrink-0">
+                <ProfilePhoto
+                  src={user?.profilePhotoUrl || user?.profile_photo_url || user?.avatar}
+                  alt={user?.fullName || "User"}
+                  size="xl"
+                  shape="rounded"
+                  className="shadow-sm border-2 border-white dark:border-white/15"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#1E1E1E]"
+                />
+              </div>
+              <div className="space-y-1 text-left">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-2xl sm:text-3xl font-black text-neutral-950 dark:text-white tracking-tight">
-                    Welcome back, {user?.fullName?.split(" ")[0] || "Creator"}
-                  </h1>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    Renter Workspace
+                  </span>
                   {Boolean(
                     user?.role === "admin" ||
                     user?.isVerified ||
                     ["approved", "verified"].includes(String((user as any)?.kycStatus || (user as any)?.kyc_status || "").toLowerCase())
                   ) ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                      <ShieldCheck className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <ShieldCheck className="w-3 h-3" />
                       Verified Renter
                     </span>
                   ) : (
                     <Link
                       to="/kyc"
                       title="KYC Verification Pending — Click to submit or review your documents"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer"
                     >
-                      <Clock className="w-3.5 h-3.5" />
+                      <Clock className="w-3 h-3" />
                       <span>Review Pending</span>
-                      <ArrowRight className="w-3 h-3 ml-0.5 opacity-60" />
+                      <ArrowRight className="w-2.5 h-2.5 opacity-60" />
                     </Link>
                   )}
                 </div>
-                <p className="mt-1 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-                  Your creator command center for equipment bookings, saved gear, and project rentals.
+                <h1 className="text-xl sm:text-2xl font-black text-neutral-950 dark:text-white tracking-tight">
+                  Welcome back, {user?.fullName?.split(" ")[0] || "Creator"}
+                </h1>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  Track your gear rentals, handover PINs, and saved equipment in one place.
                 </p>
               </div>
             </div>
 
             {/* Quick Command Shortcuts */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 to="/browse"
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-bold transition-all shadow-sm active:scale-95"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-bold transition-all shadow-xs active:scale-95"
               >
-                <Compass className="w-4 h-4" />
+                <Compass className="w-3.5 h-3.5" />
                 <span>Explore Gear</span>
               </Link>
               <Link
                 to="/orders"
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-neutral-200/90 dark:border-white/10 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 text-xs font-bold transition-all active:scale-95"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-neutral-200/90 dark:border-white/15 bg-white/80 dark:bg-white/5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-bold transition-all active:scale-95"
               >
-                <Package className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
+                <Package className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                 <span>My Bookings</span>
               </Link>
               <Link
                 to="/wishlist"
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-neutral-200/90 dark:border-white/10 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 text-xs font-bold transition-all active:scale-95"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-neutral-200/90 dark:border-white/15 bg-white/80 dark:bg-white/5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-bold transition-all active:scale-95"
               >
-                <Heart className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
-                <span>Saved Wishlist ({ids.length})</span>
+                <Heart className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
+                <span>Saved ({ids.length})</span>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* 2. REAL METRICS KPI GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link
-            to="/orders"
-            className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Active Rentals
-              </span>
-              <div className="h-9 w-9 rounded-xl grid place-items-center bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <Package className="h-4 w-4" />
-              </div>
-            </div>
-            <div className="mt-3 mb-1">
-              <span className="text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight">
-                {activeRentalsCount}
-              </span>
-            </div>
-            <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-              <span>View rental schedule</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </Link>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+        {/* 2. REAL METRICS KPI GRID (1. Total Spent, 2. Active Orders, 3. My Bookings, 4. Saved Gears) */}
+        <div className="grid grid-cols-4 gap-2 sm:gap-4">
+          <div className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
                 Total Spent
               </span>
-              <div className="h-9 w-9 rounded-xl grid place-items-center bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                <TrendingUp className="h-4 w-4" />
+              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
+                <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-3 mb-1">
-              <span className="text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight">
+            <div className="mt-1.5 sm:mt-3 sm:mb-1">
+              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
                 ₹{totalSpent.toLocaleString("en-IN")}
               </span>
             </div>
-            <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+            <div className="hidden sm:block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
               Across {completedRentalsCount + activeRentalsCount} total orders
             </div>
           </div>
 
           <Link
-            to="/wishlist"
-            className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between"
+            to="/orders"
+            className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between min-w-0"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Saved Gear
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+                Active Orders
               </span>
-              <div className="h-9 w-9 rounded-xl grid place-items-center bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                <Heart className="h-4 w-4" />
+              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <Package className="h-3 w-3 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-3 mb-1">
-              <span className="text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight">
-                {ids.length}
+            <div className="mt-1.5 sm:mt-3 sm:mb-1">
+              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+                {activeRentalsCount}
               </span>
             </div>
-            <div className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-              <span>View saved items</span>
+            <div className="hidden sm:flex text-[11px] font-medium text-emerald-600 dark:text-emerald-400 items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              <span>View rental schedule</span>
               <ArrowRight className="w-3 h-3" />
             </div>
           </Link>
 
           <Link
-            to="/notifications"
-            className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between"
+            to="/orders"
+            className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between min-w-0"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Notifications
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+                My Bookings
               </span>
-              <div className="h-9 w-9 rounded-xl grid place-items-center bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                <Bell className="h-4 w-4" />
+              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-3 mb-1">
-              <span className="text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight">
-                {alertsList.length}
+            <div className="mt-1.5 sm:mt-3 sm:mb-1">
+              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+                {orders.length}
               </span>
             </div>
-            <div className="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-              <span>{unreadAlertsCount > 0 ? `${unreadAlertsCount} unread updates` : "All notifications read"}</span>
+            <div className="hidden sm:flex text-[11px] font-medium text-amber-600 dark:text-amber-400 items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              <span>View all bookings</span>
+              <ArrowRight className="w-3 h-3" />
+            </div>
+          </Link>
+
+          <Link
+            to="/wishlist"
+            className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between min-w-0"
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+                Saved Gears
+              </span>
+              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                <Heart className="h-3 w-3 sm:h-4 sm:w-4" />
+              </div>
+            </div>
+            <div className="mt-1.5 sm:mt-3 sm:mb-1">
+              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+                {ids.length}
+              </span>
+            </div>
+            <div className="hidden sm:flex text-[11px] font-medium text-rose-600 dark:text-rose-400 items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              <span>View saved items</span>
               <ArrowRight className="w-3 h-3" />
             </div>
           </Link>
         </div>
 
-        {/* 3. MAIN DASHBOARD CONTENT GRID (2 COLUMNS: LEFT 8 COLS, RIGHT 4 COLS) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-          {/* LEFT 8 COLS: RENTAL BOOKINGS */}
-          <div className="lg:col-span-8 space-y-6">
+        {/* 3. MAIN DASHBOARD CONTENT: RENTAL BOOKINGS */}
+        <div className="w-full space-y-6">
+          <div className="w-full space-y-6">
             <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 sm:p-7 shadow-sm text-left">
               {/* Clean Integrated Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-100 dark:border-white/5">
@@ -685,160 +693,6 @@ export default function Dashboard() {
                         </div>
                       )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* RIGHT 4 COLS: PROFILE COMPLETION + MESSAGES + WISHLIST */}
-          <div className="lg:col-span-4 space-y-6">
-            {/* Profile Completeness Card */}
-            <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 shadow-sm space-y-4 text-left">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-100 dark:bg-white/5 border border-black/5 dark:border-white/5 grid place-items-center text-neutral-800 dark:text-neutral-200">
-                    <User className="h-4 w-4" />
-                  </div>
-                  <h3 className="text-sm font-bold text-neutral-950 dark:text-white">
-                    Profile Completeness
-                  </h3>
-                </div>
-                <span className="text-xs font-mono font-black text-neutral-900 dark:text-white px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-white/10">
-                  {profileStatus.percentage}%
-                </span>
-              </div>
-
-              {/* Progress Bar */}
-              <div className="w-full h-2 rounded-full bg-neutral-100 dark:bg-white/10 overflow-hidden">
-                <div
-                  className="h-full bg-neutral-900 dark:bg-white rounded-full transition-all duration-500"
-                  style={{ width: `${profileStatus.percentage}%` }}
-                />
-              </div>
-
-              {profileStatus.missing.length > 0 ? (
-                <div className="space-y-3 pt-1">
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-normal">
-                    Complete remaining items for faster booking verification:
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {profileStatus.missing.map((item) => (
-                      <span
-                        key={item}
-                        className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-neutral-300 border border-neutral-200/80 dark:border-white/10"
-                      >
-                        + {item}
-                      </span>
-                    ))}
-                  </div>
-                  <Link
-                    to="/profile"
-                    className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl border border-neutral-300/80 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-white/5 text-xs font-bold text-neutral-900 dark:text-white transition-all text-center"
-                  >
-                    <span>Complete Profile Now</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-semibold pt-1">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Profile 100% verified & complete</span>
-                </div>
-              )}
-            </div>
-
-            {/* Messages & Owner Inquiries Widget */}
-            <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 shadow-sm space-y-4 text-left">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-100 dark:bg-white/5 border border-black/5 dark:border-white/5 grid place-items-center text-neutral-800 dark:text-neutral-200">
-                    <MessageSquare className="h-4 w-4" />
-                  </div>
-                  <h3 className="text-sm font-bold text-neutral-950 dark:text-white">
-                    Direct Messages
-                  </h3>
-                </div>
-                <Link
-                  to="/messages"
-                  className="text-xs font-bold text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white flex items-center gap-1 transition-colors"
-                >
-                  <span>Inbox</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Chat directly with verified equipment owners to coordinate pickup timing, gear accessories, and return inspections.
-              </p>
-
-              <Link
-                to="/messages"
-                className="w-full h-10 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-white/5 dark:hover:bg-white/10 text-neutral-900 dark:text-white text-xs font-bold flex items-center justify-center gap-2 transition-all"
-              >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>Open Messenger Inbox</span>
-              </Link>
-            </div>
-
-            {/* Wishlist Preview */}
-            <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 shadow-sm space-y-4 text-left">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-100 dark:bg-white/5 border border-black/5 dark:border-white/5 grid place-items-center text-neutral-800 dark:text-neutral-200">
-                    <Heart className="h-4 w-4" />
-                  </div>
-                  <h3 className="text-sm font-bold text-neutral-950 dark:text-white">
-                    Saved Gear ({ids.length})
-                  </h3>
-                </div>
-                <Link
-                  to="/wishlist"
-                  className="text-xs font-bold text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white flex items-center gap-1 transition-colors"
-                >
-                  <span>View all</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-
-              {wishlistItems.length === 0 ? (
-                <div className="py-4 text-center space-y-2">
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                    No saved gear yet. Tap the heart on any product to save it for upcoming projects.
-                  </p>
-                  <Link
-                    to="/browse"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-neutral-900 dark:text-white hover:underline pt-1"
-                  >
-                    <span>Browse equipment</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {wishlistItems.map((item) => (
-                    <Link
-                      key={item.id}
-                      to="/product/$id"
-                      params={{ id: item.id }}
-                      className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-white/5 border border-transparent hover:border-neutral-200/80 dark:hover:border-white/10 transition-all group"
-                    >
-                      <img
-                        src={getOptimizedImageUrl(item.image, 'thumb')}
-                        alt={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-11 w-11 rounded-lg object-cover border border-neutral-200 dark:border-white/10 shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-neutral-900 dark:text-white truncate group-hover:text-primary transition-colors">
-                          {item.title}
-                        </div>
-                        <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                          ₹{item.price}/day • {item.category}
-                        </div>
-                      </div>
-                    </Link>
                   ))}
                 </div>
               )}

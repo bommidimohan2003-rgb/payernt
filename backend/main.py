@@ -7890,6 +7890,9 @@ class CreateRazorpayOrderSchema(BaseModel):
     product_id: Optional[str] = None
     start_date: Optional[str] = None
     end_date: Optional[str] = None
+    duration_mode: Optional[str] = None
+    session: Optional[str] = None
+    rental_days: Optional[int] = None
     coupon_code: Optional[str] = None
     delivery_method: Optional[str] = "delivery"
     delivery_address: Optional[str] = None
@@ -8060,14 +8063,25 @@ def create_razorpay_order(data: CreateRazorpayOrderSchema, current_user: dict = 
     product_title = product.get("title", "Tech Gear Rental")
     product_image = product.get("image", "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600")
 
-    try:
-        d1 = datetime.datetime.fromisoformat((data.start_date or "").replace("Z", ""))
-        d2 = datetime.datetime.fromisoformat((data.end_date or "").replace("Z", ""))
-        days = max(1, (d2.date() - d1.date()).days + 1)
-    except Exception:
-        days = 1
+    mode = (data.duration_mode or "").strip().lower()
+    slot = (data.session or "").strip().lower()
+    single_day_modes = {"full_day", "half_day_morning", "half_day_afternoon", "morning", "afternoon", "custom_slot"}
 
-    subtotal = price_per_day * days
+    if data.rental_days is not None and data.rental_days > 0:
+        days = int(data.rental_days)
+    elif mode in single_day_modes or slot in single_day_modes:
+        days = 1
+    else:
+        try:
+            d1 = datetime.datetime.fromisoformat((data.start_date or "").replace("Z", ""))
+            d2 = datetime.datetime.fromisoformat((data.end_date or "").replace("Z", ""))
+            days = max(1, (d2.date() - d1.date()).days)
+        except Exception:
+            days = 1
+
+    is_half_day = mode in {"half_day_morning", "half_day_afternoon", "morning", "afternoon"} or slot in {"half_day_morning", "half_day_afternoon", "morning", "afternoon"}
+    unit_price = round(price_per_day * 0.5) if is_half_day else price_per_day
+    subtotal = unit_price * days
     discount = 0
     if data.coupon_code:
         code_clean = data.coupon_code.strip().upper()

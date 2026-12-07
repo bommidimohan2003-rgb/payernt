@@ -2423,6 +2423,9 @@ export const api = {
       longitude?: number | null;
       with_insurance?: boolean;
       withInsurance?: boolean;
+      duration_mode?: string;
+      session?: string;
+      rental_days?: number;
     },
   ) {
     const res = await this.fetchWithAuth(
@@ -2445,6 +2448,9 @@ export const api = {
           latitude: locationData?.latitude ?? null,
           longitude: locationData?.longitude ?? null,
           with_insurance: locationData?.with_insurance ?? locationData?.withInsurance ?? true,
+          duration_mode: locationData?.duration_mode,
+          session: locationData?.session,
+          rental_days: locationData?.rental_days,
         }),
       },
     );
