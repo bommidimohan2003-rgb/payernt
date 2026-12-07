@@ -643,7 +643,7 @@ export function BookingDetails() {
 
           <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0">
 
-            <Sparkles className="w-5 h-5" />
+            <ShieldCheck className="w-5 h-5" />
 
           </div>
 

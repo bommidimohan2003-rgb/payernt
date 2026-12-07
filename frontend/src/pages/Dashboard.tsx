@@ -318,9 +318,6 @@ export default function Dashboard() {
                 <h1 className="text-xl sm:text-2xl font-black text-neutral-950 dark:text-white tracking-tight">
                   Welcome back, {user?.fullName?.split(" ")[0] || "Creator"}
                 </h1>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Track your gear rentals, handover PINs, and saved equipment in one place.
-                </p>
               </div>
             </div>
 
@@ -460,9 +457,6 @@ export default function Dashboard() {
                       {orders.length}
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 pl-10.5">
-                    Your active shoots, equipment handoffs, and order history
-                  </p>
                 </div>
                 <Link
                   to="/orders"
@@ -602,7 +596,7 @@ export default function Dashboard() {
                               }`}
                             >
                               {o.status === "active" && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               )}
                               {o.status.toUpperCase()}
                             </span>

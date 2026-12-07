@@ -386,7 +386,7 @@ export function PayrentKycPage() {
               <div className="p-6 rounded-3xl border border-amber-500/30 bg-amber-500/10 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400 font-bold text-base">
-                    <Clock className="h-6 w-6 shrink-0 animate-pulse" />
+                    <Clock className="h-6 w-6 shrink-0" />
                     <span>Verification Under Administrative Review</span>
                   </div>
                   {!isEditing && canEdit && (

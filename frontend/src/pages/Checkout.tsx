@@ -1036,10 +1036,6 @@ export default function Checkout() {
             <h1 className="text-3xl md:text-4xl font-black tracking-tight font-display text-foreground">
               Payrent Order Checkout
             </h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Save your delivery address, review gear rental details, and
-              confirm your order.
-            </p>
           </div>
 
           {/* Stepper Progress */}

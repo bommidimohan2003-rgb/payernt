@@ -77,28 +77,24 @@ export default function Payant() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-8 max-w-7xl mx-auto">
-        {/* Ambient background glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-amber-500/10 via-white/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
         <div className="relative z-10 text-center max-w-3xl mx-auto space-y-6">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-300 backdrop-blur-md"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-300"
           >
-            <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-            <span>High-Yield Tech Asset Liquidity & Yield Protocol</span>
+            <span>High-Yield Tech Asset Liquidity &amp; Yield Protocol</span>
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="text-4xl sm:text-6xl lg:text-7xl font-sans font-black tracking-tight leading-[1.08] text-white"
+            className="text-4xl sm:text-6xl lg:text-7xl font-sans font-bold tracking-tight leading-[1.08] text-white"
           >
             Turn idle tech gear into{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-400">
+            <span className="text-amber-300">
               real cashflow
             </span>
           </motion.h1>
@@ -224,7 +220,7 @@ export default function Payant() {
           </div>
 
           {/* Result Card */}
-          <div className="lg:col-span-5 bg-gradient-to-b from-white/10 via-white/5 to-transparent border border-white/15 rounded-2xl p-6 sm:p-8 backdrop-blur-2xl space-y-6">
+          <div className="lg:col-span-5 bg-white/5 border border-white/15 rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
               <span className="text-[11px] uppercase tracking-wider text-amber-300 font-mono font-bold">
                 Projected Creator Earnings

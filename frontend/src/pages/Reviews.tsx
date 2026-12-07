@@ -279,7 +279,7 @@ export default function Reviews() {
                 onClick={handleOpenWriteModal}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF1744] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#FF1744]/20 hover:bg-[#D50000] transition-colors shrink-0 cursor-pointer"
               >
-                <Sparkles className="h-4 w-4" />
+                <Edit3 className="h-4 w-4" />
                 <span>Write a Review</span>
               </button>
             </div>
@@ -514,7 +514,7 @@ export default function Reviews() {
                 onClick={handleOpenWriteModal}
                 className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF1744] text-white text-xs font-bold shadow-lg shadow-[#FF1744]/20 hover:bg-[#D50000] transition-colors cursor-pointer"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Edit3 className="h-3.5 w-3.5" />
                 <span>Write a Review</span>
               </button>
             </div>
@@ -694,7 +694,7 @@ export default function Reviews() {
               {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-black/10 dark:border-white/10">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#FF1744]" />
+                  <Edit3 className="h-4 w-4 text-[#FF1744]" />
                   <h3 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
                     Write a Gear Review
                   </h3>

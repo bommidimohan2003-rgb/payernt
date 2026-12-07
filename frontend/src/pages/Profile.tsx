@@ -506,9 +506,6 @@ export default function Profile() {
             <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-950 dark:text-white font-display tracking-tight">
               Profile &amp; Identity
             </h1>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 font-medium">
-              Manage your personal identity, profile picture, payout channels, and security.
-            </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0 ml-auto">
