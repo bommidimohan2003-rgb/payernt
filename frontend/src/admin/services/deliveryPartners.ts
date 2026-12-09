@@ -93,7 +93,7 @@ export function isSuperAdminUser(): boolean {
     const userStr = localStorage.getItem("payent:admin:current_user");
     if (userStr) {
       const u = JSON.parse(userStr);
-      if (u?.role && String(u.role).toLowerCase() === "superadmin") {
+      if (u?.role && ["admin", "superadmin"].includes(String(u.role).toLowerCase())) {
         return true;
       }
     }
@@ -103,7 +103,7 @@ export function isSuperAdminUser(): boolean {
       if (parts.length >= 2) {
         const payloadJson = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
         const claims = JSON.parse(payloadJson);
-        if (claims?.role && String(claims.role).toLowerCase() === "superadmin") {
+        if (claims?.role && ["admin", "superadmin"].includes(String(claims.role).toLowerCase())) {
           return true;
         }
       }

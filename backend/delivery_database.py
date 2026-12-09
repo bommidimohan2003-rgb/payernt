@@ -1313,8 +1313,12 @@ def soft_delete_delivery_partner(
             "email": anonymized_email,
             "phone": anonymized_phone,
             "vehicle_registration_number": None,
+            "address": None,
+            "pincode": None,
             "current_latitude": None,
             "current_longitude": None,
+            "current_location_name": None,
+            "last_location_updated_at": None,
             "is_online": False,
             "is_busy": False,
             "updated_at": now_iso,
@@ -1499,8 +1503,12 @@ def soft_delete_delivery_partner(
                     email = %s,
                     phone = %s,
                     vehicle_registration_number = NULL,
+                    address = NULL,
+                    pincode = NULL,
                     current_latitude = NULL,
                     current_longitude = NULL,
+                    current_location_name = NULL,
+                    last_location_updated_at = NULL,
                     is_online = FALSE,
                     is_busy = FALSE,
                     updated_at = %s
@@ -1568,33 +1576,36 @@ def soft_delete_delivery_partner(
 
             # 11. Anonymize notifications (scrub email, phone, and name from message and title)
             orig_name = partner.get("name") or ""
-            cursor.execute("""
-                UPDATE notifications
-                SET user_email = %s
-                WHERE audience_role = 'DELIVERY_PARTNER' AND (user_email = %s OR user_email = %s)
-            """, (f"deleted_partner_{clean_id}@anonymized.local", orig_email, clean_id))
+            try:
+                cursor.execute("""
+                    UPDATE notifications
+                    SET user_email = %s
+                    WHERE audience_role = 'DELIVERY_PARTNER' AND (user_email = %s OR user_email = %s)
+                """, (f"deleted_partner_{clean_id}@anonymized.local", orig_email, clean_id))
 
-            if orig_phone:
-                cursor.execute("""
-                    UPDATE notifications
-                    SET message = REPLACE(message, %s, '[REDACTED]'),
-                        title = REPLACE(title, %s, '[REDACTED]')
-                    WHERE audience_role = 'DELIVERY_PARTNER'
-                """, (orig_phone, orig_phone))
-            if orig_email:
-                cursor.execute("""
-                    UPDATE notifications
-                    SET message = REPLACE(message, %s, '[REDACTED]'),
-                        title = REPLACE(title, %s, '[REDACTED]')
-                    WHERE audience_role = 'DELIVERY_PARTNER'
-                """, (orig_email, orig_email))
-            if orig_name and orig_name != "Deleted Partner":
-                cursor.execute("""
-                    UPDATE notifications
-                    SET message = REPLACE(message, %s, '[REDACTED]'),
-                        title = REPLACE(title, %s, '[REDACTED]')
-                    WHERE audience_role = 'DELIVERY_PARTNER'
-                """, (orig_name, orig_name))
+                if orig_phone:
+                    cursor.execute("""
+                        UPDATE notifications
+                        SET message = REPLACE(message, %s, '[REDACTED]'),
+                            title = REPLACE(title, %s, '[REDACTED]')
+                        WHERE audience_role = 'DELIVERY_PARTNER'
+                    """, (orig_phone, orig_phone))
+                if orig_email:
+                    cursor.execute("""
+                        UPDATE notifications
+                        SET message = REPLACE(message, %s, '[REDACTED]'),
+                            title = REPLACE(title, %s, '[REDACTED]')
+                        WHERE audience_role = 'DELIVERY_PARTNER'
+                    """, (orig_email, orig_email))
+                if orig_name and orig_name != "Deleted Partner":
+                    cursor.execute("""
+                        UPDATE notifications
+                        SET message = REPLACE(message, %s, '[REDACTED]'),
+                            title = REPLACE(title, %s, '[REDACTED]')
+                        WHERE audience_role = 'DELIVERY_PARTNER'
+                    """, (orig_name, orig_name))
+            except Exception as ne:
+                logger.warning(f"Notice: scrubbing notifications on delete for {clean_id}: {ne}")
 
             # 12. Scrub location/free-text keys from delivery_status_history
             try:

@@ -187,21 +187,18 @@ export function MyProducts({
       )}
 
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground font-display">
+      <div className="flex items-center justify-between gap-2 pb-2">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-foreground font-display truncate">
             My Equipment Listings
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Manage your peer-to-peer equipment inventory, pricing, availability, and Admin review statuses.
-          </p>
         </div>
 
         <button
           onClick={onAddNewGear}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent-primary hover:bg-accent-hover text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-accent-primary hover:bg-accent-hover text-white text-[11px] font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer shrink-0 ml-auto"
         >
-          <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+          <Plus className="h-3 w-3 stroke-[2.5]" />
           <span>Add New Product</span>
         </button>
       </div>
@@ -282,13 +279,9 @@ export function MyProducts({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {filteredProducts.map((product) => {
             const dailyRate = resolveProductDailyRate(product, 0);
-            const locCity =
-              typeof product.location === "object"
-                ? product.location?.city || product.location?.area || "Visakhapatnam"
-                : product.location || "Visakhapatnam";
             const hasVideo = Boolean(product.videoUrl || (product as any).video_url);
             const imgUrl = resolveProductImageUrl(product);
             const isPaused = product.availabilityStatus === "paused";
@@ -296,72 +289,65 @@ export function MyProducts({
             return (
               <motion.div
                 key={product.id}
-                whileHover={{ y: -4 }}
+                whileHover={{ y: -3 }}
                 transition={{ duration: 0.2 }}
                 onClick={() => handleInspect(product)}
-                className="group relative w-full aspect-[4/5] sm:aspect-[3/4] min-h-[380px] sm:min-h-[400px] flex flex-col justify-between rounded-[24px] overflow-hidden bg-neutral-950 border border-black/10 dark:border-white/15 shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer p-4 select-none"
+                className="group relative w-full aspect-[4/4.6] min-h-[215px] sm:min-h-[245px] flex flex-col justify-between rounded-[20px] overflow-hidden bg-neutral-950 border border-black/10 dark:border-white/15 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer p-3 select-none"
               >
-                {/* 1. LARGE PRODUCT PHOTO COVERING MOST OF THE CARD */}
+                {/* 1. COMPACT PRODUCT PHOTO */}
                 <div className="absolute inset-0 w-full h-full overflow-hidden bg-neutral-900 pointer-events-none">
                   {imgUrl ? (
                     <img
                       src={imgUrl}
                       alt={product.title || product.name || "Equipment"}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-104 pointer-events-none"
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 pointer-events-none"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/40 p-6 text-center bg-neutral-900">
-                      <Package className="h-10 w-10 mb-2 opacity-40 text-neutral-400" />
-                      <span className="text-xs font-semibold text-neutral-400">No image uploaded</span>
+                    <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/40 p-4 text-center bg-neutral-900">
+                      <Package className="h-8 w-8 mb-1.5 opacity-40 text-neutral-400" />
+                      <span className="text-[10px] font-semibold text-neutral-400">No image</span>
                     </div>
                   )}
 
-                  {/* Dark gradient overlay near the bottom of the image for text readability */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 via-45% to-transparent pointer-events-none" />
+                  {/* Soft bottom gradient overlay for readability */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 via-45% to-transparent pointer-events-none" />
                 </div>
 
-                {/* 2. TOP METADATA & ACTIONS */}
-                <div className="relative z-10 flex items-start justify-between gap-2 pointer-events-auto">
-                  <div className="flex flex-col gap-1.5">
-                    {/* Top-left row: Availability + Rating + Video */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {/* Availability badge at top-left */}
-                      {isPaused ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-amber-400 border border-amber-500/30 shadow-sm">
-                          <Clock className="h-3 w-3 text-amber-400" />
-                          <span>Paused</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30 shadow-sm">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Available</span>
-                        </span>
-                      )}
+                {/* 2. TOP STATUS & QUICK ACTIONS */}
+                <div className="relative z-10 flex items-start justify-between gap-1.5 pointer-events-auto">
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {isPaused ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-md px-2 py-0.5 text-[9px] font-bold text-amber-400 border border-amber-500/30">
+                        <Clock className="h-2.5 w-2.5 text-amber-400" />
+                        <span>Paused</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-md px-2 py-0.5 text-[9px] font-bold text-emerald-400 border border-emerald-500/30">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span>Live</span>
+                      </span>
+                    )}
 
-                      {/* Genuine rating badge beside availability (only if genuine rating exists) */}
-                      {product.rating && Number(product.rating) > 0 && (
-                        <div className="flex items-center gap-1 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/15 shadow-sm">
-                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                          <span>{Number(product.rating).toFixed(1)}</span>
-                        </div>
-                      )}
+                    {product.rating && Number(product.rating) > 0 && (
+                      <div className="flex items-center gap-0.5 bg-black/55 backdrop-blur-md text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white/15">
+                        <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                        <span>{Number(product.rating).toFixed(1)}</span>
+                      </div>
+                    )}
 
-                      {/* Inspection Video badge */}
-                      {hasVideo && (
-                        <div
-                          className="flex items-center gap-1 bg-sky-500/25 backdrop-blur-md text-sky-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-sky-400/40 shadow-sm"
-                          title="10s Inspection Video Available"
-                        >
-                          <Video className="h-3 w-3 text-sky-400" />
-                          <span>Video</span>
-                        </div>
-                      )}
-                    </div>
+                    {hasVideo && (
+                      <div
+                        className="flex items-center justify-center bg-sky-500/25 backdrop-blur-md text-sky-300 h-5 w-5 rounded-full border border-sky-400/40"
+                        title="10s Inspection Video Available"
+                      >
+                        <Video className="h-2.5 w-2.5 text-sky-400" />
+                      </div>
+                    )}
                   </div>
 
-                  {/* Top-right vendor management buttons (Edit & Delete) */}
-                  <div className="flex items-center gap-1.5">
+                  {/* Top-right Edit & Delete buttons */}
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -369,10 +355,10 @@ export function MyProducts({
                         e.preventDefault();
                         handleEdit(product);
                       }}
-                      className="h-8 w-8 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md text-white/90 hover:text-white transition-all shadow-md border border-white/15 flex items-center justify-center cursor-pointer active:scale-95"
+                      className="h-7 w-7 rounded-full bg-black/55 hover:bg-black/85 backdrop-blur-md text-white/90 hover:text-white transition-all border border-white/15 flex items-center justify-center cursor-pointer active:scale-95"
                       title="Edit Equipment Listing"
                     >
-                      <Edit3 className="h-3.5 w-3.5" />
+                      <Edit3 className="h-3 w-3" />
                     </button>
                     <button
                       type="button"
@@ -381,59 +367,29 @@ export function MyProducts({
                         e.preventDefault();
                         setProductToDelete(product);
                       }}
-                      className="h-8 w-8 rounded-full bg-black/60 hover:bg-destructive text-neutral-300 hover:text-white backdrop-blur-md transition-all shadow-md border border-white/15 flex items-center justify-center cursor-pointer active:scale-95"
+                      className="h-7 w-7 rounded-full bg-black/55 hover:bg-destructive text-neutral-300 hover:text-white backdrop-blur-md transition-all border border-white/15 flex items-center justify-center cursor-pointer active:scale-95"
                       title="Delete Equipment Listing"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3 w-3" />
                     </button>
                   </div>
                 </div>
 
-                {/* 3. BOTTOM OVERLAY: CATEGORY, LOCATION, TITLE, DESCRIPTION, PRICE & ACTION */}
+                {/* 3. BOTTOM OVERLAY: TITLE, RATE & INSPECT */}
                 <div className="relative z-10 space-y-1.5 mt-auto text-left pointer-events-auto">
-                  {/* Category badge and location badge near bottom of image */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider border border-white/15">
-                      <Tag className="h-2.5 w-2.5 text-emerald-400" />
-                      <span>{product.category || "Gear"}</span>
-                    </span>
-                    {locCity && (
-                      <span
-                        title={locCity}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] font-medium border border-white/15 truncate max-w-[150px]"
-                      >
-                        <MapPin className="h-2.5 w-2.5 text-sky-400 shrink-0" />
-                        <span className="truncate">{locCity}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Product title immediately below category/location row */}
                   <h3
-                    className="font-bold text-base sm:text-lg leading-snug line-clamp-1 text-white drop-shadow-sm font-display group-hover:text-primary transition-colors mt-1"
+                    className="font-bold text-xs sm:text-sm leading-snug line-clamp-1 text-white drop-shadow-sm font-display group-hover:text-primary transition-colors"
                     title={product.title || product.name}
                   >
                     {product.title || product.name || "Untitled Equipment"}
                   </h3>
 
-                  {/* Short description below title (max 2 lines) */}
-                  <p className="text-xs text-white/75 line-clamp-2 leading-relaxed">
-                    {product.description || `High-performance ${product.title || "gear"} available for peer-to-peer rental.`}
-                  </p>
-
-                  {/* Daily rental price and action button in a clearly organized bottom row */}
-                  <div className="pt-2.5 border-t border-white/15 flex items-center justify-between gap-3 mt-1">
-                    <div>
-                      <span className="text-[9px] uppercase font-bold tracking-wider text-white/60 block">
-                        Daily Rate
-                      </span>
-                      <div className="text-base sm:text-lg font-black tracking-tight font-mono text-white leading-none mt-0.5">
-                        ₹{Number(dailyRate).toLocaleString("en-IN")}
-                        <span className="text-[11px] font-normal text-white/70 ml-0.5 font-sans">/day</span>
-                      </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-xs sm:text-sm font-black tracking-tight font-mono text-white leading-none">
+                      ₹{Number(dailyRate).toLocaleString("en-IN")}
+                      <span className="text-[10px] font-normal text-white/70 ml-0.5 font-sans">/d</span>
                     </div>
 
-                    {/* Single, well-aligned primary action button */}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -441,12 +397,11 @@ export function MyProducts({
                         e.preventDefault();
                         handleInspect(product);
                       }}
-                      className="rounded-full py-1.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-md backdrop-blur-md bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/30 transition-all cursor-pointer active:scale-95 shrink-0"
+                      className="rounded-full py-1 px-2.5 text-[10px] font-bold inline-flex items-center justify-center gap-1 shadow-sm backdrop-blur-md bg-white/95 hover:bg-white text-neutral-950 transition-all cursor-pointer active:scale-95 shrink-0"
                       title="Inspect full equipment details"
                     >
-                      <Eye className="h-3.5 w-3.5" />
                       <span>Inspect</span>
-                      <ArrowRight className="h-3 w-3 text-white/70" />
+                      <ArrowRight className="h-2.5 w-2.5" />
                     </button>
                   </div>
                 </div>

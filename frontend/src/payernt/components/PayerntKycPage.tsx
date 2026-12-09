@@ -328,11 +328,6 @@ export function PayerntKycPage() {
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
           Aadhaar Verification
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 leading-relaxed">
-          Verify your identity as an equipment lender on Payernt using your
-          12-digit Aadhaar card. All identity documents are securely encrypted,
-          stored privately, and reviewed by our compliance team.
-        </p>
       </div>
 
       {/* Loading Skeleton */}

@@ -8989,8 +8989,10 @@ def broadcast_admin_event(event_type: str, data: dict):
 class DeliveryConnectionManager:
     def __init__(self):
         self.rooms: dict[str, list[WebSocket]] = {}
+        self.loop: Optional[asyncio.AbstractEventLoop] = None
 
     async def connect(self, delivery_id: str, websocket: WebSocket):
+        self.loop = asyncio.get_running_loop()
         if delivery_id not in self.rooms:
             self.rooms[delivery_id] = []
         self.rooms[delivery_id].append(websocket)
@@ -9003,16 +9005,16 @@ class DeliveryConnectionManager:
                 del self.rooms[delivery_id]
 
     async def broadcast(self, delivery_id: str, message: dict):
-        if delivery_id not in self.rooms:
+        conns = list(self.rooms.get(delivery_id, []))
+        if not conns:
             return
-        disconnected = []
-        for connection in list(self.rooms[delivery_id]):
-            try:
-                await connection.send_json(message)
-            except Exception:
-                disconnected.append(connection)
-        for conn in disconnected:
-            self.disconnect(delivery_id, conn)
+        results = await asyncio.gather(
+            *(connection.send_json(message) for connection in conns),
+            return_exceptions=True,
+        )
+        for conn, res in zip(conns, results):
+            if isinstance(res, Exception):
+                self.disconnect(delivery_id, conn)
 
 delivery_ws_manager = DeliveryConnectionManager()
 
@@ -9061,7 +9063,11 @@ def broadcast_delivery_update(delivery_id: str, event_type: str, data: dict):
             if loop.is_running():
                 loop.create_task(delivery_ws_manager.broadcast(delivery_id, payload))
         except RuntimeError:
-            pass
+            if delivery_ws_manager.loop and delivery_ws_manager.loop.is_running():
+                asyncio.run_coroutine_threadsafe(
+                    delivery_ws_manager.broadcast(delivery_id, payload),
+                    delivery_ws_manager.loop,
+                )
     except Exception as e:
         logger.warning(f"Could not broadcast delivery update: {e}")
 
@@ -9098,7 +9104,7 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
         return
 
     user_email = payload["sub"].strip().lower()
-    delivery = get_delivery(delivery_id)
+    delivery = await asyncio.to_thread(get_delivery, delivery_id)
     if not delivery:
         await websocket.close(code=4004, reason="Delivery not found.")
         return
@@ -9108,7 +9114,7 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
     partner_id = str(payload.get("partner_id") or payload.get("sub") or "").strip()
     if account_type == "delivery_partner":
         from delivery_database import get_delivery_partner_by_id
-        partner_obj = get_delivery_partner_by_id(partner_id)
+        partner_obj = await asyncio.to_thread(get_delivery_partner_by_id, partner_id)
         if not partner_obj or partner_obj.get("status") == "DELETED":
             await websocket.close(code=4001, reason="Account deleted or unauthorized.")
             return
@@ -9122,7 +9128,7 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
     order = None
     if delivery.get("booking_id"):
         try:
-            order = fetch_one("SELECT * FROM orders WHERE id = %s", (delivery["booking_id"],))
+            order = await asyncio.to_thread(fetch_one, "SELECT * FROM orders WHERE id = %s", (delivery["booking_id"],))
         except Exception:
             pass
         if not order:
@@ -9133,14 +9139,14 @@ async def delivery_websocket(websocket: WebSocket, delivery_id: str, token: Opti
     product = None
     if product_id:
         try:
-            product = fetch_one("SELECT * FROM custom_products WHERE id = %s", (product_id,))
+            product = await asyncio.to_thread(fetch_one, "SELECT * FROM custom_products WHERE id = %s", (product_id,))
         except Exception:
             pass
         if not product:
             product = MOCK_CUSTOM_PRODUCTS.get(product_id)
     lender_email = (product.get("user_email") if product else "").strip().lower()
 
-    user_rec = get_user(user_email) or {}
+    user_rec = await asyncio.to_thread(get_user, user_email) or {}
     is_admin = user_rec.get("role") == "admin"
 
     if not is_assigned_partner and user_email not in (customer_email, lender_email) and not is_admin:

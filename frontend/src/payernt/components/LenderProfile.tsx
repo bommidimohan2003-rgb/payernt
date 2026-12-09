@@ -164,9 +164,6 @@ export function LenderProfileView({
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
             Lender Profile & Verification
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Manage your verified host identity, KYC credentials, coverage policy, and preferences.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">

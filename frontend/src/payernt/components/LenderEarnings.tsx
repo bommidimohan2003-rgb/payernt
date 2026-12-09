@@ -75,9 +75,6 @@ export function LenderEarnings({
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
             Lender Earnings & Payouts
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Real-time tracking of rental yields, settled UPI transactions, and escrow balances.
-          </p>
         </div>
 
         <button

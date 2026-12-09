@@ -10,7 +10,6 @@ import {
   ArrowLeft,
   ShieldCheck,
   Info,
-  Tag,
   ShoppingBag,
   Calendar,
   Clock,
@@ -1636,8 +1635,8 @@ const productSchema = product ? {
   const brand = product ? getProductBrand(product) : null;
   const isWishlisted = product ? has(product.id) : false;
 
-  // Related Products (2×2 on mobile, 4×1 on lg+)
-  const relatedPageSize = 4;
+  // Related Products (2 cols mobile, 3 sm, 4 md, 5 lg)
+  const relatedPageSize = 5;
 
   const relatedProductsList = useMemo(() => {
     if (!product) return [];
@@ -1780,61 +1779,13 @@ const productSchema = product ? {
             )}
           </div>
 
-          {/* Product Heading Bar (On Clean Page Canvas — Always Readable Regardless of Photo/Video State) */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-neutral-800 text-left">
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400 capitalize">
-                <span>{product.category || "Gear"}</span>
-                {brand && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-neutral-900 dark:text-neutral-100">{brand}</span>
-                  </>
-                )}
-              </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-950 dark:text-white tracking-tight font-display">
-                {product.title}
-              </h1>
-            </div>
-
-            {(() => {
-              const totalCount =
-                genuineReviews.length > 0
-                  ? genuineReviews.length
-                  : product.reviews
-                  ? Number(product.reviews)
-                  : 0;
-              const avgRating =
-                totalCount > 0 && product.rating != null ? Number(product.rating) : null;
-
-              return (
-                <button
-                  type="button"
-                  onClick={() => {
-                    document.getElementById("customer-reviews-section")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  title="View Customer Reviews"
-                  className="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-800 shadow-xs transition-colors cursor-pointer text-xs select-none w-fit"
-                >
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="font-bold tabular-nums">
-                    {avgRating != null ? avgRating.toFixed(1) : "New"}
-                  </span>
-                  <span className="text-neutral-600 dark:text-neutral-400 font-medium tabular-nums">
-                    ({totalCount} {totalCount === 1 ? "review" : "reviews"})
-                  </span>
-                </button>
-              );
-            })()}
-          </div>
-          
           {/* 1. TOP HERO: PRODUCT GALLERY & DETAILS (2-Column Grid) */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-10 lg:gap-y-6 items-start w-full min-w-0">
             
             {/* 1. Left Top / Mobile 1st: Main Image with Overlaid Left Vertical Thumbnails + Right Vertical Actions */}
-            <div className="order-1 lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 min-w-0 w-full">
-              {/* Main Product Showcase Card */}
-              <div className="relative rounded-3xl overflow-hidden bg-neutral-950 border border-neutral-200 dark:border-neutral-800 aspect-[4/3] sm:aspect-[16/11] min-h-[340px] sm:min-h-[440px] max-h-[500px] w-full flex items-center justify-center shadow-sm group">
+            <div className="order-1 lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 min-w-0 -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full">
+              {/* Main Product Showcase Card (Edge-to-Edge, No Rounded Corners) */}
+              <div className="relative rounded-none overflow-hidden bg-neutral-950 aspect-[4/3] sm:aspect-[16/11] min-h-[340px] sm:min-h-[440px] max-h-[500px] w-full flex items-center justify-center group">
                 {/* Left Vertical Thumbnail Media Strip Overlaid on Main Image (No background, rounded corners) */}
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2 pointer-events-auto">
                   {thumbnails.map((thumb, idx) => {
@@ -1901,7 +1852,7 @@ const productSchema = product ? {
 
                 {/* Center Showcase: 10s Video Player or High-Resolution Photo */}
                 {isVideoActive ? (
-                  <div className="w-full h-full min-h-[340px] sm:min-h-[440px] rounded-3xl overflow-hidden bg-black flex flex-col items-center justify-center relative">
+                  <div className="w-full h-full min-h-[340px] sm:min-h-[440px] rounded-none overflow-hidden bg-black flex flex-col items-center justify-center relative">
                     <video
                       key={activeVideoUrl}
                       src={activeVideoUrl}
@@ -1911,7 +1862,7 @@ const productSchema = product ? {
                       muted
                       playsInline
                       preload="auto"
-                      className="w-full h-full max-h-[460px] object-contain rounded-3xl"
+                      className="w-full h-full max-h-[460px] object-contain rounded-none"
                       onLoadedMetadata={(e) => {
                         e.currentTarget.play().catch(() => {});
                       }}
@@ -1950,21 +1901,16 @@ const productSchema = product ? {
                       className="w-full h-full min-h-[340px] sm:min-h-[440px] max-h-[500px] object-cover object-center cursor-pointer"
                     />
                     <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 to-transparent pointer-events-none" />
+                    <div className="absolute top-3.5 left-3.5 right-16 z-10 pointer-events-none flex items-center">
+                      <span className="inline-block max-w-full truncate px-3 py-1.5 rounded-full bg-neutral-950/75 text-white font-semibold text-xs sm:text-sm shadow-sm backdrop-blur-md border border-white/15">
+                        {product.title}
+                      </span>
+                    </div>
                   </div>
                 )}
 
-                {/* Top-Right: Brand Icon Badge + Vertical Fullscreen & Wishlist Buttons */}
+                {/* Top-Right: Vertical Fullscreen & Wishlist Buttons */}
                 <div className="absolute top-3.5 right-3.5 z-10 flex items-start gap-2 pointer-events-auto">
-                  {(brand || product.category) && (
-                    <span
-                      title={brand || product.category}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-neutral-950/80 text-white font-semibold text-xs shadow-sm backdrop-blur-md border border-white/20 select-none h-[40px]"
-                    >
-                      <Tag className="h-3.5 w-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
-                      <span>{brand || product.category}</span>
-                    </span>
-                  )}
-
                   <div className="flex flex-col items-center gap-2">
                     <button
                       type="button"
@@ -2033,40 +1979,74 @@ const productSchema = product ? {
                   </button>
                 </div>
               </div>
+
+              {/* Reviews Pill at Right-Side Bottom of Product Card */}
+              {(() => {
+                const totalCount =
+                  genuineReviews.length > 0
+                    ? genuineReviews.length
+                    : product.reviews
+                    ? Number(product.reviews)
+                    : 0;
+                const avgRating =
+                  totalCount > 0 && product.rating != null ? Number(product.rating) : null;
+
+                return (
+                  <div className="mt-2.5 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        document.getElementById("customer-reviews-section")?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      title="View Customer Reviews"
+                      className="shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-800 shadow-xs transition-colors cursor-pointer text-xs select-none w-fit"
+                    >
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                      <span className="font-bold tabular-nums">
+                        {avgRating != null ? avgRating.toFixed(1) : "New"}
+                      </span>
+                      <span className="text-neutral-600 dark:text-neutral-400 font-medium tabular-nums">
+                        ({totalCount} {totalCount === 1 ? "review" : "reviews"})
+                      </span>
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* 2. Check Availability & Rental Booking Section */}
             <div id="rental-booking-section" className="order-2 lg:order-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 space-y-3 text-left lg:sticky lg:top-24 min-w-0 w-full">
-              <div className="rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 shadow-xs space-y-3">
-                {/* Header */}
-                <div className="pb-2.5 border-b border-neutral-200 dark:border-neutral-800">
+              <div className="py-1 space-y-5">
+                {/* Clean Editorial Header */}
+                <div className="flex items-baseline justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-neutral-900 dark:text-white stroke-[1.75]" aria-hidden="true" />
-                    <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
+                    <Calendar className="h-4 w-4 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
+                    <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-950 dark:text-white font-display">
                       Rental booking
                     </h2>
                   </div>
+                  <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
+                    <span className="text-sm font-bold text-neutral-950 dark:text-white">
+                      ₹{(Number(product.price) || 0).toLocaleString("en-IN")}
+                    </span>{" "}
+                    / day
+                  </div>
                 </div>
 
-                {/* Step 1: Date */}
-                <div className="space-y-1.5 pb-2.5 border-b border-neutral-200 dark:border-neutral-800">
-                  <div className="flex items-center gap-2">
-                    <span className="h-5 w-5 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-[11px] font-bold flex items-center justify-center shrink-0">
-                      1
-                    </span>
-                    <span className="text-xs sm:text-sm font-semibold text-neutral-950 dark:text-white">
-                      Date
-                    </span>
-                  </div>
+                {/* Date Picker */}
+                <div className="space-y-2">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    Date
+                  </span>
 
                   <button
                     type="button"
                     onClick={() => setShowFullCalendar((prev) => !prev)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700/80 bg-neutral-50 dark:bg-[#262626]/70 hover:bg-neutral-100 dark:hover:bg-[#2C2C2C] transition-colors flex items-center justify-between cursor-pointer"
+                    className="w-full px-4 py-3 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white/80 dark:bg-[#1E1E1E]/80 backdrop-blur-sm hover:border-neutral-400 dark:hover:border-neutral-600 transition-all flex items-center justify-between cursor-pointer shadow-xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Calendar className="h-4 w-4 text-neutral-500 dark:text-neutral-400 shrink-0" aria-hidden="true" />
-                      <span className="text-xs sm:text-sm font-medium text-neutral-950 dark:text-white tabular-nums truncate">
+                      <span className="text-xs sm:text-sm font-semibold text-neutral-950 dark:text-white tabular-nums truncate">
                         {startDate
                           ? new Date(`${startDate}T00:00:00`).toLocaleDateString("en-GB", {
                               weekday: "short",
@@ -2074,21 +2054,17 @@ const productSchema = product ? {
                               month: "short",
                               year: "numeric",
                             })
-                          : "Select date on calendar"}
+                          : "Select date"}
                       </span>
                     </div>
                     <ChevronDown
                       className={cn(
-                        "h-4 w-4 text-neutral-500 dark:text-neutral-400 transition-transform duration-200 shrink-0",
+                        "h-4 w-4 text-neutral-400 transition-transform duration-200 shrink-0",
                         showFullCalendar && "rotate-180"
                       )}
                       aria-hidden="true"
                     />
                   </button>
-
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Unavailable dates are crossed out in the calendar.
-                  </p>
 
                   {showFullCalendar && (
                     <div className="pt-2 max-w-sm sm:max-w-md mx-auto">
@@ -2117,29 +2093,24 @@ const productSchema = product ? {
                   )}
                 </div>
 
-                {/* Step 2: Duration */}
-                <div className="space-y-1.5 pb-2.5 border-b border-neutral-200 dark:border-neutral-800">
-                  <div className="flex items-center gap-2">
-                    <span className="h-5 w-5 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-[11px] font-bold flex items-center justify-center shrink-0">
-                      2
-                    </span>
-                    <span className="text-xs sm:text-sm font-semibold text-neutral-950 dark:text-white">
-                      Duration
-                    </span>
-                  </div>
+                {/* Duration Segmented Control */}
+                <div className="space-y-2">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    Duration
+                  </span>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-neutral-100/90 dark:bg-[#262626]/90">
                     <button
                       type="button"
                       onClick={() => handleSlotSelect("full_day")}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border",
+                        "py-2 px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer truncate",
                         durationMode === "full_day"
-                          ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white shadow-xs"
-                          : "bg-transparent text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700/80 hover:border-neutral-400"
+                          ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
                       )}
                     >
-                      1 full day &bull; ₹{(Number(product.price) || 0).toLocaleString("en-IN")}
+                      1 Full Day
                     </button>
 
                     <button
@@ -2149,23 +2120,23 @@ const productSchema = product ? {
                         if (rentalDays < 2) handleDaysChange(2);
                       }}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border",
+                        "py-2 px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer truncate",
                         durationMode === "custom"
-                          ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white shadow-xs"
-                          : "bg-transparent text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700/80 hover:border-neutral-400"
+                          ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
                       )}
                     >
-                      {durationMode === "custom" ? `${rentalDays} days` : "2+ days"}
+                      {durationMode === "custom" ? `${rentalDays} Days` : "2+ Days"}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSlotSelect("custom_slot")}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border",
+                        "py-2 px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer truncate",
                         durationMode === "custom_slot"
-                          ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white shadow-xs"
-                          : "bg-transparent text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700/80 hover:border-neutral-400"
+                          ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
                       )}
                     >
                       Custom ({customHours}h)
@@ -2174,8 +2145,8 @@ const productSchema = product ? {
 
                   {/* Multi-Day Stepper when 2+ days selected */}
                   {durationMode === "custom" && (
-                    <div className="pt-1 flex items-center justify-between p-2.5 rounded-xl bg-neutral-50 dark:bg-[#262626] border border-neutral-200 dark:border-neutral-700/80">
-                      <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                    <div className="pt-1 flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-neutral-100/70 dark:bg-white/[0.04]">
+                      <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 tabular-nums">
                         {rentalDays} Days ({startDate} → {endDate})
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -2183,7 +2154,7 @@ const productSchema = product ? {
                           type="button"
                           onClick={() => handleDaysChange(rentalDays - 1)}
                           disabled={rentalDays <= 2}
-                          className="w-7 h-7 rounded-lg border border-neutral-300 dark:border-neutral-700 flex items-center justify-center font-bold text-sm disabled:opacity-30 cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E1E1E] shadow-xs flex items-center justify-center font-bold text-sm disabled:opacity-30 cursor-pointer"
                         >
                           -
                         </button>
@@ -2192,7 +2163,7 @@ const productSchema = product ? {
                           type="button"
                           onClick={() => handleDaysChange(rentalDays + 1)}
                           disabled={rentalDays >= 90}
-                          className="w-7 h-7 rounded-lg border border-neutral-300 dark:border-neutral-700 flex items-center justify-center font-bold text-sm disabled:opacity-30 cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E1E1E] shadow-xs flex items-center justify-center font-bold text-sm disabled:opacity-30 cursor-pointer"
                         >
                           +
                         </button>
@@ -2202,12 +2173,12 @@ const productSchema = product ? {
 
                   {/* Custom Hours Selector when Custom selected */}
                   {durationMode === "custom_slot" && (
-                    <div className="pt-1 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <div className="pt-1 grid grid-cols-4 gap-1.5">
                       {[
-                        { hours: 4, label: "4 Hours" },
-                        { hours: 8, label: "8 Hours" },
-                        { hours: 12, label: "12 Hours" },
-                        { hours: 24, label: "24 Hours" },
+                        { hours: 4, label: "4h" },
+                        { hours: 8, label: "8h" },
+                        { hours: 12, label: "12h" },
+                        { hours: 24, label: "24h" },
                       ].map((item) => {
                         const isSel = customHours === item.hours;
                         return (
@@ -2224,10 +2195,10 @@ const productSchema = product ? {
                               }
                             }}
                             className={cn(
-                              "py-1.5 px-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer",
+                              "py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer",
                               isSel
-                                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 border-neutral-950 dark:border-white"
-                                : "bg-neutral-50 dark:bg-[#262626] text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700"
+                                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
+                                : "bg-neutral-100/80 dark:bg-[#262626] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-800"
                             )}
                           >
                             {item.label}
@@ -2238,16 +2209,11 @@ const productSchema = product ? {
                   )}
                 </div>
 
-                {/* Step 3: Pickup time */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="h-5 w-5 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-[11px] font-bold flex items-center justify-center shrink-0">
-                      3
-                    </span>
-                    <span className="text-xs sm:text-sm font-semibold text-neutral-950 dark:text-white">
-                      Pickup time
-                    </span>
-                  </div>
+                {/* Pickup Time */}
+                <div className="space-y-2">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    Pickup time
+                  </span>
 
                   <div ref={pickupDropdownRef} className="relative">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -2262,12 +2228,12 @@ const productSchema = product ? {
                             disabled={isPast}
                             onClick={() => setPickupTime(t)}
                             className={cn(
-                              "px-3 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                              "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
                               isPast
-                                ? "opacity-40 line-through cursor-not-allowed border-neutral-200 dark:border-neutral-800 text-neutral-400"
+                                ? "opacity-35 line-through cursor-not-allowed text-neutral-400 bg-neutral-100/60 dark:bg-neutral-800/40"
                                 : isSel
-                                ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white shadow-xs cursor-pointer"
-                                : "bg-transparent text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700/80 hover:border-neutral-400 cursor-pointer"
+                                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs cursor-pointer"
+                                : "bg-neutral-100/80 dark:bg-[#262626]/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 cursor-pointer"
                             )}
                           >
                             {label}
@@ -2278,7 +2244,7 @@ const productSchema = product ? {
                       <button
                         type="button"
                         onClick={() => setIsPickupDropdownOpen((prev) => !prev)}
-                        className="px-3 py-1.5 rounded-full text-xs font-semibold border border-neutral-200 dark:border-neutral-700/80 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-neutral-100/80 dark:bg-[#262626]/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <span>More</span>
                         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", isPickupDropdownOpen && "rotate-180")} />
@@ -2318,66 +2284,50 @@ const productSchema = product ? {
                       </div>
                     )}
                   </div>
-
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Times that have passed are greyed out.
-                  </p>
                 </div>
 
-                {/* Pickup & Return Summary Card */}
-                <div className="rounded-xl bg-neutral-50 dark:bg-[#262626] border border-neutral-200 dark:border-neutral-700/70 px-3.5 py-2 space-y-1 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-neutral-500 dark:text-neutral-400 inline-flex items-center gap-1.5">
-                      <span aria-hidden="true">↘</span> Pickup
-                    </span>
-                    <span className="font-semibold text-neutral-950 dark:text-white tabular-nums">
-                      {startDate
-                        ? `${new Date(`${startDate}T00:00:00`).toLocaleDateString("en-GB", {
-                            weekday: "short",
-                            day: "numeric",
-                            month: "short",
-                          })} • ${pickupTime.replace(/^0/, "")}`
-                        : pickupTime}
-                    </span>
+                {/* Unified Schedule & Total Strip */}
+                <div className="rounded-2xl bg-neutral-100/70 dark:bg-white/[0.04] px-4 py-3.5 space-y-2.5 text-xs">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                        Pickup
+                      </span>
+                      <span className="block mt-0.5 font-semibold text-neutral-950 dark:text-white tabular-nums truncate">
+                        {startDate
+                          ? `${new Date(`${startDate}T00:00:00`).toLocaleDateString("en-GB", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            })} · ${pickupTime.replace(/^0/, "")}`
+                          : pickupTime}
+                      </span>
+                    </div>
+                    <div className="min-w-0 text-right">
+                      <span className="block text-[10px] font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        Return ({durationMode === "custom_slot" ? `${customHours}h` : durationMode === "custom" ? `${rentalDays}d` : "24h"})
+                      </span>
+                      <span className="block mt-0.5 font-semibold text-neutral-950 dark:text-white tabular-nums truncate">
+                        {effectiveReturnDate
+                          ? `${new Date(`${effectiveReturnDate}T00:00:00`).toLocaleDateString("en-GB", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            })} · ${
+                              durationMode === "custom_slot"
+                                ? calculatedCustomReturnStr.split(" at ")[1] || pickupTime.replace(/^0/, "")
+                                : pickupTime.replace(/^0/, "")
+                            }`
+                          : "Next Day"}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1.5">
-                      <span aria-hidden="true">↗</span> Return &bull;{" "}
-                      {durationMode === "custom_slot"
-                        ? `${customHours} h`
-                        : durationMode === "custom"
-                        ? `${rentalDays} d`
-                        : "24 h"}
-                    </span>
-                    <span className="font-semibold text-neutral-950 dark:text-white tabular-nums">
-                      {effectiveReturnDate
-                        ? `${new Date(`${effectiveReturnDate}T00:00:00`).toLocaleDateString("en-GB", {
-                            weekday: "short",
-                            day: "numeric",
-                            month: "short",
-                          })} • ${
-                            durationMode === "custom_slot"
-                              ? calculatedCustomReturnStr.split(" at ")[1] || pickupTime.replace(/^0/, "")
-                              : pickupTime.replace(/^0/, "")
-                          }`
-                        : "Next Day"}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Price Breakdown & Total */}
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-400">
-                    <span>
-                      Rental ({durationMode === "custom" ? `${rentalDays} days` : durationMode === "custom_slot" ? `${customHours} hours` : "1 day"})
+                  <div className="flex items-baseline justify-between pt-1">
+                    <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                      Total ({durationMode === "custom" ? `${rentalDays} days` : durationMode === "custom_slot" ? `${customHours} hours` : "1 day"})
                     </span>
-                    <span className="font-medium text-neutral-900 dark:text-neutral-200 tabular-nums">
-                      ₹{estimatedTotal.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-                  <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
-                    <span className="text-sm font-bold text-neutral-950 dark:text-white">Total</span>
-                    <span className="text-xl font-extrabold text-neutral-950 dark:text-white tabular-nums">
+                    <span className="text-xl font-extrabold text-neutral-950 dark:text-white tabular-nums tracking-tight">
                       ₹{estimatedTotal.toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -2385,107 +2335,99 @@ const productSchema = product ? {
 
                 {/* Slot Availability Banner & Action CTA */}
                 {availabilityChecked && isAvailableForDates ? (
-                  <div className="pt-1">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 select-none">
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={termsAccepted}
-                          onClick={() => setTermsAccepted((prev) => !prev)}
-                          className="relative flex h-8 w-8 items-center justify-center cursor-pointer rounded-md"
-                          aria-label="Toggle terms and conditions acceptance"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              "flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors",
-                              termsAccepted
-                                ? "bg-neutral-950 border-neutral-950 text-white dark:bg-white dark:border-white dark:text-neutral-950"
-                                : "border-neutral-400 dark:border-neutral-600 bg-white dark:bg-[#1E1E1E]"
-                            )}
-                          >
-                            {termsAccepted && <Check className="h-3.5 w-3.5 stroke-[2]" />}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setShowTermsModal(true)}
-                          className="text-xs font-medium text-neutral-800 dark:text-neutral-200 underline cursor-pointer"
-                        >
-                          T&amp;C apply
-                        </button>
-                      </div>
-
-                      <Button
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex items-center gap-2 select-none">
+                      <button
                         type="button"
-                        onClick={handleProceedToCheckout}
-                        disabled={categoryRestriction?.restricted}
-                        className="w-full sm:w-1/2 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 min-h-[40px]"
+                        role="checkbox"
+                        aria-checked={termsAccepted}
+                        onClick={() => setTermsAccepted((prev) => !prev)}
+                        className="relative flex h-8 w-8 -ml-1.5 items-center justify-center cursor-pointer rounded-md"
+                        aria-label="Toggle terms and conditions acceptance"
                       >
-                        <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Confirm Booking (₹{estimatedTotal.toLocaleString("en-IN")})</span>
-                      </Button>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors",
+                            termsAccepted
+                              ? "bg-neutral-950 border-neutral-950 text-white dark:bg-white dark:border-white dark:text-neutral-950"
+                              : "border-neutral-400 dark:border-neutral-600 bg-white dark:bg-[#1E1E1E]"
+                          )}
+                        >
+                          {termsAccepted && <Check className="h-3.5 w-3.5 stroke-[2]" />}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowTermsModal(true)}
+                        className="text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white underline cursor-pointer"
+                      >
+                        T&amp;C apply
+                      </button>
                     </div>
+
+                    <Button
+                      type="button"
+                      onClick={handleProceedToCheckout}
+                      disabled={categoryRestriction?.restricted}
+                      className="w-full py-3.5 px-5 rounded-2xl font-bold text-sm shadow-sm transition-all inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 min-h-[46px]"
+                    >
+                      <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Confirm Booking · ₹{estimatedTotal.toLocaleString("en-IN")}</span>
+                    </Button>
                   </div>
                 ) : availabilityChecked && isAvailableForDates === false ? (
                   <div className="space-y-3">
-                    <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-400 text-xs font-bold flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2">
-                        <CalendarX className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{availabilityMessage}</span>
-                      </div>
+                    <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                      <CalendarX className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{availabilityMessage}</span>
                     </div>
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
-                        onClick={handleCheckAvailability}
-                        disabled={isCheckingAvailability}
-                        className="w-full sm:w-1/2 py-3 px-4 rounded-full font-bold text-xs sm:text-sm bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-95 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 min-h-[44px]"
-                      >
-                        <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{isCheckingAvailability ? "Verifying..." : "Re-check availability"}</span>
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex justify-end">
                     <Button
                       type="button"
-                      id="check-availability-action-btn"
                       onClick={handleCheckAvailability}
-                      disabled={isCheckingAvailability || categoryRestriction?.restricted}
-                      className="w-full sm:w-1/2 py-2.5 px-4 rounded-full font-bold text-sm shadow-xs transition-opacity inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:opacity-95 text-white dark:bg-white dark:text-neutral-950 disabled:opacity-70 disabled:cursor-not-allowed min-h-[40px]"
+                      disabled={isCheckingAvailability}
+                      className="w-full py-3.5 px-5 rounded-2xl font-bold text-sm bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-95 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 min-h-[46px]"
                     >
-                      {isCheckingAvailability ? (
-                        <LatticeLoader
-                          status="working"
-                          label="Verifying real-time availability..."
-                          gridSize={3}
-                          pattern="ripple"
-                          showTimer
-                          embedded
-                        />
-                      ) : (
-                        <>
-                          <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>Check availability</span>
-                        </>
-                      )}
+                      <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{isCheckingAvailability ? "Verifying..." : "Re-check availability"}</span>
                     </Button>
                   </div>
+                ) : (
+                  <Button
+                    type="button"
+                    id="check-availability-action-btn"
+                    onClick={handleCheckAvailability}
+                    disabled={isCheckingAvailability || categoryRestriction?.restricted}
+                    className="w-full py-3.5 px-5 rounded-2xl font-bold text-sm shadow-sm transition-all inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 disabled:opacity-70 disabled:cursor-not-allowed min-h-[46px]"
+                  >
+                    {isCheckingAvailability ? (
+                      <LatticeLoader
+                        status="working"
+                        label="Verifying real-time availability..."
+                        gridSize={3}
+                        pattern="ripple"
+                        showTimer
+                        embedded
+                      />
+                    ) : (
+                      <>
+                        <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Check availability</span>
+                      </>
+                    )}
+                  </Button>
                 )}
               </div>
             </div>
 
             {/* 3. Product Overview & BOOK NOW Section */}
             <div id="product-overview-book-section" className="order-3 lg:order-2 lg:col-span-6 lg:col-start-1 lg:row-start-2 min-w-0 w-full">
-              <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-xs space-y-5 text-left">
-                <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
-                  <Info className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
-                  <span className="text-xs sm:text-[13px] font-semibold text-neutral-950 dark:text-white">
+              <div className="py-2 space-y-4 text-left">
+                <div className="flex items-center gap-2">
+                  <Info className="h-4 w-4 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
+                  <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
                     Product Overview
-                  </span>
+                  </h2>
                 </div>
                 {/* 1. Lender Details: Name, Location, and Condition */}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
@@ -2516,20 +2458,20 @@ const productSchema = product ? {
                 </div>
 
                 {/* 2. Price Display + Description Inline After Price */}
-                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2.5 sm:gap-5 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2.5 sm:gap-5 pt-2">
                   <div className="flex items-baseline gap-1.5 shrink-0">
                     <span className="text-3xl sm:text-4xl font-semibold text-neutral-950 dark:text-white font-display tabular-nums">
                       ₹{(Number(product.price) || 0).toLocaleString("en-IN")}
                     </span>
                     <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-400">/ day</span>
                   </div>
-                  <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed sm:pl-4 sm:border-l sm:border-neutral-200 dark:sm:border-neutral-800">
+                  <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed sm:pl-4">
                     {product.description || "Verified equipment available for rent on paYent."}
                   </p>
                 </div>
 
                 {/* Action Row: Terms and Conditions Checkbox & BOOK NOW */}
-                <div className="pt-3 flex items-center justify-between flex-wrap gap-3 border-t border-neutral-200 dark:border-neutral-800 mt-1">
+                <div className="pt-2 flex items-center justify-between flex-wrap gap-3 mt-1">
                   <div className="flex items-center gap-2.5 select-none py-1">
                     <button
                       type="button"
@@ -2634,10 +2576,15 @@ const productSchema = product ? {
                 </button>
               )}
 
-              {/* 4 Related Product Cards (2x2 on Mobile / 4 on Desktop) */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+              {/* Related Product Cards (Cute Compact Home-Style Portrait Cards) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-3.5">
                 {displayedRelated.map((rel) => (
-                  <RentalProductCard key={rel.id} product={rel} />
+                  <RentalProductCard
+                    key={rel.id}
+                    product={rel}
+                    variant="portrait"
+                    className="w-full sm:w-full md:w-full"
+                  />
                 ))}
               </div>
 
@@ -2677,79 +2624,96 @@ const productSchema = product ? {
             </div>
 
             {genuineReviews.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+              <div className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-none scroll-smooth text-left">
                 {genuineReviews.map((rev) => {
-                  const ratingVal = Math.max(1, Math.min(5, Math.round(rev.rating || 5)));
+                  const ratingVal =
+                    typeof rev.rating === "number" && rev.rating > 0
+                      ? Math.min(5, Math.max(0, Math.round(rev.rating)))
+                      : 0;
                   const photo = rev.userProfilePhotoUrl || rev.user_profile_photo_url || rev.userAvatar;
                   return (
                     <div
                       key={rev.id}
-                      className="p-6 rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs space-y-3.5 flex flex-col justify-between transition-colors hover:border-neutral-400 dark:hover:border-neutral-600"
+                      className="snap-start shrink-0 w-[82vw] sm:w-[calc(33.333%-1rem)] flex flex-col justify-between py-2 pr-4"
                     >
-                      <div className="space-y-3.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            {photo ? (
-                              <img
-                                src={photo}
-                                alt={rev.userName}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-11 w-11 rounded-full object-cover border border-neutral-200 dark:border-neutral-700 shadow-xs shrink-0"
-                              />
-                            ) : (
-                              <div className="h-11 w-11 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold flex items-center justify-center border border-neutral-200 dark:border-neutral-700 shadow-xs shrink-0 text-sm">
-                                {(rev.userName || "U").charAt(0).toUpperCase()}
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <h3 className="font-bold text-sm text-neutral-950 dark:text-white truncate">{rev.userName}</h3>
-                              {rev.isVerified && (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                                  <span>Verified Rental</span>
-                                </span>
+                      <div>
+                        {/* Monochrome Rating (Matches Home Page CustomerReviews) */}
+                        <div
+                          className="flex items-center gap-1 mb-3"
+                          role="img"
+                          aria-label={ratingVal > 0 ? `${ratingVal} out of 5 stars` : "No rating provided"}
+                        >
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              key={i}
+                              className={cn(
+                                "h-4 w-4 stroke-[1.75]",
+                                i < ratingVal
+                                  ? "fill-neutral-950 dark:fill-white text-neutral-950 dark:text-white"
+                                  : "text-neutral-300 dark:text-neutral-700"
                               )}
-                            </div>
-                          </div>
-                          <div className="flex items-center text-amber-400 shrink-0">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={cn(
-                                  "h-3.5 w-3.5",
-                                  i < ratingVal
-                                    ? "fill-amber-400 text-amber-400"
-                                    : "fill-neutral-200 text-neutral-200 dark:fill-neutral-800 dark:text-neutral-800"
-                                )}
-                                aria-hidden="true"
-                              />
-                            ))}
-                          </div>
+                              aria-hidden="true"
+                            />
+                          ))}
+                          {ratingVal === 0 && (
+                            <span className="text-[10px] text-neutral-400 ml-1 font-medium">
+                              (Unrated)
+                            </span>
+                          )}
                         </div>
-                        <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
+
+                        {/* Review Comment */}
+                        <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed line-clamp-4">
                           &ldquo;{rev.comment}&rdquo;
                         </p>
                       </div>
-                      <div className="text-xs text-neutral-600 dark:text-neutral-400 font-medium pt-2 border-t border-neutral-200 dark:border-neutral-800">
-                        {formatRelativeTime(rev.createdAt)}
+
+                      <div className="mt-5 pt-3.5 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                          {photo ? (
+                            <img
+                              src={photo}
+                              alt={rev.userName}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-9 w-9 rounded-xl object-cover border border-neutral-200 dark:border-neutral-700 shadow-xs shrink-0"
+                            />
+                          ) : (
+                            <div className="h-9 w-9 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold flex items-center justify-center border border-neutral-200 dark:border-neutral-700 shadow-xs shrink-0 text-xs">
+                              {(rev.userName || "U").charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-semibold text-neutral-900 dark:text-white truncate max-w-[140px]">
+                              {rev.userName}
+                            </div>
+                            {rev.isVerified && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 mt-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                ✓ Verified Renter
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-neutral-600 dark:text-neutral-400 shrink-0 tabular-nums">
+                          {formatRelativeTime(rev.createdAt)}
+                        </div>
                       </div>
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="w-full rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] p-8 sm:p-12 text-center flex flex-col items-center justify-center space-y-5 shadow-xs">
+              <div className="w-full py-6 sm:py-8 text-center flex flex-col items-center justify-center space-y-5">
                 {/* Product Preview Card */}
                 {product && (
                   <div className="flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 max-w-sm w-full text-left">
-                    <div className="h-12 w-12 flex items-center justify-center shrink-0">
+                    <div className="h-12 w-12 rounded-xl overflow-hidden bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center shrink-0">
                       <img
                         src={product.image || "/brand/payent-logo-icon.png"}
                         alt={product.title}
                         loading="lazy"
                         decoding="async"
-                        className="max-h-full max-w-full object-contain"
+                        className="h-full w-full object-cover"
                       />
                     </div>
                     <div className="min-w-0 flex-1">

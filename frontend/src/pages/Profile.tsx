@@ -877,7 +877,7 @@ export default function Profile() {
                     Realtime Location &amp; Address
                   </span>
                 </div>
-                <div className="flex items-center justify-end pb-4 border-b border-neutral-200 dark:border-neutral-700/80 flex-wrap gap-2">
+                <div className="flex items-center justify-end pb-2 flex-wrap gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -1126,7 +1126,7 @@ export default function Profile() {
 
                 {/* Active Sessions & Devices */}
                 <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-6 sm:p-8 border border-neutral-200 dark:border-neutral-800 space-y-6">
-                  <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800 flex-wrap gap-2">
+                  <div className="flex items-center justify-between pb-2 flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <Laptop className="h-5 w-5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                       <h3 className="font-semibold text-lg text-neutral-950 dark:text-white">

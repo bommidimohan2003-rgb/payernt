@@ -1080,13 +1080,13 @@ export default function Orders() {
           </div>
         </div>
 
-        {/* Four Summary KPI Metric Cards (Compact Monochrome Surface + Crisp Active Ring) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        {/* Four Summary KPI Metric Cards (Single Horizontal Line on Mobile & Desktop) */}
+        <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:gap-3.5 lg:overflow-visible lg:pb-0">
           {/* Card 1: Total Bookings */}
           <button
             type="button"
             onClick={() => setActiveFilter("all")}
-            className={`p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
+            className={`shrink-0 min-w-[165px] lg:min-w-0 p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
               activeFilter === "all"
                 ? "border-neutral-950 dark:border-white bg-neutral-100/80 dark:bg-white/[0.08] ring-1 ring-neutral-950 dark:ring-white/30"
                 : "border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:border-neutral-300 dark:hover:border-white/20 shadow-xs"
@@ -1108,7 +1108,7 @@ export default function Orders() {
           <button
             type="button"
             onClick={() => setActiveFilter("ongoing")}
-            className={`p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
+            className={`shrink-0 min-w-[165px] lg:min-w-0 p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
               activeFilter === "ongoing"
                 ? "border-neutral-950 dark:border-white bg-neutral-100/80 dark:bg-white/[0.08] ring-1 ring-neutral-950 dark:ring-white/30"
                 : "border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:border-neutral-300 dark:hover:border-white/20 shadow-xs"
@@ -1133,7 +1133,7 @@ export default function Orders() {
           <button
             type="button"
             onClick={() => setActiveFilter("pending")}
-            className={`p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
+            className={`shrink-0 min-w-[165px] lg:min-w-0 p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
               activeFilter === "pending"
                 ? "border-neutral-950 dark:border-white bg-neutral-100/80 dark:bg-white/[0.08] ring-1 ring-neutral-950 dark:ring-white/30"
                 : "border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:border-neutral-300 dark:hover:border-white/20 shadow-xs"
@@ -1166,7 +1166,7 @@ export default function Orders() {
                 setActiveFilter(filterCounts.completed > 0 ? "completed" : filterCounts.cancelled > 0 ? "cancelled" : "completed");
               }
             }}
-            className={`p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
+            className={`shrink-0 min-w-[180px] lg:min-w-0 p-3 sm:p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white ${
               activeFilter === "cancelled" || activeFilter === "completed"
                 ? "border-neutral-950 dark:border-white bg-neutral-100/80 dark:bg-white/[0.08] ring-1 ring-neutral-950 dark:ring-white/30"
                 : "border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:border-neutral-300 dark:hover:border-white/20 shadow-xs"
@@ -1448,8 +1448,8 @@ export default function Orders() {
                       </div>
                     </div>
 
-                    {/* Right Section: Status badge, Rental total, View Details */}
-                    <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-2 sm:gap-2.5 shrink-0 pt-2.5 md:pt-0 border-t md:border-t-0 border-neutral-100 dark:border-white/5">
+                    {/* Right Section: Status badges row + Price/Action row */}
+                    <div className="flex flex-col md:items-end justify-center gap-2.5 shrink-0 pt-1 md:pt-0">
                       {/* Status Badges: Booking & Payment Status */}
                       <div className="flex flex-wrap items-center md:justify-end gap-1.5">
                         {isCancelled ? (
@@ -1528,27 +1528,31 @@ export default function Orders() {
                         })()}
                       </div>
 
-                      {/* Rental Total */}
-                      <div className="text-right">
-                        <div className="text-[11px] text-neutral-600 dark:text-neutral-400 font-medium">Rental Total</div>
-                        <div className="text-lg sm:text-xl font-semibold tabular-nums text-neutral-950 dark:text-white">
-                          ₹{Number(o.total || 0).toLocaleString("en-IN")}
+                      {/* Rental Total & View Details */}
+                      <div className="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
+                        <div className="text-left md:text-right">
+                          <div className="text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold whitespace-nowrap">
+                            Rental Total
+                          </div>
+                          <div className="text-lg sm:text-xl font-black font-mono tabular-nums text-neutral-950 dark:text-white leading-tight">
+                            ₹{Number(o.total || 0).toLocaleString("en-IN")}
+                          </div>
                         </div>
-                      </div>
 
-                      {/* View Details Button */}
-                      <button
-                        type="button"
-                        onClick={() => toggleBookingDetails(o.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-neutral-200/90 dark:border-white/15 bg-neutral-50 dark:bg-white/5 hover:bg-neutral-100 dark:hover:bg-white/10 text-neutral-800 dark:text-white text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
-                      >
-                        <span>{isCardExpanded ? "Close" : "View Details"}</span>
-                        <ChevronRight
-                          className={`h-3 w-3 stroke-[1.75] transition-transform duration-200 ${
-                            isCardExpanded ? "rotate-90" : ""
-                          }`}
-                        />
-                      </button>
+                        {/* View Details Button */}
+                        <button
+                          type="button"
+                          onClick={() => toggleBookingDetails(o.id)}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                        >
+                          <span>{isCardExpanded ? "Close" : "View Details"}</span>
+                          <ChevronRight
+                            className={`h-3 w-3 stroke-[2] transition-transform duration-200 ${
+                              isCardExpanded ? "rotate-90" : ""
+                            }`}
+                          />
+                        </button>
+                      </div>
                     </div>
                   </div>
 

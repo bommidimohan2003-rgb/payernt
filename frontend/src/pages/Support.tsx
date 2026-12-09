@@ -1365,7 +1365,7 @@ export default function Support() {
             {/* Anchored Legal & Security Summaries (for Footer deep links) */}
             <div
               id="support-policies"
-              className="mt-12 pt-8 border-t border-border/60 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
+              className="mt-12 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
             >
               <section
                 id="cancellation-refunds"
@@ -2228,7 +2228,7 @@ export default function Support() {
           {activeTab === "requests" && renderTicketRequestsContent()}
 
           {/* SWITCH CATEGORY FOOTER ROW */}
-          <div className="mt-14 pt-8 border-t border-border">
+          <div className="mt-12 pt-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <span className="text-xs font-semibold text-muted-foreground">
                 Switch to another support topic:

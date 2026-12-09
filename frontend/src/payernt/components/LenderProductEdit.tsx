@@ -20,6 +20,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePayernt } from "../context";
@@ -262,7 +264,11 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
     setIsUploadingMedia(true);
     try {
       const url = await uploadImageToCloudinary(file);
-      setEditFormData((prev) => ({ ...prev, primaryImage: url }));
+      setEditFormData((prev) => ({
+        ...prev,
+        primaryImage: url,
+        images: prev.images.includes(url) ? prev.images : [url, ...prev.images],
+      }));
       toast.success("Primary photo uploaded successfully.");
     } catch (err: any) {
       toast.error(err?.message || "Failed to upload photo to storage.");
@@ -270,6 +276,92 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
       setIsUploadingMedia(false);
       if (e.target) e.target.value = "";
     }
+  };
+
+  // Multi-Photo Gallery Upload Handler
+  const handleMultipleFilesSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const validFiles = files.filter((file) => {
+      if (!file.type.startsWith("image/")) {
+        toast.error(`${file.name} is not a valid image file.`);
+        return false;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        toast.error(`${file.name} exceeds the 20MB limit.`);
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) {
+      if (e.target) e.target.value = "";
+      return;
+    }
+
+    setIsUploadingMedia(true);
+    const loadingToastId = toast.loading(
+      `Uploading ${validFiles.length} ${validFiles.length === 1 ? "photo" : "photos"}...`
+    );
+
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of validFiles) {
+        const url = await uploadImageToCloudinary(file);
+        if (url) uploadedUrls.push(url);
+      }
+
+      if (uploadedUrls.length > 0) {
+        setEditFormData((prev) => {
+          const merged = Array.from(
+            new Set([
+              ...(prev.primaryImage ? [prev.primaryImage] : []),
+              ...prev.images,
+              ...uploadedUrls,
+            ])
+          );
+          return {
+            ...prev,
+            primaryImage: prev.primaryImage || uploadedUrls[0],
+            images: merged,
+          };
+        });
+        toast.success(
+          `Uploaded ${uploadedUrls.length} ${uploadedUrls.length === 1 ? "photo" : "photos"}!`,
+          { id: loadingToastId }
+        );
+      } else {
+        toast.dismiss(loadingToastId);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload one or more photos.", { id: loadingToastId });
+    } finally {
+      setIsUploadingMedia(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
+  const handleSetCoverPhoto = (url: string) => {
+    setEditFormData((prev) => ({
+      ...prev,
+      primaryImage: url,
+      images: [url, ...prev.images.filter((img) => img !== url)],
+    }));
+    toast.success("Cover photo updated.");
+  };
+
+  const handleRemoveGalleryPhoto = (url: string) => {
+    setEditFormData((prev) => {
+      const nextImages = prev.images.filter((img) => img !== url);
+      const nextPrimary =
+        prev.primaryImage === url ? nextImages[0] || "" : prev.primaryImage;
+      return {
+        ...prev,
+        primaryImage: nextPrimary,
+        images: nextImages,
+      };
+    });
   };
 
   // Handle Form Submit
@@ -491,9 +583,6 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
             <h1 className="text-lg sm:text-xl font-extrabold text-foreground tracking-tight flex items-center gap-2">
               <span>Edit Equipment Listing</span>
             </h1>
-            <p className="text-xs text-muted-foreground font-mono">
-              Listing ID: #{product.id}
-            </p>
           </div>
         </div>
 
@@ -788,6 +877,118 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
                 className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-mono focus:outline-hidden focus:ring-1 focus:ring-foreground"
               />
             </div>
+          </div>
+
+          {/* Multiple Gallery Photos */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-secondary/20 border border-border space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <label className="block text-xs font-bold text-foreground">
+                  Additional Gallery Photos ({editFormData.images.length})
+                </label>
+                <p className="text-[11px] text-muted-foreground">
+                  Upload multiple angles so renters can inspect your gear thoroughly.
+                </p>
+              </div>
+              <label
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border bg-background hover:bg-secondary text-foreground text-xs font-bold transition-all shadow-xs ${
+                  isUploadingMedia ? "opacity-50 pointer-events-none" : "cursor-pointer"
+                }`}
+              >
+                <Upload className="h-4 w-4" />
+                <span>Add Multiple Photos</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={isUploadingMedia}
+                  onChange={handleMultipleFilesSelect}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {editFormData.images.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {editFormData.images.map((imgUrl, idx) => {
+                  const isCover = imgUrl === editFormData.primaryImage;
+                  return (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-neutral-900 shadow-xs"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`Product photo ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+
+                      {isCover ? (
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-bold backdrop-blur-xs">
+                          Cover
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSetCoverPhoto(imgUrl)}
+                          className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 hover:bg-black text-white text-[10px] font-semibold backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        >
+                          Set Cover
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveGalleryPhoto(imgUrl)}
+                        aria-label={`Remove photo ${idx + 1}`}
+                        className="absolute top-2 right-2 h-6 w-6 rounded-full bg-black/75 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+
+                <label
+                  className={`aspect-square rounded-xl border border-dashed border-border bg-background/60 hover:bg-secondary/50 flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors ${
+                    isUploadingMedia ? "opacity-50 pointer-events-none" : "cursor-pointer"
+                  }`}
+                >
+                  <Plus className="h-5 w-5" />
+                  <span className="text-[11px] font-semibold">Add More</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={isUploadingMedia}
+                    onChange={handleMultipleFilesSelect}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            ) : (
+              <label
+                className={`flex flex-col items-center justify-center text-center p-6 rounded-xl border border-dashed border-border bg-background/60 hover:bg-secondary/40 text-muted-foreground transition-colors ${
+                  isUploadingMedia ? "opacity-50 pointer-events-none" : "cursor-pointer"
+                }`}
+              >
+                <Upload className="h-5 w-5 mb-1.5" />
+                <span className="text-xs font-semibold text-foreground">
+                  Select multiple photos from your device
+                </span>
+                <span className="text-[11px] text-muted-foreground mt-0.5">
+                  PNG, JPG, or WEBP up to 20MB each
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={isUploadingMedia}
+                  onChange={handleMultipleFilesSelect}
+                  className="hidden"
+                />
+              </label>
+            )}
           </div>
         </div>
 

@@ -157,7 +157,7 @@ export function Hero() {
               ======================================================== */}
           <div className="relative w-full h-[155px] sm:h-[180px] md:h-[220px] lg:h-[300px] select-none">
             {/* 1. SILVER LAPTOP */}
-            <div className="absolute top-[1%] right-[5%] sm:top-[2%] sm:right-[8%] md:top-[2%] md:right-[9%] lg:-top-[5%] xl:-top-[7%] lg:right-[10%] w-[58%] sm:w-[53%] md:w-[51%] lg:w-[50%] max-w-[320px] z-10">
+            <div className="absolute -top-[2%] right-[1%] sm:-top-[2%] sm:right-[3%] md:-top-[2%] md:right-[4%] lg:-top-[8%] xl:-top-[9%] lg:right-[5%] w-[55%] sm:w-[50%] md:w-[48%] lg:w-[47%] max-w-[300px] z-10">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-[3%] left-[10%] right-[8%] h-[20%] rounded-full bg-black/12 dark:bg-black/70 blur-md rotate-[26deg]"
@@ -175,7 +175,7 @@ export function Hero() {
             </div>
 
             {/* 2. BLACK OVER-EAR HEADPHONES */}
-            <div className="absolute top-[16%] left-[1%] sm:top-[17%] sm:left-[2%] md:top-[18%] md:left-[3%] lg:top-[18%] lg:left-[3%] w-[38%] sm:w-[35%] md:w-[34%] lg:w-[33%] max-w-[195px] z-20 rotate-[6deg]">
+            <div className="absolute top-[12%] left-[0%] sm:top-[13%] sm:left-[0%] md:top-[14%] md:left-[1%] lg:top-[14%] lg:left-[1%] w-[35%] sm:w-[32%] md:w-[31%] lg:w-[30%] max-w-[180px] z-20 rotate-[6deg]">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-[1%] left-[14%] right-[4%] h-[18%] rounded-full bg-black/15 dark:bg-black/75 blur-md"
@@ -192,17 +192,17 @@ export function Hero() {
               />
             </div>
 
-            {/* 3. MONOCHROME DSLR CAMERA */}
-            <div className="absolute bottom-0 right-[22%] sm:bottom-[-2%] sm:right-[25%] md:bottom-[-2%] md:right-[27%] lg:bottom-[-2%] lg:right-[28%] w-[31%] sm:w-[30%] md:w-[28%] lg:w-[27%] max-w-[170px] z-30">
+            {/* 3. MONOCHROME DSLR CAMERA — front-facing PNG with balanced spacing from headphones & laptop */}
+            <div className="absolute -bottom-[4%] left-[37%] sm:-bottom-[4%] sm:left-[36%] md:-bottom-[4%] md:left-[35%] lg:-bottom-[4%] lg:left-[36%] w-[29%] sm:w-[28%] md:w-[26%] lg:w-[25%] max-w-[160px] z-30">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-[3%] left-[8%] right-[2%] h-[18%] rounded-full bg-black/18 dark:bg-black/80 blur-md"
               />
               <img
-                src={isDarkTheme ? "/hero_camera_dark.webp" : "/hero_camera.webp"}
+                src="/hero_camera_front.png"
                 alt="Monochrome professional DSLR camera with zoom lens"
-                width={781}
-                height={782}
+                width={833}
+                height={809}
                 className="relative w-full h-auto object-contain drop-shadow-[10px_18px_20px_rgba(0,0,0,0.28)] dark:drop-shadow-[0_22px_30px_rgba(0,0,0,0.95)]"
                 loading="eager"
                 fetchPriority="high"

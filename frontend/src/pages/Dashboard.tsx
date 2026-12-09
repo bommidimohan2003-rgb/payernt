@@ -231,7 +231,7 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 sm:space-y-8 w-full max-w-7xl">
+      <div className="space-y-4 sm:space-y-7 w-full max-w-7xl">
         {/* Navigation Breadcrumb Bar */}
         <div className="flex items-center justify-between gap-4">
           <BackButton fallback="/payent" className="!mb-0 !py-1.5 !px-3.5 text-xs font-semibold" />
@@ -273,25 +273,25 @@ export default function Dashboard() {
         <KycStatusBanner role="renter" />
 
         {/* 1. WELCOME & COMMAND HERO */}
-        <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-gradient-to-br from-white via-neutral-50/80 to-neutral-100/70 dark:from-[#1E1E1E] dark:via-[#1A1A1A] dark:to-[#151515] p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="flex items-center gap-4">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-gradient-to-br from-white via-neutral-50/80 to-neutral-100/70 dark:from-[#1E1E1E] dark:via-[#1A1A1A] dark:to-[#151515] p-4 sm:p-6 shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+            <div className="flex items-center gap-3.5 sm:gap-4">
               <div className="relative shrink-0">
                 <ProfilePhoto
                   src={user?.profilePhotoUrl || user?.profile_photo_url || user?.avatar}
                   alt={user?.fullName || "User"}
-                  size="xl"
+                  size="lg"
                   shape="rounded"
-                  className="shadow-sm border-2 border-white dark:border-white/15"
+                  className="shadow-sm border-2 border-white dark:border-white/15 sm:scale-110"
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#1E1E1E]"
+                  className="absolute -bottom-1 -right-1 h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#1E1E1E]"
                 />
               </div>
-              <div className="space-y-1 text-left">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              <div className="space-y-1 text-left min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                     Renter Workspace
                   </span>
                   {Boolean(
@@ -299,7 +299,7 @@ export default function Dashboard() {
                     user?.isVerified ||
                     ["approved", "verified"].includes(String((user as any)?.kycStatus || (user as any)?.kyc_status || "").toLowerCase())
                   ) ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       <ShieldCheck className="w-3 h-3" />
                       Verified Renter
                     </span>
@@ -307,7 +307,7 @@ export default function Dashboard() {
                     <Link
                       to="/kyc"
                       title="KYC Verification Pending — Click to submit or review your documents"
-                      className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer"
                     >
                       <Clock className="w-3 h-3" />
                       <span>Review Pending</span>
@@ -315,52 +315,52 @@ export default function Dashboard() {
                     </Link>
                   )}
                 </div>
-                <h1 className="text-xl sm:text-2xl font-black text-neutral-950 dark:text-white tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-black text-neutral-950 dark:text-white tracking-tight truncate">
                   Welcome back, {user?.fullName?.split(" ")[0] || "Creator"}
                 </h1>
               </div>
             </div>
 
-            {/* Quick Command Shortcuts */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Quick Command Shortcuts — single clean row on mobile & desktop */}
+            <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 sm:gap-2">
               <Link
                 to="/browse"
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-bold transition-all shadow-xs active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-4 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-[11px] sm:text-xs font-bold transition-all shadow-xs active:scale-95 whitespace-nowrap"
               >
-                <Compass className="w-3.5 h-3.5" />
+                <Compass className="w-3.5 h-3.5 shrink-0" />
                 <span>Explore Gear</span>
               </Link>
               <Link
                 to="/orders"
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-neutral-200/90 dark:border-white/15 bg-white/80 dark:bg-white/5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-bold transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-4 rounded-full border border-neutral-200/90 dark:border-white/15 bg-white/80 dark:bg-white/5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 text-[11px] sm:text-xs font-bold transition-all active:scale-95 whitespace-nowrap"
               >
-                <Package className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
-                <span>My Bookings</span>
+                <Package className="w-3.5 h-3.5 shrink-0 text-neutral-500 dark:text-neutral-400" />
+                <span>Bookings</span>
               </Link>
               <Link
                 to="/wishlist"
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-neutral-200/90 dark:border-white/15 bg-white/80 dark:bg-white/5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-bold transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-4 rounded-full border border-neutral-200/90 dark:border-white/15 bg-white/80 dark:bg-white/5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 text-[11px] sm:text-xs font-bold transition-all active:scale-95 whitespace-nowrap"
               >
-                <Heart className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
+                <Heart className="w-3.5 h-3.5 shrink-0 text-neutral-500 dark:text-neutral-400" />
                 <span>Saved ({ids.length})</span>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* 2. REAL METRICS KPI GRID (1. Total Spent, 2. Active Orders, 3. My Bookings, 4. Saved Gears) */}
-        <div className="grid grid-cols-4 gap-2 sm:gap-4">
-          <div className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+        {/* 2. REAL METRICS KPI GRID (Single Horizontal Row on Mobile & Desktop) */}
+        <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:pb-0">
+          <div className="shrink-0 min-w-[140px] sm:min-w-0 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider truncate">
                 Total Spent
               </span>
-              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
-                <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
+              <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
+                <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-1.5 sm:mt-3 sm:mb-1">
-              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+            <div className="mt-2 sm:mt-3 sm:mb-1">
+              <span className="text-xl sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
                 ₹{totalSpent.toLocaleString("en-IN")}
               </span>
             </div>
@@ -371,18 +371,18 @@ export default function Dashboard() {
 
           <Link
             to="/orders"
-            className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between min-w-0"
+            className="shrink-0 min-w-[140px] sm:min-w-0 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider truncate">
                 Active Orders
               </span>
-              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                <Package className="h-3 w-3 sm:h-4 sm:w-4" />
+              <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-1.5 sm:mt-3 sm:mb-1">
-              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+            <div className="mt-2 sm:mt-3 sm:mb-1">
+              <span className="text-xl sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
                 {activeRentalsCount}
               </span>
             </div>
@@ -394,18 +394,18 @@ export default function Dashboard() {
 
           <Link
             to="/orders"
-            className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between min-w-0"
+            className="shrink-0 min-w-[140px] sm:min-w-0 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider truncate">
                 My Bookings
               </span>
-              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
+              <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-1.5 sm:mt-3 sm:mb-1">
-              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+            <div className="mt-2 sm:mt-3 sm:mb-1">
+              <span className="text-xl sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
                 {orders.length}
               </span>
             </div>
@@ -417,18 +417,18 @@ export default function Dashboard() {
 
           <Link
             to="/wishlist"
-            className="p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between min-w-0"
+            className="shrink-0 min-w-[140px] sm:min-w-0 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/80 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm transition-all group flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight sm:tracking-wider truncate">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider truncate">
                 Saved Gears
               </span>
-              <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
-                <Heart className="h-3 w-3 sm:h-4 sm:w-4" />
+              <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl grid place-items-center bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </div>
-            <div className="mt-1.5 sm:mt-3 sm:mb-1">
-              <span className="text-sm sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
+            <div className="mt-2 sm:mt-3 sm:mb-1">
+              <span className="text-xl sm:text-3xl font-black font-mono text-neutral-950 dark:text-white tracking-tight block truncate">
                 {ids.length}
               </span>
             </div>
@@ -440,213 +440,208 @@ export default function Dashboard() {
         </div>
 
         {/* 3. MAIN DASHBOARD CONTENT: RENTAL BOOKINGS */}
-        <div className="w-full space-y-6">
-          <div className="w-full space-y-6">
-            <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 sm:p-7 shadow-sm text-left">
-              {/* Clean Integrated Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-100 dark:border-white/5">
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-neutral-100 dark:bg-white/5 border border-black/5 dark:border-white/5 grid place-items-center text-neutral-800 dark:text-neutral-200">
-                      <Package className="h-4 w-4" />
-                    </div>
-                    <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white tracking-tight">
-                      Rental Bookings
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300">
-                      {orders.length}
-                    </span>
-                  </div>
-                </div>
-                <Link
-                  to="/orders"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-700 hover:text-black dark:text-neutral-300 dark:hover:text-white transition-colors self-start sm:self-center"
-                >
-                  <span>View all ({orders.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+        <div className="w-full space-y-3.5 text-left">
+          {/* Clean Single-Line Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="h-8 w-8 rounded-xl bg-neutral-100 dark:bg-white/5 border border-black/5 dark:border-white/10 grid place-items-center text-neutral-800 dark:text-neutral-200 shrink-0">
+                <Package className="h-4 w-4" />
               </div>
+              <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white tracking-tight truncate">
+                Rental Bookings
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 shrink-0">
+                {orders.length}
+              </span>
+            </div>
+            <Link
+              to="/orders"
+              className="inline-flex items-center gap-1 text-xs font-bold text-neutral-700 hover:text-black dark:text-neutral-300 dark:hover:text-white transition-colors shrink-0 whitespace-nowrap"
+            >
+              <span>View all ({orders.length})</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
 
-              {/* Status Filter Tabs */}
-              <div className="flex items-center gap-2 pt-3 pb-1 overflow-x-auto scrollbar-none">
-                <button
-                  type="button"
-                  onClick={() => setBookingFilter("all")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    bookingFilter === "all"
-                      ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm"
-                      : "bg-neutral-100 text-neutral-600 dark:bg-white/5 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
-                  }`}
-                >
-                  All ({orders.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBookingFilter("active")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    bookingFilter === "active"
-                      ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm"
-                      : "bg-neutral-100 text-neutral-600 dark:bg-white/5 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
-                  }`}
-                >
-                  Active ({activeRentalsCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBookingFilter("cancelled")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    bookingFilter === "cancelled"
-                      ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm"
-                      : "bg-neutral-100 text-neutral-600 dark:bg-white/5 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
-                  }`}
-                >
-                  Cancelled ({orders.filter((o) => o.status === "cancelled").length})
-                </button>
+          {/* Status Filter Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+            <button
+              type="button"
+              onClick={() => setBookingFilter("all")}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                bookingFilter === "all"
+                  ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
+                  : "bg-neutral-100 text-neutral-600 dark:bg-white/5 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              All ({orders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setBookingFilter("active")}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                bookingFilter === "active"
+                  ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
+                  : "bg-neutral-100 text-neutral-600 dark:bg-white/5 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              Active ({activeRentalsCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setBookingFilter("cancelled")}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                bookingFilter === "cancelled"
+                  ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
+                  : "bg-neutral-100 text-neutral-600 dark:bg-white/5 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              Cancelled ({orders.filter((o) => o.status === "cancelled").length})
+            </button>
+          </div>
+
+          {loadingOrders ? (
+            <div className="py-10 text-center text-xs text-neutral-400">
+              Loading your rental bookings...
+            </div>
+          ) : filteredBookings.length === 0 ? (
+            <div className="py-10 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1E1E1E] text-center space-y-3">
+              <div className="h-11 w-11 rounded-2xl bg-neutral-100 dark:bg-white/5 mx-auto grid place-items-center text-neutral-400">
+                <Camera className="w-5 h-5" />
               </div>
-
-              {loadingOrders ? (
-                <div className="py-12 text-center text-xs text-neutral-400">
-                  Loading your rental bookings...
-                </div>
-              ) : filteredBookings.length === 0 ? (
-                <div className="py-12 text-center space-y-3">
-                  <div className="h-12 w-12 rounded-2xl bg-neutral-100 dark:bg-white/5 mx-auto grid place-items-center text-neutral-400">
-                    <Camera className="w-6 h-6" />
-                  </div>
-                  <div className="font-bold text-neutral-900 dark:text-white text-sm">
-                    {bookingFilter === "active" ? "No active rentals right now" : "No bookings found"}
-                  </div>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm mx-auto">
-                    {bookingFilter === "active"
-                      ? "Explore cinema gear, drones, and microphones for your next production."
-                      : "No equipment bookings matched this filter category."}
-                  </p>
-                  <Link
-                    to="/browse"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-neutral-950 text-white dark:bg-white dark:text-black text-xs font-bold shadow-sm mt-2 hover:opacity-95 transition-opacity"
-                  >
-                    <span>Browse Equipment</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              ) : (
-                <div className="mt-4 space-y-4">
-                  {filteredBookings.slice(0, 5).map((o) => (
-                    <div
-                      key={o.id}
-                      className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/50 dark:bg-white/[0.02] hover:bg-neutral-50 dark:hover:bg-white/[0.04] p-4 sm:p-5 transition-all space-y-4"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          {o.productImage || o.product_image ? (
-                            <img
-                              src={getOptimizedImageUrl(
-                                o.productImage || o.product_image,
-                                'thumb'
-                              )}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="h-16 w-16 rounded-xl object-cover border border-neutral-200 dark:border-white/10 shrink-0 bg-neutral-100 dark:bg-neutral-800"
-                            />
-                          ) : (
-                            <div className="h-16 w-16 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 flex items-center justify-center text-neutral-400 shrink-0">
-                              <Package className="h-6 w-6 opacity-60" />
-                            </div>
+              <div className="font-bold text-neutral-900 dark:text-white text-sm">
+                {bookingFilter === "active" ? "No active rentals right now" : "No bookings found"}
+              </div>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm mx-auto px-4">
+                {bookingFilter === "active"
+                  ? "Explore cinema gear, drones, and microphones for your next production."
+                  : "No equipment bookings matched this filter category."}
+              </p>
+              <Link
+                to="/browse"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-black text-xs font-bold shadow-xs mt-1 hover:opacity-95 transition-opacity"
+              >
+                <span>Browse Equipment</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {filteredBookings.slice(0, 5).map((o) => (
+                <div
+                  key={o.id}
+                  className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:border-neutral-300 dark:hover:border-white/20 p-3.5 sm:p-4 transition-all shadow-xs space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {o.productImage || o.product_image ? (
+                        <img
+                          src={getOptimizedImageUrl(
+                            o.productImage || o.product_image,
+                            'thumb'
                           )}
-                          <div className="min-w-0">
-                            <div className="font-bold text-sm sm:text-base text-neutral-950 dark:text-white truncate">
-                              {o.productTitle || o.product_title || "Cinema Gear Rental"}
-                            </div>
-                            <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 shrink-0 text-neutral-400" />
-                              <span>{o.startDate || o.start_date || "Today"} → {o.endDate || o.end_date || "Upcoming"}</span>
-                            </div>
-                            <div className="text-[11px] font-mono text-neutral-400 dark:text-neutral-500 mt-1">
-                              ID: #{o.id}
-                            </div>
-                          </div>
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-14 w-14 rounded-xl object-cover border border-neutral-200 dark:border-white/10 shrink-0 bg-neutral-100 dark:bg-neutral-800"
+                        />
+                      ) : (
+                        <div className="h-14 w-14 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 flex items-center justify-center text-neutral-400 shrink-0">
+                          <Package className="h-5 w-5 opacity-60" />
                         </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm sm:text-base text-neutral-950 dark:text-white truncate">
+                          {o.productTitle || o.product_title || "Cinema Gear Rental"}
+                        </div>
+                        <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 flex items-center gap-1">
+                          <Calendar className="w-3 h-3 shrink-0 text-neutral-400" />
+                          <span className="truncate">{o.startDate || o.start_date || "Today"} → {o.endDate || o.end_date || "Upcoming"}</span>
+                        </div>
+                        <div className="text-[10px] font-mono text-neutral-400 dark:text-neutral-500 mt-0.5 truncate">
+                          #{o.id}
+                        </div>
+                      </div>
+                    </div>
 
-                        <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                          <div className="font-black text-base sm:text-lg text-neutral-950 dark:text-white font-mono">
-                            ₹{Number(o.total || 0).toLocaleString("en-IN")}
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      <div className="font-black text-sm sm:text-base text-neutral-950 dark:text-white font-mono">
+                        ₹{Number(o.total || 0).toLocaleString("en-IN")}
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          o.status === "active"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                            : o.status === "pending"
+                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                              : o.status === "cancelled"
+                                ? "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20"
+                                : "bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-white/10"
+                        }`}
+                      >
+                        {o.status === "active" && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        )}
+                        {o.status.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 4-Digit Renter Secret PIN Section */}
+                  {o.status === "cancelled" ? (
+                    <div className="flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500 pt-0.5">
+                      <XCircle className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                      <span>Booking Cancelled • No handover required</span>
+                    </div>
+                  ) : revealedPins[o.id] ? (
+                    <div className="pt-1">
+                      <SecretPinDisplay
+                        pin={revealedPins[o.id].pin}
+                        type="renter"
+                        title="Renter Secret PIN"
+                        subtitle="Share this 4-digit code with the equipment owner at handover."
+                        onHide={() => handleRevealSecretPin(o.id)}
+                        compact={false}
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-neutral-100/70 dark:bg-white/[0.03] p-3 rounded-xl">
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-white dark:bg-white/10 grid place-items-center text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-white/10 shrink-0">
+                          <KeyRound className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-neutral-900 dark:text-white">
+                            Equipment Handover PIN
                           </div>
-
-                          <div className="flex items-center gap-2">
-                            {(o.status === "active" || o.status === "pending") && (
-                              <button
-                                type="button"
-                                onClick={() => handleCancelOrder(o.id)}
-                                disabled={cancellingOrderId === o.id}
-                                className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors disabled:opacity-50 cursor-pointer"
-                              >
-                                {cancellingOrderId === o.id ? "Cancelling..." : "Cancel"}
-                              </button>
-                            )}
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border ${
-                                o.status === "active"
-                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                                  : o.status === "pending"
-                                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                                    : o.status === "cancelled"
-                                      ? "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20"
-                                      : "bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-white/10"
-                              }`}
-                            >
-                              {o.status === "active" && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              )}
-                              {o.status.toUpperCase()}
-                            </span>
+                          <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                            Share this 4-digit code at pickup
                           </div>
                         </div>
                       </div>
-
-                      {/* 4-Digit Renter Secret PIN Section */}
-                      {o.status === "cancelled" ? (
-                        <div className="pt-3 border-t border-neutral-200/60 dark:border-white/5 flex items-center gap-2 text-xs text-neutral-400 dark:text-neutral-500">
-                          <XCircle className="w-3.5 h-3.5 text-neutral-400" />
-                          <span>Booking Cancelled • No handover required</span>
-                        </div>
-                      ) : revealedPins[o.id] ? (
-                        <div className="pt-2 border-t border-neutral-200/60 dark:border-white/5">
-                          <SecretPinDisplay
-                            pin={revealedPins[o.id].pin}
-                            type="renter"
-                            title="Renter Secret PIN"
-                            subtitle="Share this 4-digit code with the equipment owner at handover."
-                            onHide={() => handleRevealSecretPin(o.id)}
-                            compact={false}
-                          />
-                        </div>
-                      ) : (
-                        <div className="pt-3 border-t border-neutral-200/60 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-100/60 dark:bg-white/[0.03] p-3.5 rounded-xl border border-neutral-200/60 dark:border-white/5">
-                          <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 rounded-lg bg-white dark:bg-white/10 grid place-items-center text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-white/10 shrink-0">
-                              <KeyRound className="h-4 w-4" />
-                            </div>
-                            <div>
-                              <div className="text-xs font-bold text-neutral-900 dark:text-white">
-                                Equipment Handover PIN
-                              </div>
-                              <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                                Share this 4-digit verification code with the equipment owner at pickup
-                              </div>
-                            </div>
-                          </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {(o.status === "active" || o.status === "pending") && (
                           <button
                             type="button"
-                            onClick={() => handleRevealSecretPin(o.id)}
-                            disabled={loadingPinOrderId === o.id}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-neutral-300 dark:border-white/15 hover:bg-neutral-50 dark:hover:bg-white/15 text-neutral-900 dark:text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+                            onClick={() => handleCancelOrder(o.id)}
+                            disabled={cancellingOrderId === o.id}
+                            className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors disabled:opacity-50 cursor-pointer"
                           >
-                            <KeyRound className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
-                            <span>{loadingPinOrderId === o.id ? "Retrieving PIN..." : "Reveal Secret PIN"}</span>
+                            {cancellingOrderId === o.id ? "Cancelling..." : "Cancel"}
                           </button>
-                        </div>
-                      )}
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRevealSecretPin(o.id)}
+                          disabled={loadingPinOrderId === o.id}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 hover:opacity-90"
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
+                          <span>{loadingPinOrderId === o.id ? "Retrieving PIN..." : "Reveal Secret PIN"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                       {/* Live Rental Queue with 8 milestones and live timer */}
                       {o.status !== "cancelled" && (
@@ -690,8 +685,6 @@ export default function Dashboard() {
                   ))}
                 </div>
               )}
-            </div>
-          </div>
         </div>
       </div>
     </DashboardLayout>

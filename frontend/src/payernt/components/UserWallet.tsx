@@ -188,9 +188,6 @@ export function UserWalletView({
             <Wallet className="h-7 w-7 text-foreground" />
             <span>Wallet</span>
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Rental yields, withdrawable wallet balance, bank settlements, and transaction history.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -210,109 +207,111 @@ export function UserWalletView({
         </div>
       </div>
 
-      {/* Primary Wallet Balance Card */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-secondary/30 p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-muted-foreground block">
+      {/* Primary Wallet Balance Card (Compact & Sleek) */}
+      <div className="relative overflow-hidden rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/85 backdrop-blur-xl p-4 sm:p-5 shadow-xs">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-emerald-500/10 blur-2xl"
+        />
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 relative z-10">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">
                 PAYE₹NT WALLET
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-secondary text-foreground border border-border">
+              <span className="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300">
                 {wallet.accountId || "PAYERNT_USER_001"}
               </span>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl sm:text-5xl font-black text-foreground font-display tracking-tight">
+
+            <div className="flex items-baseline gap-2.5 flex-wrap">
+              <span className="text-2xl sm:text-3xl font-black text-foreground font-display tracking-tight tabular-nums">
                 ₹{wallet.availableBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
-            </div>
-            <div className="flex items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/20">
-                <CheckCircle2 className="h-3 w-3" /> Available Balance
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                <CheckCircle2 className="h-3 w-3 shrink-0" />
+                <span>Available</span>
               </span>
-              <span className="text-xs text-muted-foreground">Ready for instant bank withdrawal</span>
             </div>
+
+            <p className="text-[11px] text-muted-foreground">
+              Ready for instant bank withdrawal
+            </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setWithdrawError(null);
-                setWithdrawStep("amount");
-                setWithdrawAmountInput("");
-                setIsWithdrawModalOpen(true);
-              }}
-              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-foreground text-background text-sm font-bold shadow-md hover:opacity-90 active:scale-98 transition-all cursor-pointer text-center"
-            >
-              Withdraw Money
-            </button>
-          </div>
-        </div>
-
-        {/* Subtle background branding watermark */}
-        <div className="absolute right-4 -bottom-6 text-foreground/5 font-black text-9xl select-none pointer-events-none font-serif">
-          ₹
+          <button
+            type="button"
+            onClick={() => {
+              setWithdrawError(null);
+              setWithdrawStep("amount");
+              setWithdrawAmountInput("");
+              setIsWithdrawModalOpen(true);
+            }}
+            className="w-full sm:w-auto px-4 py-2.5 sm:px-5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-950 text-xs sm:text-sm font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Withdraw Money</span>
+          </button>
         </div>
       </div>
 
-      {/* Financial Breakdown 4-Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Financial Breakdown 4-Stat Cards (Horizontal Row on Mobile, Grid on sm+) */}
+      <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5 sm:overflow-visible">
         {/* Available Balance */}
-        <div className="p-5 rounded-2xl border border-border bg-card space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Available Balance</span>
-            <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <ArrowDownLeft className="h-4 w-4" />
+        <div className="min-w-[164px] shrink-0 snap-start sm:min-w-0 p-3.5 sm:p-4 rounded-2xl border border-border bg-card space-y-1.5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2 text-muted-foreground">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate">Available Balance</span>
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <ArrowDownLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-display">
+          <div className="text-lg sm:text-2xl font-black text-foreground font-display tabular-nums">
             ₹{wallet.availableBalance.toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-muted-foreground">Available to withdraw anytime</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">Available to withdraw anytime</p>
         </div>
 
         {/* Pending Amount */}
-        <div className="p-5 rounded-2xl border border-border bg-card space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Pending Amount</span>
-            <div className="h-8 w-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <Clock className="h-4 w-4" />
+        <div className="min-w-[164px] shrink-0 snap-start sm:min-w-0 p-3.5 sm:p-4 rounded-2xl border border-border bg-card space-y-1.5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2 text-muted-foreground">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate">Pending Amount</span>
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-400 font-display">
+          <div className="text-lg sm:text-2xl font-black text-amber-600 dark:text-amber-400 font-display tabular-nums">
             ₹{wallet.pendingBalance.toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-muted-foreground">Active rental escrow settlements</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">Active rental escrow settlements</p>
         </div>
 
         {/* Total Received */}
-        <div className="p-5 rounded-2xl border border-border bg-card space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Total Received</span>
-            <div className="h-8 w-8 rounded-xl bg-primary/10 text-foreground flex items-center justify-center">
-              <ShieldCheck className="h-4 w-4" />
+        <div className="min-w-[164px] shrink-0 snap-start sm:min-w-0 p-3.5 sm:p-4 rounded-2xl border border-border bg-card space-y-1.5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2 text-muted-foreground">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate">Total Received</span>
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-primary/10 text-foreground flex items-center justify-center shrink-0">
+              <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-display">
+          <div className="text-lg sm:text-2xl font-black text-foreground font-display tabular-nums">
             ₹{wallet.totalReceived.toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-muted-foreground">Lifetime rental earnings credited</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">Lifetime rental earnings credited</p>
         </div>
 
         {/* Total Withdrawn */}
-        <div className="p-5 rounded-2xl border border-border bg-card space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Total Withdrawn</span>
-            <div className="h-8 w-8 rounded-xl bg-secondary text-muted-foreground flex items-center justify-center">
-              <ArrowUpRight className="h-4 w-4" />
+        <div className="min-w-[164px] shrink-0 snap-start sm:min-w-0 p-3.5 sm:p-4 rounded-2xl border border-border bg-card space-y-1.5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2 text-muted-foreground">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate">Total Withdrawn</span>
+            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl bg-secondary text-muted-foreground flex items-center justify-center shrink-0">
+              <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-display">
+          <div className="text-lg sm:text-2xl font-black text-foreground font-display tabular-nums">
             ₹{wallet.totalWithdrawn.toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-muted-foreground">Transferred to bank accounts</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">Transferred to bank accounts</p>
         </div>
       </div>
 

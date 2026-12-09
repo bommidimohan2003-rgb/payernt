@@ -199,13 +199,13 @@ export function PayerntHome({
           )}
         </div>
 
-        {/* Mobile 2x2 Metric Grid: Balance, Earnings, Listings, Rentals */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        {/* Mobile Horizontal Side-by-Side Metric Row: Balance, Earnings, Listings, Rentals */}
+        <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {/* Card 1: Balance */}
           <button
             type="button"
             onClick={() => onNavigate("wallet")}
-            className="p-4 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[102px] group"
+            className="min-w-[146px] shrink-0 snap-start p-3 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[92px] group"
           >
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
@@ -234,7 +234,7 @@ export function PayerntHome({
           <button
             type="button"
             onClick={() => onNavigate("analytics")}
-            className="p-4 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[102px] group"
+            className="min-w-[146px] shrink-0 snap-start p-3 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[92px] group"
           >
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
@@ -263,7 +263,7 @@ export function PayerntHome({
           <button
             type="button"
             onClick={() => onNavigate("products")}
-            className="p-4 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[102px] group"
+            className="min-w-[146px] shrink-0 snap-start p-3 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[92px] group"
           >
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
@@ -292,7 +292,7 @@ export function PayerntHome({
           <button
             type="button"
             onClick={() => onNavigate("requests")}
-            className="p-4 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[102px] group"
+            className="min-w-[146px] shrink-0 snap-start p-3 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] shadow-xs dark:shadow-md flex flex-col justify-between text-left transition-all active:scale-[0.98] cursor-pointer min-h-[92px] group"
           >
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
@@ -661,44 +661,44 @@ export function PayerntHome({
             </div>
           </div>
 
-          {/* 2. Top 4 Metric Cards in One Line (Responsive: 1 col on mobile, 2 on tablet, 4 on desktop) */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 sm:mt-8">
+          {/* 2. Top 4 Compact Metric Cards Horizontally Side by Side on Mobile, 4-col Grid on sm+ */}
+          <div className="relative z-10 flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible mt-5 sm:mt-6">
             {/* Metric 1: Available Balance */}
             <button
               type="button"
               onClick={() => onNavigate("wallet")}
-              className="group p-5 rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-sm dark:shadow-lg text-left transition-all cursor-pointer"
+              className="group min-w-[156px] shrink-0 snap-start sm:min-w-0 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-xs text-left transition-all cursor-pointer"
             >
               <div>
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2.5 rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
-                      <Wallet className="h-5 w-5 stroke-[1.8]" />
+                <div className="flex items-center justify-between w-full gap-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
+                      <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.8]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
+                      <p className="text-[11px] sm:text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
                         {tPayernt.availableBalance}
                       </p>
-                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
                         {tPayernt.walletFunds}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                  <ChevronRight className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0" />
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-2.5 sm:mt-3">
                   {isLoading ? (
-                    <div className="h-8 w-24 bg-neutral-200 dark:bg-white/10 rounded" />
+                    <div className="h-6 w-20 bg-neutral-200 dark:bg-white/10 rounded" />
                   ) : (
-                    <span className="text-2xl lg:text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display">
+                    <span className="text-lg sm:text-xl lg:text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display tabular-nums">
                       ₹{availableBalance.toLocaleString("en-IN")}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="h-[3px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-5">
+              <div className="h-[2.5px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-2.5 sm:mt-3">
                 <div className="h-full bg-neutral-800 dark:bg-white/80 rounded-full w-2/5" />
               </div>
             </button>
@@ -707,38 +707,38 @@ export function PayerntHome({
             <button
               type="button"
               onClick={() => onNavigate("analytics")}
-              className="group p-5 rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-sm dark:shadow-lg text-left transition-all cursor-pointer"
+              className="group min-w-[156px] shrink-0 snap-start sm:min-w-0 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-xs text-left transition-all cursor-pointer"
             >
               <div>
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2.5 rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
-                      <BarChart3 className="h-5 w-5 stroke-[1.8]" />
+                <div className="flex items-center justify-between w-full gap-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
+                      <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.8]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
+                      <p className="text-[11px] sm:text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
                         {tPayernt.totalEarnings}
                       </p>
-                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
                         {tPayernt.totalIncomeEarned}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                  <ChevronRight className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0" />
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-2.5 sm:mt-3">
                   {isLoading ? (
-                    <div className="h-8 w-24 bg-neutral-200 dark:bg-white/10 rounded" />
+                    <div className="h-6 w-20 bg-neutral-200 dark:bg-white/10 rounded" />
                   ) : (
-                    <span className="text-2xl lg:text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display">
+                    <span className="text-lg sm:text-xl lg:text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display tabular-nums">
                       ₹{totalEarnings.toLocaleString("en-IN")}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="h-[3px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-5">
+              <div className="h-[2.5px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-2.5 sm:mt-3">
                 <div className="h-full bg-neutral-800 dark:bg-white/80 rounded-full w-1/2" />
               </div>
             </button>
@@ -747,38 +747,38 @@ export function PayerntHome({
             <button
               type="button"
               onClick={() => onNavigate("products")}
-              className="group p-5 rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-sm dark:shadow-lg text-left transition-all cursor-pointer"
+              className="group min-w-[156px] shrink-0 snap-start sm:min-w-0 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-xs text-left transition-all cursor-pointer"
             >
               <div>
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2.5 rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
-                      <Package className="h-5 w-5 stroke-[1.8]" />
+                <div className="flex items-center justify-between w-full gap-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
+                      <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.8]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
+                      <p className="text-[11px] sm:text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
                         {tPayernt.listings}
                       </p>
-                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
                         {tPayernt.gearListed}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                  <ChevronRight className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0" />
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-2.5 sm:mt-3">
                   {isLoading ? (
-                    <div className="h-8 w-14 bg-neutral-200 dark:bg-white/10 rounded" />
+                    <div className="h-6 w-12 bg-neutral-200 dark:bg-white/10 rounded" />
                   ) : (
-                    <span className="text-2xl lg:text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display">
+                    <span className="text-lg sm:text-xl lg:text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display tabular-nums">
                       {String(activeProducts).padStart(2, "0")}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="h-[3px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-5">
+              <div className="h-[2.5px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-2.5 sm:mt-3">
                 <div className="h-full bg-neutral-800 dark:bg-white/80 rounded-full w-3/5" />
               </div>
             </button>
@@ -787,38 +787,38 @@ export function PayerntHome({
             <button
               type="button"
               onClick={() => onNavigate("requests")}
-              className="group p-5 rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-sm dark:shadow-lg text-left transition-all cursor-pointer"
+              className="group min-w-[156px] shrink-0 snap-start sm:min-w-0 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-neutral-50/90 hover:bg-neutral-100/90 border-neutral-200/90 dark:bg-[#1E1E1E]/90 dark:hover:bg-[#141924] dark:border-white/[0.07] border flex flex-col justify-between shadow-xs text-left transition-all cursor-pointer"
             >
               <div>
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2.5 rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
-                      <Calendar className="h-5 w-5 stroke-[1.8]" />
+                <div className="flex items-center justify-between w-full gap-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-white/[0.05] border border-neutral-200 dark:border-white/10 text-neutral-700 group-hover:text-black dark:text-neutral-200 dark:group-hover:text-white transition-colors shrink-0">
+                      <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.8]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
+                      <p className="text-[11px] sm:text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-tight truncate">
                         {tPayernt.activeRentals}
                       </p>
-                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium truncate">
                         {tPayernt.activeBookings}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                  <ChevronRight className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300 group-hover:translate-x-0.5 transition-all shrink-0" />
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-2.5 sm:mt-3">
                   {isLoading ? (
-                    <div className="h-8 w-14 bg-neutral-200 dark:bg-white/10 rounded" />
+                    <div className="h-6 w-12 bg-neutral-200 dark:bg-white/10 rounded" />
                   ) : (
-                    <span className="text-2xl lg:text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display">
+                    <span className="text-lg sm:text-xl lg:text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight font-display tabular-nums">
                       {String(activeRentals).padStart(2, "0")}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="h-[3px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-5">
+              <div className="h-[2.5px] w-full bg-neutral-200 dark:bg-white/10 rounded-full overflow-hidden mt-2.5 sm:mt-3">
                 <div className="h-full bg-neutral-800 dark:bg-white/80 rounded-full w-1/3" />
               </div>
             </button>

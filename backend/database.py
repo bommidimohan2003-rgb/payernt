@@ -1191,6 +1191,8 @@ def init_db(force: bool = False):
     add_column_safely("deliveries", "location_directions TEXT NULL")
     add_column_safely("deliveries", "delivery_type VARCHAR(50) NOT NULL DEFAULT 'OUTBOUND'")
     add_column_safely("deliveries", "service_area_id VARCHAR(64) NOT NULL DEFAULT 'DEFAULT'")
+    add_column_safely("deliveries", "pickup_latitude DECIMAL(10, 8) NULL")
+    add_column_safely("deliveries", "pickup_longitude DECIMAL(11, 8) NULL")
 
     # Create delivery_location_updates table
     execute_query("""
@@ -5368,12 +5370,17 @@ def create_notification(email: str = None, title_or_dict: Any = None, message: s
     if notif_audience_role in ("PAYERNT", "COMMON"):
         try:
             from payernt_database import add_payernt_notification
+            normalized_action_route = (notif_link or "bookings").strip().lstrip("/")
+            if normalized_action_route.startswith("payernt/"):
+                normalized_action_route = normalized_action_route[len("payernt/"):]
+            if normalized_action_route == "orders":
+                normalized_action_route = "bookings"
             add_payernt_notification(
                 owner_id=clean_email,
                 title=notif_title,
                 message=notif_message,
                 type_=notif_type,
-                action_route=notif_link or "orders",
+                action_route=normalized_action_route or "bookings",
                 booking_id=notif_booking_id,
                 product_name=notif_product_name,
                 event_key=notif_event_key,
@@ -9213,34 +9220,41 @@ def get_or_create_delivery(booking_id: str, current_user_email: str) -> dict:
     product_id = order.get("product_id") or order.get("productId") or ""
     
     product = None
+    pp_row = None
     try:
         product = fetch_one("SELECT * FROM custom_products WHERE id = %s", (product_id,))
     except Exception:
         pass
     if not product:
         product = MOCK_CUSTOM_PRODUCTS.get(product_id, {})
+    if not product and product_id:
+        try:
+            pp_row = fetch_one("SELECT owner_email, area, city, pincode FROM payernt_products WHERE id = %s LIMIT 1", (product_id,))
+        except Exception:
+            pass
 
-    lender_email = product.get("user_email") or "lender@payent.in"
+    lender_email = (
+        order.get("lender_email")
+        or (product.get("user_email") if product else None)
+        or (pp_row.get("owner_email") if pp_row else None)
+        or "lender@payent.in"
+    )
     customer = get_user(customer_email) or {}
     lender = get_user(lender_email) or {}
 
     order_pickup = str(order.get("pickup_location") or order.get("pickupLocation") or "").strip()
-    if not order_pickup:
-        pid_val = order.get("product_id") or order.get("productId")
-        if pid_val:
-            try:
-                pp_row = fetch_one("SELECT area, city, pincode FROM payernt_products WHERE id = %s LIMIT 1", (pid_val,))
-                if pp_row:
-                    parts = [str(x).strip() for x in [pp_row.get("area"), pp_row.get("city"), pp_row.get("pincode")] if x and str(x).strip()]
-                    dedup = []
-                    for p_part in parts:
-                        if not dedup or dedup[-1].lower() != p_part.lower():
-                            dedup.append(p_part)
-                    order_pickup = ", ".join(dedup)
-            except Exception:
-                pass
+    prod_area_addr = ""
+    if pp_row:
+        parts = [str(x).strip() for x in [pp_row.get("area"), pp_row.get("city"), pp_row.get("pincode")] if x and str(x).strip()]
+        dedup = []
+        for p_part in parts:
+            if not dedup or dedup[-1].lower() != p_part.lower():
+                dedup.append(p_part)
+        prod_area_addr = ", ".join(dedup)
+    lender_parts = [str(x).strip() for x in [lender.get("address"), lender.get("city"), lender.get("pincode")] if x and str(x).strip()]
+    lender_full_addr = ", ".join(lender_parts)
     order_delivery = str(order.get("delivery_address") or order.get("deliveryAddress") or "").strip()
-    pickup_address = order_pickup or f"{lender.get('address', '')}, {lender.get('city', '')}".strip(", ")
+    pickup_address = order_pickup or lender_full_addr or prod_area_addr
     delivery_address = order_delivery or f"{customer.get('address', '')}, {customer.get('city', '')}".strip(", ")
 
     pickup_lat = float(lender["latitude"]) if lender.get("latitude") is not None else None
@@ -9258,6 +9272,8 @@ def get_or_create_delivery(booking_id: str, current_user_email: str) -> dict:
         "status": "PENDING",
         "pickup_address": pickup_address,
         "delivery_address": delivery_address,
+        "pickup_latitude": pickup_lat,
+        "pickup_longitude": pickup_lng,
         "delivery_latitude": delivery_lat,
         "delivery_longitude": delivery_lng,
         "current_latitude": pickup_lat,

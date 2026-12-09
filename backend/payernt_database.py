@@ -4136,10 +4136,60 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
     bookings = []
     seen_ids = set()
 
+    # Pre-fetch this vendor's product IDs once so booking queries avoid cross-table OR full scans
+    vendor_product_ids: List[str] = []
+    try:
+        ph_ident = ", ".join(["%s"] * len(ident_list))
+        pp_rows = fetch_all(
+            f"SELECT id FROM payernt_products WHERE owner_id IN ({ph_ident}) OR owner_email IN ({ph_ident})",
+            tuple(ident_list) * 2,
+        ) or []
+        cp_rows = fetch_all(
+            f"SELECT id FROM custom_products WHERE user_email IN ({ph_ident})",
+            tuple(ident_list),
+        ) or []
+        vendor_product_ids = list({
+            str(row["id"]).strip()
+            for row in (pp_rows + cp_rows)
+            if row and row.get("id")
+        })
+    except Exception:
+        vendor_product_ids = []
+
     # 1. Query DB rental_security joined with orders, products, cancellations, and deliveries
     try:
         placeholders = ", ".join(["%s"] * len(ident_list))
-        query = f"""
+        sec_conds = [f"sec.vendor_id IN ({placeholders})"]
+        sec_params: List[Any] = list(ident_list)
+        if vendor_product_ids:
+            ph_prod = ", ".join(["%s"] * len(vendor_product_ids))
+            sec_conds.append(f"sec.product_id IN ({ph_prod})")
+            sec_params.extend(vendor_product_ids)
+
+        order_conds_for_sec = [
+            f"o.lender_email IN ({placeholders})",
+            f"o.vendor_id IN ({placeholders})",
+        ]
+        order_params_for_sec: List[Any] = list(ident_list) * 2
+        if vendor_product_ids:
+            ph_prod = ", ".join(["%s"] * len(vendor_product_ids))
+            order_conds_for_sec.append(f"o.product_id IN ({ph_prod})")
+            order_params_for_sec.extend(vendor_product_ids)
+
+        # Resolve matching booking_ids first via single-table predicates before joining
+        id_union_sql = f"""
+            SELECT booking_id, created_at FROM rental_security sec WHERE {' OR '.join(sec_conds)}
+            UNION
+            SELECT id AS booking_id, created_at FROM orders o WHERE {' OR '.join(order_conds_for_sec)}
+            ORDER BY created_at DESC
+            LIMIT %s
+        """
+        id_rows = fetch_all(id_union_sql, tuple(sec_params + order_params_for_sec + [limit])) or []
+        candidate_booking_ids = [str(r["booking_id"]).strip() for r in id_rows if r and r.get("booking_id")]
+
+        if candidate_booking_ids:
+            ph_bids = ", ".join(["%s"] * len(candidate_booking_ids))
+            query = f"""
             SELECT 
                 sec.booking_id,
                 sec.product_id,
@@ -4217,17 +4267,13 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
             LEFT JOIN payernt_products pp ON sec.product_id = pp.id
             LEFT JOIN custom_products cp ON sec.product_id = cp.id
             LEFT JOIN deliveries d ON sec.booking_id = d.booking_id
-            WHERE sec.vendor_id IN ({placeholders}) 
-               OR pp.owner_id IN ({placeholders})
-               OR pp.owner_email IN ({placeholders})
-               OR cp.user_email IN ({placeholders})
-               OR o.lender_email IN ({placeholders})
-               OR o.vendor_id IN ({placeholders})
+            WHERE sec.booking_id IN ({ph_bids})
             ORDER BY sec.created_at DESC
             LIMIT %s
         """
-        params = list(ident_list) * 6 + [limit]
-        rows = fetch_all(query, tuple(params))
+            rows = fetch_all(query, tuple(candidate_booking_ids + [limit]))
+        else:
+            rows = []
         if rows:
             for r in rows:
                 b_id = r.get("booking_id")
@@ -4399,6 +4445,17 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
         remaining_limit = limit - len(bookings)
         try:
             placeholders = ", ".join(["%s"] * len(ident_list))
+            orders_where = [
+                f"o.lender_email IN ({placeholders})",
+                f"o.vendor_id IN ({placeholders})",
+            ]
+            params_o: List[Any] = list(ident_list) * 2
+            if vendor_product_ids:
+                ph_prod_o = ", ".join(["%s"] * len(vendor_product_ids))
+                orders_where.append(f"o.product_id IN ({ph_prod_o})")
+                params_o.extend(vendor_product_ids)
+            params_o.append(remaining_limit)
+
             orders_query = f"""
                 SELECT 
                     o.id as booking_id,
@@ -4444,15 +4501,10 @@ def get_payernt_vendor_bookings(vendor_id: str, limit: int = 50, vendor_email: O
                 LEFT JOIN custom_products cp ON o.product_id = cp.id
                 LEFT JOIN booking_cancellations bc ON o.id = bc.booking_id
                 LEFT JOIN deliveries d ON o.id = d.booking_id
-                WHERE pp.owner_id IN ({placeholders})
-                   OR pp.owner_email IN ({placeholders})
-                   OR cp.user_email IN ({placeholders})
-                   OR o.lender_email IN ({placeholders})
-                   OR o.vendor_id IN ({placeholders})
+                WHERE {' OR '.join(orders_where)}
                 ORDER BY o.created_at DESC
                 LIMIT %s
             """
-            params_o = list(ident_list) * 5 + [remaining_limit]
             o_rows = fetch_all(orders_query, tuple(params_o))
             if o_rows:
                 for r in o_rows:

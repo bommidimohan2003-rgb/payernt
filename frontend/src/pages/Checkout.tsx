@@ -1995,7 +1995,7 @@ export default function Checkout() {
             type="frequently_together"
             badge="Add-on"
             layout="compact"
-            className="pt-8 mt-8 border-t border-border/80"
+            className="pt-8 mt-8"
           />
         )}
 

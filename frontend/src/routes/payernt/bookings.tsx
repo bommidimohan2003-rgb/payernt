@@ -27,7 +27,7 @@ function PayerntBookingsRoute() {
   } = usePayernt();
 
   useEffect(() => {
-    fetchBookings(true);
+    fetchBookings(false);
   }, [fetchBookings]);
 
   return (
