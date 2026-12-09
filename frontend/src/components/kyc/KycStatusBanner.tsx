@@ -172,37 +172,33 @@ export function KycStatusBanner({ role, className = "" }: KycStatusBannerProps) 
   if (status === "REJECTED") {
     return (
       <div
-        className={`w-full rounded-2xl bg-red-500/10 dark:bg-red-500/10 border border-red-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${className}`}
+        className={`w-full rounded-2xl bg-red-50/90 dark:bg-red-950/30 border border-red-200/80 dark:border-red-500/25 border-l-4 border-l-red-500 px-3.5 py-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs shadow-2xs ${className}`}
         role="alert"
         aria-label="KYC Rejected"
       >
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="p-2 rounded-xl bg-red-500/20 text-red-600 dark:text-red-400 shrink-0 mt-0.5 sm:mt-0">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+          <div className="h-8 w-8 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
             <ShieldAlert className="h-4 w-4" />
           </div>
-          <div>
-            <div className="font-bold text-red-950 dark:text-red-200">
-              Your KYC needs attention. Please review and resubmit.
+          <div className="min-w-0">
+            <div className="font-bold text-red-950 dark:text-red-100 leading-snug">
+              KYC Needs Attention
             </div>
-            {rejectionReason ? (
-              <p className="text-red-800 dark:text-red-300/90 mt-0.5 font-medium">
-                Reason: {rejectionReason}
-              </p>
-            ) : (
-              <p className="text-red-800 dark:text-red-300/80 mt-0.5">
-                The uploaded {expectedDoc} could not be verified. Please update your document to proceed.
-              </p>
-            )}
+            <p className="text-[11px] text-red-700/90 dark:text-red-300/90 mt-0.5 leading-snug line-clamp-2">
+              {rejectionReason
+                ? `Reason: ${rejectionReason}`
+                : `The uploaded ${expectedDoc} could not be verified. Please update your document.`}
+            </p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={handleAction}
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+          className="self-end sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
         >
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
           <span>Review & Resubmit</span>
+          <ArrowRight className="h-3 w-3 shrink-0" />
         </button>
       </div>
     );

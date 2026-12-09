@@ -231,9 +231,6 @@ export function PayerntMessages({
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Admin reviews, gear revisions, and product approval notices.
-            </p>
           </div>
         </div>
 

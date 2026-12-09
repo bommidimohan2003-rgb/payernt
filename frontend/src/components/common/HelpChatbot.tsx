@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { api } from "@/utils/api";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
@@ -48,6 +49,8 @@ const DEFAULT_LENDER_SUGGESTIONS = [
 ];
 
 export function HelpChatbot() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isLenderRoute = pathname.startsWith("/payernt");
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -287,7 +290,7 @@ export function HelpChatbot() {
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.96 }}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:bottom-6 right-3 sm:right-6 z-40 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-[#17191C] text-white shadow-[0_12px_32px_-4px_rgba(23,25,28,0.38)] flex items-center justify-center border border-white/10 hover:bg-[#252930] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 cursor-pointer"
+        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full bg-[#17191C] text-white shadow-[0_12px_32px_-4px_rgba(23,25,28,0.38)] hidden md:flex items-center justify-center border border-white/10 hover:bg-[#252930] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 cursor-pointer"
         aria-label="Payent Support Assistant"
       >
         <AnimatePresence mode="wait">

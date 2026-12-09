@@ -981,9 +981,9 @@ export default function Categories() {
           </div>
         </div>
 
-          {/* Explore Equipment Grid (Taller Portrait Cards & Responsive 2/3/4 Column Grid) */}
+          {/* Explore Equipment Grid (Compact Cute Mini-Cards: 2/3/4/5/6 Column Grid) */}
           {isLoadingProducts ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5">
               {Array.from({ length: 8 }).map((_, i) => (
                 <RentalProductCardSkeleton key={i} variant="explore" />
               ))}
@@ -1008,7 +1008,7 @@ export default function Categories() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5">
               {filteredProducts.map((product) => (
                 <RentalProductCard key={String(product.id)} product={product} variant="explore" />
               ))}

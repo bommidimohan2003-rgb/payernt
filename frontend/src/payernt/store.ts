@@ -595,7 +595,7 @@ export function usePayerntStore() {
   const lastWalletFetchRef = useRef<number>(0);
   const lastNotifsFetchRef = useRef<number>(0);
   const lastMessagesFetchRef = useRef<number>(0);
-  const CACHE_TTL_MS = 15000;
+  const CACHE_TTL_MS = 60000;
 
   const mapRawBookingToRentalRequest = useCallback((b: any): RentalRequest => {
     const rawTotalDays = Number(b.totalDays ?? b.total_days ?? b.rentalDays ?? 0);
@@ -788,7 +788,9 @@ export function usePayerntStore() {
       if (inFlightBookingsRef.current && !force)
         return inFlightBookingsRef.current;
 
-      setIsLoadingBookings(true);
+      if (force || rentalRequests.length === 0) {
+        setIsLoadingBookings(true);
+      }
       setBookingsError(null);
 
       const promise = (async () => {
@@ -1143,8 +1145,8 @@ export function usePayerntStore() {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
         const elapsed = Date.now() - lastDashboardFetchRef.current;
-        if (elapsed > 15000) {
-          refreshDashboard();
+        if (elapsed > 60000) {
+          refreshDashboard(false);
           fetchNotifications(false);
         }
       }
@@ -1179,11 +1181,9 @@ export function usePayerntStore() {
         typeof document !== "undefined" &&
         document.visibilityState === "visible"
       ) {
-        refreshDashboard(false);
-        fetchBookings(false);
         fetchNotifications(false);
       }
-    }, 30000);
+    }, 120000);
 
     return () => {
       window.removeEventListener("paye₹nt_data_refresh", handleRefresh);

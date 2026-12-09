@@ -204,6 +204,8 @@ export default function DeliveryPartners() {
       setDeleteDialogOpen(false);
       handleCloseDrawer();
       queryClient.invalidateQueries({ queryKey: ["admin-delivery-partners"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-delivery-partner-detail", selectedPartnerId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-delivery-kyc"] });
     } catch (err: any) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail;

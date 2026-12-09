@@ -115,9 +115,6 @@ export function LenderSettingsView({
             <h1 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white tracking-tight font-display">
               {tPayernt.lenderSettings}
             </h1>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-              {tCommon.settings} &bull; {tPayernt.tagline}
-            </p>
           </div>
         </div>
       </div>

@@ -1652,10 +1652,10 @@ def delete_delivery_partner_admin(
     - Clears location & free-text keys from delivery_status_history
     - Emits audit log record containing no deleted PII
     """
-    if admin.get("role") != "superadmin":
+    if str(admin.get("role") or "").lower() not in ("admin", "superadmin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Forbidden: Superadmin privileges required to delete a delivery partner.",
+            detail="Forbidden: Admin or Superadmin privileges required to delete a delivery partner.",
         )
 
     clean_id = partner_id.strip()
@@ -2032,11 +2032,39 @@ def get_active_delivery_for_partner(
                                         if not active_del["product_image"] and cp_row.get("image"):
                                             active_del["product_image"] = cp_row.get("image")
 
+                            vendor_full_addr = ""
+                            if vendor_email:
+                                cursor.execute(
+                                    "SELECT phone, address, city, pincode, latitude, longitude FROM users WHERE LOWER(email) = LOWER(%s) LIMIT 1",
+                                    (vendor_email,),
+                                )
+                                v_row = cursor.fetchone()
+                                if v_row:
+                                    if not active_del.get("vendor_phone") and v_row.get("phone"):
+                                        active_del["vendor_phone"] = v_row["phone"]
+                                    v_parts = [
+                                        str(x).strip()
+                                        for x in [v_row.get("address"), v_row.get("city"), v_row.get("pincode")]
+                                        if x and str(x).strip()
+                                    ]
+                                    vendor_full_addr = ", ".join(v_parts)
+                                    if active_del.get("pickup_latitude") is None and v_row.get("latitude") is not None:
+                                        active_del["pickup_latitude"] = v_row.get("latitude")
+                                    if active_del.get("pickup_longitude") is None and v_row.get("longitude") is not None:
+                                        active_del["pickup_longitude"] = v_row.get("longitude")
+
                             curr_pick = str(active_del.get("pickup_address") or "").strip()
-                            if not curr_pick or curr_pick in ("Payent Logistics Hub, Bengaluru", "Payent Logistics Hub", "Lender Hub", "Vendor Location"):
-                                real_pick = str(ord_row.get("pickup_location") or "").strip() or prod_area_addr
-                                if real_pick:
+                            is_generic_or_city_only = (
+                                not curr_pick
+                                or curr_pick in ("Payent Logistics Hub, Bengaluru", "Payent Logistics Hub", "Lender Hub", "Vendor Location")
+                                or ("," not in curr_pick and len(curr_pick) < 25)
+                            )
+                            if is_generic_or_city_only:
+                                real_pick = str(ord_row.get("pickup_location") or "").strip() or vendor_full_addr or prod_area_addr
+                                if real_pick and len(real_pick) > len(curr_pick):
                                     active_del["pickup_address"] = real_pick
+                            elif vendor_full_addr and not curr_pick:
+                                active_del["pickup_address"] = vendor_full_addr
 
                             if not str(active_del.get("delivery_address") or "").strip() and ord_row.get("delivery_address"):
                                 active_del["delivery_address"] = ord_row.get("delivery_address")
@@ -2056,15 +2084,10 @@ def get_active_delivery_for_partner(
                                     active_del["customer_phone"] = u_row["phone"]
 
                             if not active_del.get("vendor_phone") and vendor_email:
-                                cursor.execute("SELECT phone FROM users WHERE LOWER(email) = LOWER(%s) LIMIT 1", (vendor_email,))
-                                v_row = cursor.fetchone()
-                                if v_row and v_row.get("phone"):
-                                    active_del["vendor_phone"] = v_row["phone"]
-                                else:
-                                    cursor.execute("SELECT phone FROM payernt_accounts WHERE LOWER(email) = LOWER(%s) LIMIT 1", (vendor_email,))
-                                    va_row = cursor.fetchone()
-                                    if va_row and va_row.get("phone"):
-                                        active_del["vendor_phone"] = va_row["phone"]
+                                cursor.execute("SELECT phone FROM payernt_accounts WHERE LOWER(email) = LOWER(%s) LIMIT 1", (vendor_email,))
+                                va_row = cursor.fetchone()
+                                if va_row and va_row.get("phone"):
+                                    active_del["vendor_phone"] = va_row["phone"]
                     except Exception:
                         pass
         except Exception as e:
@@ -2110,7 +2133,7 @@ def get_active_delivery_for_partner(
         except Exception:
             return None, None
 
-    p_lat, p_lng = _clean_coord(active_del.get("current_latitude"), active_del.get("current_longitude"), 12.9716, 77.5946)
+    p_lat, p_lng = _clean_coord(active_del.get("pickup_latitude"), active_del.get("pickup_longitude"), 12.9716, 77.5946)
     d_lat, d_lng = _clean_coord(active_del.get("delivery_latitude"), active_del.get("delivery_longitude"), 12.9352, 77.6245)
 
     dist_info = compute_delivery_distances(
@@ -2193,8 +2216,31 @@ def get_delivery_navigation_endpoint(
         if clean_target == "drop"
         else str(delivery.get("pickup_address") or "").strip()
     )
-    raw_dest_lat = delivery.get("delivery_latitude") if clean_target == "drop" else delivery.get("current_latitude")
-    raw_dest_lng = delivery.get("delivery_longitude") if clean_target == "drop" else delivery.get("current_longitude")
+    raw_dest_lat = delivery.get("delivery_latitude") if clean_target == "drop" else delivery.get("pickup_latitude")
+    raw_dest_lng = delivery.get("delivery_longitude") if clean_target == "drop" else delivery.get("pickup_longitude")
+
+    if clean_target == "pickup" and delivery.get("booking_id"):
+        try:
+            from database import fetch_one
+            ord_row = fetch_one("SELECT product_id, lender_email, pickup_location FROM orders WHERE id = %s LIMIT 1", (delivery["booking_id"],))
+            if ord_row:
+                v_email = ord_row.get("lender_email")
+                if not v_email and ord_row.get("product_id"):
+                    pp_r = fetch_one("SELECT owner_email FROM payernt_products WHERE id = %s LIMIT 1", (ord_row["product_id"],))
+                    v_email = pp_r.get("owner_email") if pp_r else None
+                if v_email:
+                    v_u = fetch_one("SELECT address, city, pincode, latitude, longitude FROM users WHERE LOWER(email) = LOWER(%s) LIMIT 1", (v_email,))
+                    if v_u:
+                        if raw_dest_lat is None and v_u.get("latitude") is not None:
+                            raw_dest_lat = v_u.get("latitude")
+                        if raw_dest_lng is None and v_u.get("longitude") is not None:
+                            raw_dest_lng = v_u.get("longitude")
+                        if "," not in dest_address and len(dest_address) < 25:
+                            v_full = ", ".join([str(x).strip() for x in [v_u.get("address"), v_u.get("city"), v_u.get("pincode")] if x and str(x).strip()])
+                            if len(v_full) > len(dest_address):
+                                dest_address = v_full
+        except Exception:
+            pass
 
     def _valid_coord(la, lo, fake_la, fake_lo):
         try:
@@ -3793,14 +3839,15 @@ class DeliveryPartnerOrdersWsManager:
 
     async def _send_to_partner(self, partner_id: str, payload: Dict[str, Any]):
         conns = list(self.partner_connections.get(partner_id, []))
-        dead: List[WebSocket] = []
-        for ws in conns:
-            try:
-                await ws.send_json(payload)
-            except Exception:
-                dead.append(ws)
-        for ws in dead:
-            self.disconnect(partner_id, ws)
+        if not conns:
+            return
+        results = await asyncio.gather(
+            *(ws.send_json(payload) for ws in conns),
+            return_exceptions=True,
+        )
+        for ws, res in zip(conns, results):
+            if isinstance(res, Exception):
+                self.disconnect(partner_id, ws)
 
     def notify_partner(self, partner_id: str, event_type: str, data: Optional[Dict[str, Any]] = None):
         if not partner_id or partner_id not in self.partner_connections:
@@ -3855,7 +3902,7 @@ async def partner_orders_websocket(
         return
 
     jti = payload.get("jti")
-    if jti and is_token_revoked(jti):
+    if jti and await asyncio.to_thread(is_token_revoked, jti):
         await websocket.close(code=4001, reason="Token has been revoked.")
         return
 
@@ -3865,7 +3912,7 @@ async def partner_orders_websocket(
         return
 
     partner_id = payload.get("partner_id") or payload.get("sub")
-    partner = get_delivery_partner_by_id(partner_id)
+    partner = await asyncio.to_thread(get_delivery_partner_by_id, partner_id)
     if not partner or partner.get("status") in ("DELETED", "SUSPENDED", "BLOCKED"):
         await websocket.close(code=4003, reason="Partner account unavailable.")
         return

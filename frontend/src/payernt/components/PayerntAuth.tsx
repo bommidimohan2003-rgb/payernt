@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { useNavigate, Link } from "@tanstack/react-router";
 import { AnimatedCircleCheck } from "@/components/common/AnimatedCircleCheck";
 import { AuthGearShowcase } from "@/components/auth/AuthGearShowcase";
+import { cn } from "@/lib/utils";
 import type { PayerntAccount } from "../types";
 import { payerntApi } from "../payerntApiService";
 import { useTheme } from "@/hooks/useTheme";
@@ -804,8 +805,8 @@ export function PayerntAuth({
       </div>
 
       {/* Main Two-Column Composition: Left Gear Showcase from image, Right adjusted form */}
-      <main className="flex-1 w-full max-w-6xl mx-auto flex items-start justify-center px-4 pt-1 pb-8 sm:px-6 md:px-8 lg:pt-3 lg:pb-12 z-10">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <main className="flex-1 w-full max-w-6xl mx-auto flex items-start justify-center px-4 pt-3 pb-8 sm:px-6 md:px-8 lg:pt-5 lg:pb-12 z-10">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
           {/* Left Section — Gear Showcase matching user image exactly in both themes */}
           <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-start">
             <AuthGearShowcase
@@ -817,7 +818,12 @@ export function PayerntAuth({
 
           {/* Right Section — Authentication Form Card */}
           <div className="lg:col-span-6 xl:col-span-6 flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-lg shadow-xl border border-neutral-300/80 bg-card/95 dark:bg-[#1E1E1E] dark:border-neutral-700/80 backdrop-blur-2xl rounded-2xl pt-4.5 sm:pt-5 p-4.5 sm:p-5.5 space-y-3 transition-all duration-300 text-left">
+            <div
+              className={cn(
+                "relative w-full shadow-xl border border-neutral-300/80 bg-card/95 dark:bg-[#1E1E1E] dark:border-neutral-700/80 backdrop-blur-2xl rounded-2xl pt-4.5 sm:pt-5 p-4.5 sm:p-5.5 space-y-3 transition-all duration-300 text-left",
+                mode === "register" ? "max-w-lg" : "max-w-[420px]"
+              )}
+            >
               <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                 <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
                   {mode === "login" ? "Sign In to Payernt" : "Create Payernt Account"}
@@ -1689,11 +1695,6 @@ export function PayerntAuth({
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* Security Footnote */}
-              <div className="pt-3 border-t border-border/60 flex items-center justify-center text-[11px] text-muted-foreground">
-                <span>Secure peer-to-peer equipment rental</span>
-              </div>
             </div>
           </div>
         </div>

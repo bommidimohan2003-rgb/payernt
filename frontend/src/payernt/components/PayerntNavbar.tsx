@@ -5,12 +5,10 @@ import {
   Sun,
   Moon,
   Search,
-  Settings,
 } from "lucide-react";
 import type { LenderNotification, DemoUser, PayerntAccount, PayerntProduct, RentalRequest } from "../types";
 import { useTheme } from "@/hooks/useTheme";
 import { useLanguage } from "@/i18n";
-import { ProfilePhoto } from "@/components/common/ProfilePhoto";
 import { PayerntGlobalSearch } from "./PayerntGlobalSearch";
 
 const PAYERNT_SEARCH_PLACEHOLDERS = [
@@ -128,12 +126,9 @@ export function PayerntNavbar({
     }
   };
 
-  const displayName = activeAccount?.name || activeUser?.fullName || activeUser?.name || "Lender";
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const isNotifActive = pathname === "/payernt/notifications" || pathname.startsWith("/payernt/notifications");
-  const isProfileActive = pathname === "/payernt/profile" || pathname.startsWith("/payernt/profile");
-  const isSettingsActive = pathname === "/payernt/settings" || pathname.startsWith("/payernt/settings");
 
   return (
     <>
@@ -233,56 +228,6 @@ export function PayerntNavbar({
                 <Moon className="h-4 w-4 text-neutral-700 hover:text-neutral-950 transition-transform pointer-events-none" />
               )}
             </button>
-
-            {/* 3. Real User Profile Photo */}
-            <Link
-              to="/payernt/profile"
-              preload="intent"
-              preloadDelay={0}
-              onClick={() => {
-                if (onTabChange) onTabChange("profile");
-              }}
-              className={`flex items-center justify-center rounded-full transition-all cursor-pointer shrink-0 ${
-                isProfileActive
-                  ? "ring-2 ring-neutral-950 dark:ring-white shadow-xs"
-                  : "hover:ring-2 hover:ring-primary/40"
-              }`}
-              title={`${tCommon.profile} (${displayName})`}
-              aria-label={`${tCommon.profile}: ${displayName}`}
-            >
-              <ProfilePhoto
-                src={
-                  activeAccount?.profilePhotoUrl ||
-                  activeAccount?.profile_photo_url ||
-                  activeAccount?.avatar ||
-                  activeUser?.profilePhotoUrl ||
-                  activeUser?.profile_photo_url ||
-                  activeUser?.avatar
-                }
-                alt={displayName}
-                size="sm"
-                shape="circle"
-              />
-            </Link>
-
-            {/* 4. Settings Button */}
-            <Link
-              to="/payernt/settings"
-              preload="intent"
-              preloadDelay={0}
-              onClick={() => {
-                if (onTabChange) onTabChange("settings");
-              }}
-              className={`flex min-h-[44px] min-w-[44px] h-9 w-9 items-center justify-center rounded-full border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 ${
-                isSettingsActive
-                  ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 border-neutral-950 dark:border-white shadow-xs font-bold"
-                  : "border-neutral-300 dark:border-neutral-700/80 hover:border-neutral-400 dark:hover:border-neutral-500 bg-transparent hover:bg-neutral-100 dark:hover:bg-white/5 text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
-              }`}
-              aria-label={tCommon.settings}
-              title={tCommon.settings}
-            >
-              <Settings className="h-4 w-4 pointer-events-none" />
-            </Link>
           </div>
         </div>
       </header>

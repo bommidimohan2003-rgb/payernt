@@ -110,36 +110,35 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 w-full transition-colors duration-200",
+          "sticky top-0 z-40 w-full transition-colors duration-200 border-none shadow-none",
           scrolled
-            ? "bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-neutral-800/80 shadow-xs"
-            : "bg-white dark:bg-[#1E1E1E] border-b border-transparent"
+            ? "bg-white/85 dark:bg-[#1E1E1E]/85 backdrop-blur-2xl"
+            : "bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-xl"
         )}
       >
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
-          {/* 1. paYent Logo -> Navigates to the Gateway ("/") of the two sides (paye₹nt Lender / pay₹ent Renter) */}
+        <div className="mx-auto flex h-14 sm:h-16 w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
+          {/* 1. paYent Logo -> Navigates to the Gateway ("/") */}
           <div className="flex items-center shrink-0">
             <Link
               to="/"
-              className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-lg select-none py-1 transition-colors cursor-pointer"
+              className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-lg select-none py-1 transition-transform active:scale-95 cursor-pointer"
               id="nav-logo"
               title="Return to Gateway (Choose Experience)"
               aria-label="paYent Gateway"
             >
-              <LogoIcon showTagline={false} />
+              <LogoIcon showTagline={false} className="scale-90 sm:scale-100 origin-left" />
             </Link>
-            {/* Renter storefront route reference: to="/payent" */}
           </div>
 
-          {/* 2. Unified Search Bar with Typing Animation (active on BOTH Mobile & Desktop, min-h-[44px] for touch target compliance) */}
+          {/* 2. Unified Compact Search Bar with Typing Animation */}
           {!isAuthPage && (
-            <div className="flex-1 min-w-0 max-w-[170px] xs:max-w-[210px] sm:max-w-[260px] md:max-w-[300px] mx-1 sm:mx-0">
+            <div className="flex-1 min-w-0 max-w-[165px] xs:max-w-[205px] sm:max-w-[260px] md:max-w-[300px] mx-0.5 sm:mx-0">
               <button
                 type="button"
                 onClick={() => setSearchOverlayOpen(true)}
                 id="nav-desktop-search-btn"
                 aria-label="Search rentals"
-                className="w-full flex items-center gap-1.5 xs:gap-2 sm:gap-2.5 min-h-[44px] sm:min-h-[40px] px-2.5 xs:px-3 sm:px-3.5 py-2 rounded-full border border-neutral-300 dark:border-neutral-700/80 bg-neutral-50 dark:bg-[#262626] text-neutral-600 dark:text-neutral-400 hover:border-neutral-950 dark:hover:border-white hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer text-xs sm:text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                className="w-full flex items-center gap-1.5 sm:gap-2.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full border border-neutral-200/90 dark:border-white/10 bg-neutral-100/80 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 hover:border-neutral-950 dark:hover:border-white hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
               >
                 <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.75] shrink-0 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
                 <span className="truncate text-left text-[11px] xs:text-xs sm:text-sm text-neutral-600 dark:text-neutral-300">
@@ -157,8 +156,8 @@ export function Navbar() {
             </div>
           )}
 
-          {/* 3. Controls: Cart Button, Theme Toggle, Profile / Login */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* 3. Controls: Cart Button (Desktop), Theme Toggle (Mobile & Desktop), Profile / Login */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 
             {/* Rental Cart Button with real-time numeric badge (hidden on mobile, visible on desktop md+) */}
             {!isAuthPage && (
@@ -167,7 +166,7 @@ export function Navbar() {
                 id="nav-cart-btn"
                 aria-label={`Rental Cart${cartCount > 0 ? `, ${cartCount} item${cartCount > 1 ? "s" : ""}` : ""}`}
                 title="View Rental Cart"
-                className="relative h-11 w-11 sm:h-10 sm:w-10 rounded-full border border-neutral-300 dark:border-neutral-700 hover:border-neutral-950 dark:hover:border-white bg-transparent hover:bg-neutral-100 dark:hover:bg-[#262626] text-neutral-800 dark:text-neutral-200 hidden md:flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
+                className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full border border-neutral-200/90 dark:border-white/10 hover:border-neutral-950 dark:hover:border-white bg-transparent hover:bg-neutral-100 dark:hover:bg-[#262626] text-neutral-800 dark:text-neutral-200 hidden md:flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
               >
                 <ShoppingCart className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
                 {mounted && cartCount > 0 && (
@@ -181,14 +180,14 @@ export function Navbar() {
               </Link>
             )}
 
-            {/* Quick Monochrome Theme Toggle (hidden on mobile, visible on desktop md+) */}
+            {/* Quick Monochrome Theme Toggle (Visible on BOTH Mobile & Desktop) */}
             {mounted && (
               <button
                 type="button"
                 onClick={toggle}
                 aria-label={theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
                 title={theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
-                className="h-11 w-11 sm:h-10 sm:w-10 rounded-full border border-neutral-300 dark:border-neutral-700 hover:border-neutral-950 dark:hover:border-white bg-transparent hover:bg-neutral-100 dark:hover:bg-[#262626] text-neutral-800 dark:text-neutral-200 hidden md:flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border border-neutral-200/90 dark:border-white/10 hover:border-neutral-950 dark:hover:border-white bg-neutral-100/70 dark:bg-white/[0.06] hover:bg-neutral-200/70 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
               >
                 {theme === "dark" ? (
                   <Sun className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
@@ -204,7 +203,7 @@ export function Navbar() {
                 to="/profile"
                 id="nav-profile-btn"
                 aria-label="My Profile"
-                className="flex items-center gap-2 min-h-[44px] sm:min-h-[40px] p-1.5 pl-2 pr-3 sm:pr-4 rounded-full border border-neutral-300 dark:border-neutral-700/80 bg-neutral-50 dark:bg-[#262626] hover:border-neutral-950 dark:hover:border-white text-neutral-900 dark:text-white transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                className="flex items-center justify-center sm:justify-start gap-2 h-9 w-9 sm:w-auto sm:h-10 sm:pl-2 sm:pr-3.5 rounded-full border border-neutral-200/90 dark:border-white/10 bg-neutral-100/70 dark:bg-white/[0.06] hover:border-neutral-950 dark:hover:border-white text-neutral-900 dark:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
               >
                 <ProfilePhoto
                   src={user.profilePhotoUrl || user.profile_photo_url || user.avatar}
@@ -212,7 +211,7 @@ export function Navbar() {
                   size="sm"
                   shape="circle"
                 />
-                <span className="hidden xs:inline sm:inline text-xs sm:text-sm font-semibold max-w-[110px] truncate">
+                <span className="hidden sm:inline text-xs sm:text-sm font-semibold max-w-[110px] truncate">
                   {user.fullName?.split(" ")[0] || "Profile"}
                 </span>
               </Link>
@@ -220,7 +219,7 @@ export function Navbar() {
               <Link
                 to="/login"
                 id="nav-login-cta-btn"
-                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
               >
                 <UserIcon className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
                 <span>Log In</span>

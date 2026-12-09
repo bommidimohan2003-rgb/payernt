@@ -12,15 +12,16 @@ import {
   Globe,
   User,
   LogOut,
-  X,
   Bot,
   PlusCircle,
   ShieldCheck,
   LayoutDashboard,
   Bell,
+  ArrowLeft,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage, LanguageModal } from "@/i18n";
+import { PayentAgentIcon } from "@/components/common/PayentAgentIcon";
 
 interface PayerntMobileBottomNavProps {
   pendingRequestsCount?: number;
@@ -36,6 +37,7 @@ export function PayerntMobileBottomNav({
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [isMoreExpanded, setIsMoreExpanded] = useState(false);
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
   const { tCommon, language } = useLanguage();
 
@@ -55,6 +57,7 @@ export function PayerntMobileBottomNav({
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("open-payent-help-chat"));
       }
+      return;
     }
     navigate({ to: path as any });
   };
@@ -75,21 +78,14 @@ export function PayerntMobileBottomNav({
       path: "/payernt/bookings",
       badge: pendingRequestsCount > 0 ? pendingRequestsCount : undefined,
     },
-    { id: "wallet", label: "Wallets", icon: Wallet, path: "/payernt/wallet" },
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/payernt/dashboard" },
+    { id: "wallet", label: "Wallet", icon: Wallet, path: "/payernt/wallet" },
   ];
 
   const moreItems = [
-    { id: "analytics", label: "Analytics", icon: BarChart3, path: "/payernt/analytics" },
-    { id: "kyc", label: "Aadhaar KYC", icon: ShieldCheck, path: "/payernt/kyc" },
     { id: "profile", label: "Profile & Account", icon: User, path: "/payernt/profile" },
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/payernt/dashboard" },
-    {
-      id: "notifications",
-      label: "Notifications",
-      icon: Bell,
-      path: "/payernt/notifications",
-    },
+    { id: "analytics", label: "Analytics", icon: BarChart3, path: "/payernt/analytics" },
+    { id: "kyc", label: "Aadhaar KYC", icon: ShieldCheck, path: "/payernt/kyc" },
     {
       id: "messages",
       label: tCommon.messages,
@@ -98,13 +94,19 @@ export function PayerntMobileBottomNav({
       badge: unreadMessagesCount > 0 ? unreadMessagesCount : undefined,
     },
     {
+      id: "notifications",
+      label: "Notifications",
+      icon: Bell,
+      path: "/payernt/notifications",
+    },
+    {
       id: "agent",
       label: "Payent Agent",
       icon: Bot,
       path: "/payernt/agent",
     },
-    { id: "help", label: tCommon.helpAndSupport, icon: HelpCircle, path: "/payernt/help" },
     { id: "settings", label: tCommon.settings, icon: Settings, path: "/payernt/settings" },
+    { id: "help", label: tCommon.helpAndSupport, icon: HelpCircle, path: "/payernt/help" },
   ];
 
   const isMoreActive =
@@ -113,84 +115,106 @@ export function PayerntMobileBottomNav({
 
   return (
     <>
-      {/* Floating Transparent Bottom Navigation Bar - Hovering on Screen */}
-      <div className="fixed bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 z-40 sm:hidden pointer-events-none flex justify-center">
+      {/* Apple-Style Compact Liquid Glass Dock + Separate Agent Button on Same Line */}
+      <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-40 sm:hidden pointer-events-none flex items-center justify-center gap-2">
         <nav
-          className="pointer-events-auto w-full max-w-md bg-white/70 dark:bg-[#1E1E1E]/75 backdrop-blur-2xl border border-neutral-200/70 dark:border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] rounded-2xl sm:rounded-3xl transition-all duration-200 py-1.5 px-2 ring-1 ring-black/[0.04] dark:ring-white/[0.06]"
-          aria-label="Mobile Bottom Navigation"
+          className="pointer-events-auto flex-1 max-w-[310px] bg-white/55 dark:bg-[#1E1E1E]/55 backdrop-blur-2xl saturate-150 border border-white/60 dark:border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_44px_rgba(0,0,0,0.6)] rounded-full p-1 ring-1 ring-black/[0.04] dark:ring-white/[0.06]"
+          aria-label="Lender Mobile Bottom Navigation"
         >
-          <div className="grid grid-cols-5 items-center w-full">
+          <div className="grid grid-cols-5 gap-0.5 items-center w-full">
             {primaryTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = currentTab === tab.id;
               return (
-                <button
+                <motion.button
                   key={tab.id}
                   type="button"
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
                   onClick={() => handleNav(tab.path)}
-                  className={`relative flex flex-col items-center justify-center min-h-[48px] py-1 px-1 rounded-xl transition-all cursor-pointer ${
+                  className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[40px] py-0.5 px-1 rounded-full transition-colors duration-200 cursor-pointer ${
                     isActive
-                      ? "text-neutral-950 dark:text-white"
-                      : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                      ? "text-white dark:text-neutral-950 font-semibold"
+                      : "text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
                   }`}
                   aria-label={tab.label}
+                  aria-current={isActive ? "page" : undefined}
                 >
-                  <div
-                    className={`flex items-center justify-center h-7 w-7 rounded-lg transition-colors ${
-                      isActive ? "bg-neutral-100 dark:bg-white/[0.12]" : ""
-                    }`}
-                  >
-                    <Icon className="h-4.5 w-4.5 stroke-[1.9]" />
+                  {isActive && (
+                    <motion.span
+                      layoutId="payernt-dock-active-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-neutral-950 dark:bg-white shadow-sm"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  <div className="relative z-10 flex items-center justify-center">
+                    <Icon className="h-4 w-4 stroke-[1.85]" />
+                    {tab.badge !== undefined && (
+                      <span className="absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] px-1 items-center justify-center rounded-full bg-neutral-950 dark:bg-white text-[8px] font-bold text-white dark:text-neutral-950 ring-2 ring-white dark:ring-neutral-950 tabular-nums">
+                        {tab.badge}
+                      </span>
+                    )}
                   </div>
-                  <span
-                    className={`text-[10px] tracking-tight mt-0.5 leading-none truncate max-w-full px-0.5 ${
-                      isActive ? "font-bold text-neutral-950 dark:text-white" : "font-medium"
-                    }`}
-                  >
+                  <span className="relative z-10 text-[9px] tracking-tight leading-none truncate max-w-full px-0.5">
                     {tab.label}
                   </span>
-
-                  {tab.badge !== undefined && (
-                    <span className="absolute top-0.5 right-3 flex h-3.5 min-w-3.5 px-1 items-center justify-center rounded-full bg-neutral-900 dark:bg-white text-[9px] font-black text-white dark:text-black">
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
+                </motion.button>
               );
             })}
 
             {/* 5th Tab: More */}
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
               onClick={() => setIsMoreOpen(true)}
-              className={`relative flex flex-col items-center justify-center min-h-[48px] py-1 px-1 rounded-xl transition-all cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[40px] py-0.5 px-1 rounded-full transition-colors duration-200 cursor-pointer ${
                 isMoreActive
-                  ? "text-neutral-950 dark:text-white"
-                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "text-white dark:text-neutral-950 font-semibold"
+                  : "text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
               }`}
               aria-label={tCommon.more}
             >
-              <div
-                className={`flex items-center justify-center h-7 w-7 rounded-lg transition-colors ${
-                  isMoreActive ? "bg-neutral-100 dark:bg-white/[0.12]" : ""
-                }`}
-              >
-                <MoreHorizontal className="h-4.5 w-4.5 stroke-[1.9]" />
+              {isMoreActive && (
+                <motion.span
+                  layoutId="payernt-dock-active-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-neutral-950 dark:bg-white shadow-sm"
+                  aria-hidden="true"
+                />
+              )}
+
+              <div className="relative z-10 flex items-center justify-center">
+                <MoreHorizontal className="h-4 w-4 stroke-[1.85]" />
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950" />
+                )}
               </div>
-              <span
-                className={`text-[10px] tracking-tight mt-0.5 leading-none ${
-                  isMoreActive ? "font-bold text-neutral-950 dark:text-white" : "font-medium"
-                }`}
-              >
+              <span className="relative z-10 text-[9px] tracking-tight leading-none">
                 {tCommon.more}
               </span>
-
-              {unreadMessagesCount > 0 && (
-                <span className="absolute top-0.5 right-3 flex h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
-              )}
-            </button>
+            </motion.button>
           </div>
         </nav>
+
+        {/* Separate Agent Button on Same Line (Not Combined) */}
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: "spring", stiffness: 500, damping: 30 }}
+          onClick={() => handleNav("/payernt/agent")}
+          aria-label="Payent Agent"
+          title="Payent Agent"
+          className={`pointer-events-auto h-11 w-11 shrink-0 rounded-full backdrop-blur-2xl saturate-150 border shadow-[0_12px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_14px_44px_rgba(0,0,0,0.6)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] flex items-center justify-center transition-colors duration-200 cursor-pointer ${
+            pathname.startsWith("/payernt/agent")
+              ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white"
+              : "bg-neutral-900 text-white border-white/15 dark:bg-[#1E1E1E] dark:text-white dark:border-white/20 hover:bg-neutral-950"
+          }`}
+        >
+          <PayentAgentIcon size={20} showAccent />
+        </motion.button>
       </div>
 
       {/* More Menu Sheet Modal */}
@@ -212,26 +236,57 @@ export function PayerntMobileBottomNav({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 280 }}
-              className="relative z-10 w-full rounded-t-3xl bg-white dark:bg-[#1E1E1E] border-t border-neutral-200/90 dark:border-white/[0.1] p-5 pb-[max(env(safe-area-inset-bottom),20px)] shadow-2xl space-y-4"
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0.08, bottom: 0.35 }}
+              onDragEnd={(_e, info) => {
+                if (info.offset.y > 90 || info.velocity.y > 400) {
+                  if (isMoreExpanded) {
+                    setIsMoreExpanded(false);
+                  } else {
+                    setIsMoreOpen(false);
+                  }
+                } else if (info.offset.y < -50) {
+                  setIsMoreExpanded(true);
+                }
+              }}
+              className={`relative z-10 w-full flex flex-col rounded-t-3xl bg-white dark:bg-[#1E1E1E] border-t border-neutral-200/90 dark:border-white/[0.1] px-5 pt-2 pb-[max(env(safe-area-inset-bottom),20px)] shadow-2xl space-y-3 overflow-hidden transition-[max-height] duration-300 ${
+                isMoreExpanded ? "max-h-[88vh]" : "max-h-[58vh]"
+              }`}
             >
-              {/* Sheet Drag Handle + Close */}
-              <div className="flex items-center justify-between pb-1">
-                <div className="w-10 h-1 bg-neutral-300 dark:bg-neutral-700 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-2.5" />
-                <span className="text-sm font-bold text-neutral-900 dark:text-white font-display">
-                  {tCommon.moreOptions}
-                </span>
+              {/* Clickable / Draggable Top Handle Line (moves drawer up/down) */}
+              <div className="flex flex-col items-center shrink-0">
                 <button
                   type="button"
-                  onClick={() => setIsMoreOpen(false)}
-                  className="h-8 w-8 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 cursor-pointer"
-                  aria-label={tCommon.close}
+                  onClick={() => setIsMoreExpanded((prev) => !prev)}
+                  className="py-1.5 px-8 cursor-pointer group focus:outline-none"
+                  aria-label={isMoreExpanded ? "Move drawer downward" : "Move drawer upward"}
                 >
-                  <X className="h-4 w-4" />
+                  <span className="block w-11 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
                 </button>
+
+                <div className="w-full flex items-center justify-between pt-1 pb-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      setIsMoreExpanded(false);
+                    }}
+                    className="h-8 px-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/[0.06] dark:hover:bg-white/10 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-800 dark:text-neutral-200 cursor-pointer transition-colors"
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Back</span>
+                  </button>
+                  <span className="text-sm font-bold text-neutral-900 dark:text-white font-display">
+                    {tCommon.moreOptions}
+                  </span>
+                  <div className="w-14" aria-hidden="true" />
+                </div>
               </div>
 
-              {/* Items List */}
-              <div className="space-y-1">
+              {/* Items List (Scrollbar Hidden) */}
+              <div className="space-y-1 flex-1 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {moreItems.map((item) => {
                   const Icon = item.icon;
                   return (

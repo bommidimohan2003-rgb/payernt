@@ -989,11 +989,6 @@ export function RentalRequests({
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-950 dark:text-[#F5F5F5] font-display">
               Bookings & Rental Lifecycles
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-500 dark:text-[#A1A1AA] max-w-xl">
-              Manage incoming borrower requests, execute secure device
-              handovers, confirm returns, and approve escrow payout settlements
-              directly into your User Wallet.
-            </p>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

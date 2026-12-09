@@ -45,9 +45,6 @@ function PayerntHelpRoute() {
         </button>
         <div>
           <h1 className="text-xl font-black text-foreground">Lender Help & Support</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Guidance for gear owners, KYC verifications and payouts
-          </p>
         </div>
       </div>
 

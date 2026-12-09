@@ -50,7 +50,7 @@ export function CallToAction() {
           </div>
 
           {/* Security Banner */}
-          <div className="pt-5 sm:pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-6 text-xs text-muted-foreground font-medium">
+          <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-6 text-xs text-muted-foreground font-medium">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-foreground/80" aria-hidden="true" />{" "}
               Razorpay Escrow Protection

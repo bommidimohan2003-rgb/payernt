@@ -99,25 +99,52 @@ function PayerntNotificationsRoute() {
     return notifications;
   }, [notifications, activeTab]);
 
+  const resolveNotificationTarget = (n: LenderNotification): string => {
+    const raw = (n.link || n.actionRoute || "").trim();
+    if (!raw) {
+      return n.bookingId ? "/payernt/bookings" : "/payernt";
+    }
+
+    const stripped = raw.replace(/^\/+/, "");
+    const withoutPrefix = stripped.startsWith("payernt/")
+      ? stripped.slice("payernt/".length)
+      : stripped;
+
+    if (withoutPrefix === "orders") return "/payernt/bookings";
+
+    const validRoots = new Set([
+      "requests",
+      "bookings",
+      "wallet",
+      "earnings",
+      "products",
+      "messages",
+      "profile",
+      "kyc",
+      "analytics",
+      "help",
+      "settings",
+      "notifications",
+      "dashboard",
+      "agent",
+      "list",
+    ]);
+
+    const firstSegment = withoutPrefix.split("/")[0];
+    if (validRoots.has(firstSegment) || firstSegment === "tracking") {
+      return `/payernt/${withoutPrefix}`;
+    }
+
+    return n.bookingId ? "/payernt/bookings" : "/payernt";
+  };
+
   const handleNotificationClick = (n: LenderNotification) => {
     if (!n.read) {
       markNotificationRead(n.id);
     }
 
-    if (n.link) {
-      navigate({ to: n.link as any });
-      return;
-    }
-
-    if (n.actionRoute) {
-      navigate({ to: `/payernt/${n.actionRoute}` as any });
-      return;
-    }
-
-    if (n.bookingId) {
-      navigate({ to: "/payernt/bookings" as any });
-      return;
-    }
+    const target = resolveNotificationTarget(n);
+    navigate({ to: target as any });
   };
 
   const formatTimestamp = (isoString?: string) => {
@@ -160,9 +187,6 @@ function PayerntNotificationsRoute() {
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              Payernt Lender Notifications — Real-time booking requests, gear lifecycle milestones, handovers, returns, and wallet payouts
-            </p>
           </div>
         </div>
 

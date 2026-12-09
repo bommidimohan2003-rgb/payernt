@@ -70,6 +70,8 @@ export function RentalProductCard({
   const productId = String(product.id);
   const isWishlisted = has(productId);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const imgContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isInView, setIsInView] = useState(priority);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isCompact = variant === "compact";
@@ -158,7 +160,31 @@ export function RentalProductCard({
   };
 
   useEffect(() => {
+    if (priority || isInView) return;
+    const node = imgContainerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "80px 0px", threshold: 0.05 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [priority, isInView]);
+
+  useEffect(() => {
     setImageError(false);
+    if (!isInView || !imageUrl) {
+      setImageLoaded(false);
+      return;
+    }
     const img = imgRef.current;
     if (img && img.complete) {
       if (img.naturalWidth > 0) {
@@ -170,7 +196,7 @@ export function RentalProductCard({
     } else {
       setImageLoaded(false);
     }
-  }, [imageUrl]);
+  }, [imageUrl, isInView]);
 
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -212,11 +238,14 @@ export function RentalProductCard({
   // =========================================================================
   if (isPortrait) {
     const brand = getProductBrand(product);
+    const shortDescription =
+      (product.description && product.description.trim()) ||
+      `${brand} equipment ready for daily and flexible rental.`;
     return (
       <article
         data-testid={`portrait-product-card-${productId}`}
         className={cn(
-          "group relative flex flex-col justify-between w-[206px] sm:w-[226px] md:w-[240px] h-[270px] sm:h-[285px] md:h-[295px] rounded-[24px] sm:rounded-[26px] border border-neutral-800/60 dark:border-neutral-700/60 bg-[#1E1E1E] text-white overflow-hidden select-none shrink-0 snap-start shadow-xs hover:border-neutral-600 dark:hover:border-neutral-500 transition-all duration-200 cursor-pointer",
+          "group relative flex flex-col w-[200px] sm:w-[216px] md:w-[228px] rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/75 dark:bg-[#1E1E1E]/75 backdrop-blur-sm overflow-hidden select-none shrink-0 snap-start shadow-xs hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[box-shadow,border-color] duration-200 cursor-pointer",
           className,
         )}
       >
@@ -224,12 +253,14 @@ export function RentalProductCard({
           to="/product/$id"
           params={{ id: productId }}
           preload="intent"
-          className="flex flex-col h-full w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-[24px] sm:rounded-[26px]"
+          className="flex flex-col h-full w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-2xl"
           aria-label={`View details for ${title}`}
         >
-          {/* Top Inner Image Panel - Flush to outer card frame with rounded bottom corners */}
-          <div className="relative w-full h-[172px] sm:h-[184px] md:h-[192px] bg-neutral-100 dark:bg-neutral-800 rounded-b-[20px] sm:rounded-b-[22px] flex items-center justify-center overflow-hidden shrink-0">
-            {/* Product Image: Reaches fully and fits edge-to-edge */}
+          {/* Top Image Panel */}
+          <div
+            ref={imgContainerRef}
+            className="relative w-full h-[132px] sm:h-[144px] bg-neutral-100 dark:bg-[#262626] flex items-center justify-center overflow-hidden shrink-0"
+          >
             {showFallbackPlaceholder ? (
               <div className="flex flex-col items-center justify-center gap-1 text-neutral-400">
                 <Package className="h-7 w-7 stroke-[1.75]" aria-hidden="true" />
@@ -240,46 +271,63 @@ export function RentalProductCard({
             ) : (
               <img
                 ref={imgRef}
-                src={imageUrl}
+                src={isInView ? imageUrl : undefined}
                 alt={title}
                 loading={priority ? "eager" : "lazy"}
                 decoding="async"
                 onLoad={() => setImageLoaded(true)}
                 onError={() => {
+                  if (!isInView) return;
                   setImageError(true);
                   setImageLoaded(true);
                 }}
                 className={cn(
-                  "w-full h-full object-cover object-center transition-all duration-300 group-hover:scale-105",
-                  imageLoaded ? "opacity-100" : "opacity-0",
+                  "w-full h-full object-cover object-center transition-[opacity,transform] duration-500 ease-out group-hover:scale-105",
+                  imageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-[0.98]",
                 )}
               />
             )}
           </div>
 
-          {/* Bottom Information Panel - Integrated inside dark card frame */}
-          <div className="relative w-full flex-1 flex flex-col justify-between pt-2 pb-2.5 px-3 sm:px-3.5 shrink-0">
-            <div className="min-w-0">
-              <h3 className="text-xs sm:text-[13px] font-semibold text-white truncate leading-tight drop-shadow-sm group-hover:text-neutral-200 transition-colors">
+          {/* Overlapping Rounded Info Sheet (subtle translucent glass over image edge) */}
+          <div className="relative -mt-5 rounded-t-2xl bg-white/82 dark:bg-[#1E1E1E]/82 backdrop-blur-md border-t border-white/60 dark:border-white/10 px-3 pt-2.5 pb-3 flex-1 flex flex-col justify-between text-left">
+            <div>
+              <h3 className="text-[13px] sm:text-sm font-bold text-neutral-950 dark:text-white truncate leading-snug">
                 {title}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-neutral-400 font-normal truncate mt-0.5">
-                {brand}
-              </p>
-            </div>
 
-            {/* Bottom Row: Large Prominent Price + White Squircle Rent Action Button */}
-            <div className="flex items-end justify-between gap-1.5 mt-auto pt-1">
-              <div className="min-w-0 flex items-baseline gap-0.5 text-white tabular-nums">
-                <span className="text-base sm:text-lg md:text-xl font-bold tracking-tight leading-none">
-                  ₹{price.toLocaleString("en-IN")}
+              {/* Two small bordered metadata tags */}
+              <div className="mt-1 flex items-center gap-1 flex-wrap">
+                <span className="px-1.5 py-0.5 rounded-md border border-neutral-300/80 dark:border-neutral-700/80 text-[9px] font-medium text-neutral-700 dark:text-neutral-300 uppercase tracking-wide truncate max-w-[90px]">
+                  {brand}
                 </span>
-                <span className="text-[10px] sm:text-[11px] text-neutral-400 font-normal">
-                  /day
+                <span className="px-1.5 py-0.5 rounded-md border border-neutral-300/80 dark:border-neutral-700/80 text-[9px] font-medium text-neutral-700 dark:text-neutral-300 uppercase tracking-wide truncate max-w-[100px]">
+                  {location || (isAvailable ? "Available" : "Booked")}
                 </span>
               </div>
 
-              {/* White Squircle Rent / Cart Action Button */}
+              {/* Short 2-line description */}
+              <p className="mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-snug">
+                {shortDescription}
+              </p>
+            </div>
+
+            {/* Bottom Row: PRICE label + value on left, Add to cart button on right */}
+            <div className="mt-2.5 pt-0.5 flex items-end justify-between gap-2">
+              <div className="min-w-0 tabular-nums">
+                <span className="block text-[8px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                  Price
+                </span>
+                <div className="flex items-baseline gap-0.5 mt-0.5">
+                  <span className="text-sm sm:text-[15px] font-extrabold text-neutral-950 dark:text-white tracking-tight leading-none">
+                    ₹{price.toLocaleString("en-IN")}
+                  </span>
+                  <span className="text-[9px] text-neutral-500 dark:text-neutral-400 font-medium">
+                    /day
+                  </span>
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={handleCartClick}
@@ -289,30 +337,12 @@ export function RentalProductCard({
                     ? `${title} is in your cart - View Cart`
                     : `Add ${title} to rental cart`
                 }
-                className="h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-[12px] sm:rounded-[14px] bg-white hover:bg-neutral-100 active:scale-95 text-neutral-950 flex items-center justify-center transition-all cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 disabled:opacity-75"
+                className="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0 disabled:opacity-75"
               >
                 {isAddingToCart ? (
-                  <Loader2
-                    className="h-4 w-4 animate-spin text-neutral-950"
-                    aria-hidden="true"
-                  />
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-neutral-950"
-                    aria-hidden="true"
-                  >
-                    <path d="M8.5 7.5a3.5 3.5 0 0 1 7 0" />
-                    <path d="M4 8.5h16l-1.8 10.5a2 2 0 0 1-2 1.7H7.8a2 2 0 0 1-2-1.7L4 8.5z" />
-                    <path d="M16 19.5v-6" />
-                    <path d="m13.5 16 2.5-2.5 2.5 2.5" />
-                  </svg>
+                  <span>{isInCart ? "In Cart" : "Add to cart"}</span>
                 )}
               </button>
             </div>
@@ -361,7 +391,7 @@ export function RentalProductCard({
     <article
       className={cn(
         "group relative bg-neutral-100 dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-neutral-700/80 hover:border-neutral-400 dark:hover:border-neutral-500 transition-colors duration-200 shadow-xs overflow-hidden select-none",
-        isCompact ? "rounded-xl" : "rounded-2xl",
+        isCompact || isExplore ? "rounded-xl sm:rounded-2xl" : "rounded-2xl",
         className,
       )}
     >
@@ -372,7 +402,7 @@ export function RentalProductCard({
         className={cn(
           "relative flex w-full flex-col justify-end overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white",
           isExplore
-            ? "aspect-[4/5] rounded-2xl"
+            ? "aspect-square rounded-xl sm:rounded-2xl"
             : isCompact
               ? "aspect-[5/4] sm:aspect-[3/2] rounded-xl"
               : "aspect-[4/3] rounded-2xl",
@@ -381,7 +411,7 @@ export function RentalProductCard({
       >
         {/* Static neutral backdrop while image loads */}
         {!imageLoaded && !showFallbackPlaceholder && (
-          <div className="absolute inset-0 bg-neutral-200/80 dark:bg-[#262626]" />
+          <div ref={imgContainerRef} className="absolute inset-0 bg-neutral-200/80 dark:bg-[#262626]" />
         )}
 
         {showFallbackPlaceholder ? (
@@ -389,7 +419,7 @@ export function RentalProductCard({
             className={cn(
               "absolute inset-x-0 flex flex-col items-center justify-center gap-0.5 text-neutral-600 dark:text-neutral-400",
               isExplore
-                ? "top-10 bottom-[42%]"
+                ? "top-8 bottom-[46%]"
                 : "top-8 bottom-[58%] sm:bottom-[50%]",
             )}
           >
@@ -407,18 +437,19 @@ export function RentalProductCard({
         ) : (
           <img
             ref={imgRef}
-            src={imageUrl}
+            src={isInView ? imageUrl : undefined}
             alt={title}
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             onLoad={() => setImageLoaded(true)}
             onError={() => {
+              if (!isInView) return;
               setImageError(true);
               setImageLoaded(true);
             }}
             className={cn(
-              "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200",
-              imageLoaded ? "opacity-100" : "opacity-0",
+              "absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-500 ease-out",
+              imageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-[0.98]",
             )}
           />
         )}
@@ -429,7 +460,7 @@ export function RentalProductCard({
           className={cn(
             "pointer-events-none absolute z-10 inline-flex items-center gap-1.5 rounded-full backdrop-blur-md border shadow-xs font-medium leading-none tracking-tight",
             isExplore
-              ? "top-2.5 left-2.5 px-2.5 py-1 text-[10px] sm:text-[11px]"
+              ? "top-2 left-2 px-2 py-0.5 text-[9px] sm:text-[10px]"
               : "top-2 left-2 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px]",
             isAvailable
               ? "bg-neutral-950/75 text-white border-white/15"
@@ -448,25 +479,25 @@ export function RentalProductCard({
 
         {/* Overlaid Product Information (Strictly NO fake ratings, discounts, or condition badges) */}
         {isExplore ? (
-          <div className="relative z-10 w-full bg-gradient-to-t from-black/92 via-black/72 to-transparent px-3 pt-12 pb-3 sm:px-3.5 sm:pt-14 sm:pb-3.5 flex flex-col gap-1">
-            <h3 className="text-[13px] sm:text-sm font-semibold text-white line-clamp-2 break-words leading-snug drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)] group-hover:text-neutral-200 transition-colors">
+          <div className="relative z-10 w-full bg-gradient-to-t from-black/92 via-black/72 to-transparent px-2.5 pt-8 pb-2 sm:px-3 sm:pt-9 sm:pb-2.5 flex flex-col gap-0.5">
+            <h3 className="text-xs sm:text-[13px] font-semibold text-white line-clamp-1 break-words leading-snug drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)] group-hover:text-neutral-200 transition-colors">
               {title}
             </h3>
 
-            <div className="flex items-center gap-1 text-[11px] sm:text-xs text-white/90 min-w-0">
+            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-white/90 min-w-0">
               <MapPin
-                className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 stroke-[1.75]"
+                className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0 stroke-[1.75]"
                 aria-hidden="true"
               />
               <span className="truncate">{location}</span>
             </div>
 
             <div className="flex items-end justify-between gap-1.5 pt-0.5">
-              <div className="flex items-baseline gap-1 font-sans tabular-nums whitespace-nowrap text-white">
-                <span className="text-[13px] sm:text-base font-semibold">
+              <div className="flex items-baseline gap-0.5 font-sans tabular-nums whitespace-nowrap text-white">
+                <span className="text-xs sm:text-[13px] font-semibold">
                   ₹{price.toLocaleString("en-IN")}
                 </span>
-                <span className="text-[10px] sm:text-xs font-normal text-white/80">
+                <span className="text-[9px] sm:text-[10px] font-normal text-white/80">
                   /day
                 </span>
               </div>
@@ -481,16 +512,16 @@ export function RentalProductCard({
                     ? `${title} is in your cart - View Cart`
                     : `Add ${title} to rental cart`
                 }
-                className="h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-full sm:rounded-[12px] bg-white hover:bg-neutral-100 active:scale-95 text-neutral-950 flex items-center justify-center transition-all cursor-pointer shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 disabled:opacity-75"
+                className="h-7 w-7 sm:h-7.5 sm:w-7.5 rounded-full sm:rounded-[10px] bg-white hover:bg-neutral-100 active:scale-95 text-neutral-950 flex items-center justify-center transition-all cursor-pointer shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 disabled:opacity-75"
               >
                 {isAddingToCart ? (
                   <Loader2
-                    className="h-4 w-4 animate-spin text-neutral-950"
+                    className="h-3.5 w-3.5 animate-spin text-neutral-950"
                     aria-hidden="true"
                   />
                 ) : (
                   <ShoppingCart
-                    className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2] text-neutral-950"
+                    className="h-3.5 w-3.5 stroke-[2] text-neutral-950"
                     aria-hidden="true"
                   />
                 )}
@@ -552,7 +583,7 @@ export function RentalProductCard({
       </Link>
 
       {/* Wishlist Button (Heart) - 44x44px hit target across mobile & desktop */}
-      {isCompact ? (
+      {isCompact || isExplore ? (
         <button
           type="button"
           onClick={handleWishlistToggle}
@@ -618,16 +649,18 @@ export function RentalProductCardSkeleton({
 }) {
   if (variant === "portrait") {
     return (
-      <div className="w-[206px] sm:w-[226px] md:w-[240px] h-[270px] sm:h-[285px] md:h-[295px] rounded-[24px] sm:rounded-[26px] border border-neutral-200/90 dark:border-neutral-700/60 bg-neutral-100/80 dark:bg-[#1E1E1E] overflow-hidden shadow-xs flex flex-col justify-between shrink-0 snap-start animate-shimmer select-none">
-        <div className="w-full h-[172px] sm:h-[184px] md:h-[192px] bg-neutral-200/80 dark:bg-neutral-800/80 rounded-b-[20px] sm:rounded-b-[22px] shrink-0" />
-        <div className="w-full flex-1 flex flex-col justify-between pt-2 pb-2.5 px-3 sm:px-3.5 shrink-0">
-          <div className="space-y-1.5">
-            <div className="h-3.5 w-3/4 rounded-md bg-neutral-300/80 dark:bg-neutral-700/70" />
-            <div className="h-2.5 w-1/3 rounded-md bg-neutral-300/60 dark:bg-neutral-700/50" />
+      <div className="w-[200px] sm:w-[216px] md:w-[228px] rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/75 dark:bg-[#1E1E1E]/75 overflow-hidden shadow-xs flex flex-col shrink-0 snap-start select-none">
+        <div className="w-full h-[132px] sm:h-[144px] bg-neutral-200/80 dark:bg-neutral-800/80 shrink-0" />
+        <div className="relative -mt-5 rounded-t-2xl bg-white/82 dark:bg-[#1E1E1E]/82 px-3 pt-2.5 pb-3 space-y-2">
+          <div className="h-3.5 w-3/4 rounded-md bg-neutral-200 dark:bg-neutral-700/70" />
+          <div className="flex gap-1">
+            <div className="h-3.5 w-12 rounded-md bg-neutral-200/80 dark:bg-neutral-700/60" />
+            <div className="h-3.5 w-14 rounded-md bg-neutral-200/80 dark:bg-neutral-700/60" />
           </div>
-          <div className="flex items-end justify-between gap-1.5 mt-auto pt-1">
-            <div className="h-5 w-16 rounded-md bg-neutral-300/80 dark:bg-neutral-700/70" />
-            <div className="h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-[12px] sm:rounded-[14px] bg-neutral-300/80 dark:bg-neutral-700/70" />
+          <div className="h-6 w-full rounded-md bg-neutral-100 dark:bg-neutral-800/60" />
+          <div className="flex items-end justify-between gap-2 pt-0.5">
+            <div className="h-5 w-14 rounded-md bg-neutral-200 dark:bg-neutral-700/70" />
+            <div className="h-7 w-20 rounded-lg bg-neutral-200 dark:bg-neutral-700/70" />
           </div>
         </div>
       </div>
@@ -636,12 +669,12 @@ export function RentalProductCardSkeleton({
 
   if (variant === "explore") {
     return (
-      <div className="relative w-full aspect-[4/5] rounded-2xl bg-neutral-100/90 dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-neutral-700/80 overflow-hidden shadow-xs flex flex-col justify-end px-3 pb-3 sm:px-3.5 sm:pb-3.5 gap-1.5 animate-shimmer select-none">
-        <div className="h-4 w-3/4 rounded-md bg-neutral-200/90 dark:bg-[#282828]" />
-        <div className="h-3 w-1/2 rounded-md bg-neutral-200/90 dark:bg-[#282828]" />
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <div className="h-4 w-20 rounded-md bg-neutral-200/90 dark:bg-[#282828]" />
-          <div className="h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-full sm:rounded-[12px] bg-neutral-200/90 dark:bg-[#282828]" />
+      <div className="relative w-full aspect-square rounded-xl sm:rounded-2xl bg-neutral-100/90 dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-neutral-700/80 overflow-hidden shadow-xs flex flex-col justify-end px-2.5 pb-2 sm:px-3 sm:pb-2.5 gap-1 animate-shimmer select-none">
+        <div className="h-3.5 w-3/4 rounded-md bg-neutral-200/90 dark:bg-[#282828]" />
+        <div className="h-2.5 w-1/2 rounded-md bg-neutral-200/90 dark:bg-[#282828]" />
+        <div className="flex items-center justify-between gap-1.5 pt-0.5">
+          <div className="h-3.5 w-16 rounded-md bg-neutral-200/90 dark:bg-[#282828]" />
+          <div className="h-7 w-7 sm:h-7.5 sm:w-7.5 rounded-full sm:rounded-[10px] bg-neutral-200/90 dark:bg-[#282828]" />
         </div>
       </div>
     );

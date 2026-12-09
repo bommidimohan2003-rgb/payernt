@@ -1754,14 +1754,11 @@ export function ListProductWizard({
   return (
     <div className="w-full space-y-6 text-left pb-16">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/80 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
             Create Equipment Listing
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Complete the 5 listing steps to publish gear for peer-to-peer rentals.
-          </p>
         </div>
 
       {vendorKycStatus && vendorKycStatus !== "APPROVED" && (
@@ -1783,7 +1780,14 @@ export function ListProductWizard({
         </div>
       )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-3.5 py-2 rounded-xl hover:bg-secondary text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-[0.98] transition-all cursor-pointer"
+          >
+            Cancel
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -1796,91 +1800,87 @@ export function ListProductWizard({
             <Save className="h-3.5 w-3.5" />
             <span>Save Draft</span>
           </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-3.5 py-2 rounded-xl hover:bg-secondary text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-[0.98] transition-all cursor-pointer"
-          >
-            Cancel
-          </button>
         </div>
       </div>
 
-      {/* 2-COLUMN DESKTOP LAYOUT (Stages Nav + Workspace) */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start w-full">
+      {/* HORIZONTAL STAGE BAR + MAIN WORKSPACE */}
+      <div className="flex flex-col gap-5 items-stretch w-full">
         {/* ========================================================================= */}
-        {/* 1. LEFT LISTING FLOW (Stages 01 - 05)                                     */}
+        {/* 1. HORIZONTAL LISTING STAGES LINE BAR (Animated Fill)                     */}
         {/* ========================================================================= */}
-        <div className="w-full lg:w-72 xl:w-80 shrink-0 bg-card border border-border/80 rounded-3xl p-5 shadow-xs lg:sticky lg:top-20">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">
-            Listing Stages
-          </h3>
+        <div className="w-full space-y-3">
+          {/* Header Row: Current Stage Title + Progress Percentage */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground shrink-0">
+                Listing Stages
+              </span>
+              <span className="text-muted-foreground/50">·</span>
+              <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+                {STAGES.find((s) => s.id === currentStage)?.num}{" "}
+                {STAGES.find((s) => s.id === currentStage)?.title}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-muted-foreground shrink-0 tabular-nums">
+              <span>Stage {currentStage} of 5</span>
+              <span className="font-mono font-bold text-foreground">
+                {Math.round((currentStage / 5) * 100)}%
+              </span>
+            </div>
+          </div>
 
-          <div className="relative space-y-2">
-            {STAGES.map((st, idx) => {
+          {/* Smooth Horizontal Fill Animation Line Bar */}
+          <div className="relative h-1.5 w-full rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
+            <motion.div
+              className="h-full rounded-full bg-neutral-950 dark:bg-white"
+              initial={false}
+              animate={{ width: `${(currentStage / STAGES.length) * 100}%` }}
+              transition={{ type: "spring", stiffness: 260, damping: 28 }}
+            />
+          </div>
+
+          {/* Interactive Horizontal Stage Nodes */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:gap-2">
+            {STAGES.map((st) => {
               const isActive = currentStage === st.id;
               const isCompleted = currentStage > st.id;
               const isUpcoming = currentStage < st.id;
 
               return (
-                <div key={st.id} className="relative">
-                  {/* Connector line between steps */}
-                  {idx < STAGES.length - 1 && (
-                    <div
-                      className={`absolute left-4 top-10 w-0.5 h-8 -ml-[1px] transition-colors ${isCompleted ? "bg-emerald-500/50" : "bg-border/60"
-                        }`}
-                    />
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isCompleted) {
-                        setCurrentStage(st.id);
-                      }
-                    }}
-                    disabled={isUpcoming}
-                    className={`w-full text-left p-3 rounded-2xl flex items-start gap-3 transition-all ${isActive
-                      ? "bg-primary/10 border border-primary/30 shadow-xs ring-1 ring-primary/20"
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    if (isCompleted) {
+                      setCurrentStage(st.id);
+                    }
+                  }}
+                  disabled={isUpcoming}
+                  className={`relative shrink-0 sm:shrink sm:min-w-0 flex items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-left transition-all ${
+                    isActive
+                      ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs font-bold"
                       : isCompleted
-                        ? "bg-secondary/40 border border-border/60 hover:bg-secondary cursor-pointer"
-                        : "opacity-60 cursor-not-allowed border border-transparent"
-                      }`}
-                  >
-                    {/* Circle Indicator */}
-                    <div
-                      className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 font-bold text-xs transition-all ${isActive
-                        ? "bg-primary text-primary-foreground shadow-sm"
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 cursor-pointer font-semibold"
+                        : "bg-secondary/50 text-muted-foreground opacity-55 cursor-not-allowed font-medium"
+                  }`}
+                >
+                  <span
+                    className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                      isActive
+                        ? "bg-white/20 text-white dark:bg-neutral-950/15 dark:text-neutral-950"
                         : isCompleted
                           ? "bg-emerald-500 text-white"
-                          : "bg-secondary text-muted-foreground border border-border"
-                        }`}
-                    >
-                      {isCompleted ? <Check className="h-4 w-4 stroke-[3]" /> : st.num}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={`text-xs font-bold leading-none ${isActive ? "text-primary" : "text-foreground"
-                          }`}
-                      >
-                        {st.title}
-                      </span>
-                      <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2 leading-tight">
-                        {st.desc}
-                      </p>
-                    </div>
-                  </button>
-                </div>
+                          : "bg-background/80 text-muted-foreground"
+                    }`}
+                  >
+                    {isCompleted ? <Check className="h-3 w-3 stroke-[3]" /> : st.num}
+                  </span>
+                  <span className="text-[11px] whitespace-nowrap sm:truncate leading-none">
+                    {st.title}
+                  </span>
+                </button>
               );
             })}
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Stage {currentStage} of 5</span>
-            <span className="font-mono font-bold text-foreground">
-              {Math.round((currentStage / 5) * 100)}% Complete
-            </span>
           </div>
         </div>
 
@@ -1936,28 +1936,29 @@ export function ListProductWizard({
                   </div>
 
                   {!isCategorySelected ? (
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-x-3 gap-y-1.5 animate-in fade-in-50">
+                    <div className="flex items-center gap-2.5 overflow-x-auto pt-8 pb-1.5 -mt-6 scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] animate-in fade-in-50">
                       {CATEGORIES.map((cat) => {
                         const IconComp = cat.icon;
                         const isSelected = category === cat.id;
 
                         return (
-                          <div key={cat.id} className="flex flex-col items-center gap-0.5 text-center group">
-                            <button
-                              type="button"
-                              onClick={() => handleSelectCategory(cat.id)}
-                              className={`h-9 w-9 sm:h-10 sm:w-10 rounded-lg flex items-center justify-center transition-all cursor-pointer ${isSelected
-                                  ? "bg-primary text-primary-foreground shadow-xs scale-105"
-                                  : "bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground active:scale-95"
-                                }`}
-                              title={cat.label}
-                            >
-                              <IconComp className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[1.9]" />
-                            </button>
-                            <span className="text-[10px] font-medium leading-tight text-muted-foreground group-hover:text-foreground transition-colors line-clamp-1 mt-0.5">
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => handleSelectCategory(cat.id)}
+                            title={cat.label}
+                            aria-label={cat.label}
+                            className={`relative group shrink-0 h-10 w-10 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
+                              isSelected
+                                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs scale-105"
+                                : "bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground"
+                            }`}
+                          >
+                            <IconComp className="h-4.5 w-4.5 stroke-[1.9]" />
+                            <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded-md bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-[10px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-sm z-20">
                               {cat.label}
                             </span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>

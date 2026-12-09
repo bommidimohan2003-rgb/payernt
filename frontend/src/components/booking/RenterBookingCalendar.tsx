@@ -596,35 +596,30 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card shadow-sm overflow-hidden p-3 sm:p-3.5 space-y-2.5 sm:space-y-3",
+        "rounded-2xl bg-neutral-100/75 dark:bg-white/[0.04] backdrop-blur-md overflow-hidden p-3.5 sm:p-4 space-y-3",
         className
       )}
     >
       {/* Month & Year Navigation Header */}
-      <div className="flex items-center justify-between gap-2 pb-2">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
-            <CalendarIcon className="w-3.5 h-3.5" />
-          </div>
-          <div>
-            <h4 className="text-xs sm:text-sm font-bold text-foreground tracking-tight">
-              {MONTH_NAMES[viewMonth]} {viewYear}
-            </h4>
-            <span className="text-[9px] sm:text-[10px] text-muted-foreground block font-medium">
-              {durationMode === "custom"
-                ? isPickingEnd
-                  ? "Select return date"
-                  : "Select rental start date"
-                : "Select rental date"}
-            </span>
-          </div>
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h4 className="text-sm font-semibold text-neutral-950 dark:text-white tracking-tight font-display">
+            {MONTH_NAMES[viewMonth]} {viewYear}
+          </h4>
+          <span className="text-[10px] text-neutral-500 dark:text-neutral-400 block font-medium">
+            {durationMode === "custom"
+              ? isPickingEnd
+                ? "Select return date"
+                : "Select rental start date"
+              : "Select rental date"}
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleTodayJump}
-            className="px-2 py-0.5 text-[10px] font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors cursor-pointer"
+            className="px-2.5 py-1 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white bg-white/80 dark:bg-[#1E1E1E]/80 rounded-xl shadow-xs transition-colors cursor-pointer"
             title="Jump to today"
           >
             Today
@@ -633,7 +628,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
             type="button"
             onClick={handlePrevMonth}
             disabled={isPrevDisabled}
-            className="p-1 rounded-lg border border-border hover:bg-secondary disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer text-foreground"
+            className="p-1.5 rounded-xl bg-white/80 dark:bg-[#1E1E1E]/80 hover:bg-white dark:hover:bg-[#1E1E1E] shadow-xs disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer text-neutral-900 dark:text-white"
             title="Previous month"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -641,7 +636,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
           <button
             type="button"
             onClick={handleNextMonth}
-            className="p-1 rounded-lg border border-border hover:bg-secondary transition-colors cursor-pointer text-foreground"
+            className="p-1.5 rounded-xl bg-white/80 dark:bg-[#1E1E1E]/80 hover:bg-white dark:hover:bg-[#1E1E1E] shadow-xs transition-colors cursor-pointer text-neutral-900 dark:text-white"
             title="Next month"
           >
             <ChevronRight className="w-3.5 h-3.5" />
@@ -651,7 +646,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
 
       {/* Segmented Mode Switcher (Single Day vs Multi-Day Range) */}
       {onSelectDurationMode && (
-        <div className="flex items-center gap-1 p-0.5 rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-neutral-700/80 text-[10px] font-bold">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-neutral-200/60 dark:bg-[#1E1E1E]/70 text-[11px] font-semibold">
           <button
             type="button"
             onClick={() => {
@@ -665,10 +660,10 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               }
             }}
             className={cn(
-              "flex-1 py-1 px-2.5 rounded-lg text-center transition-all cursor-pointer flex items-center justify-center gap-1",
+              "py-1.5 px-2.5 rounded-xl text-center transition-all cursor-pointer flex items-center justify-center gap-1.5",
               durationMode !== "custom"
-                ? "bg-white dark:bg-[#1E1E1E] text-primary shadow-xs font-extrabold"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
             )}
           >
             <CalendarIcon className="w-3 h-3 shrink-0" />
@@ -681,13 +676,13 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setActiveTarget(selectedStartDate ? "end" : "start");
             }}
             className={cn(
-              "flex-1 py-1 px-2.5 rounded-lg text-center transition-all cursor-pointer flex items-center justify-center gap-1",
+              "py-1.5 px-2.5 rounded-xl text-center transition-all cursor-pointer flex items-center justify-center gap-1.5",
               durationMode === "custom"
-                ? "bg-white dark:bg-[#1E1E1E] text-primary shadow-xs font-extrabold"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
             )}
           >
-            <Clock className="w-3 h-3 shrink-0 text-emerald-500" />
+            <Clock className="w-3 h-3 shrink-0" />
             <span>Multi-Day Range</span>
           </button>
         </div>
@@ -695,7 +690,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
 
       {/* Date Range Selection Tabs in Multi-Day Mode */}
       {durationMode === "custom" && (
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-neutral-700/80 text-xs">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-neutral-200/60 dark:bg-[#1E1E1E]/70 text-xs">
           <button
             type="button"
             onClick={() => {
@@ -703,16 +698,16 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setConflictMessage(null);
             }}
             className={cn(
-              "p-2 rounded-lg text-left transition-all cursor-pointer flex flex-col min-w-0",
+              "p-2 rounded-xl text-left transition-all cursor-pointer flex flex-col min-w-0",
               activeTarget === "start"
-                ? "bg-white dark:bg-[#1E1E1E] text-primary shadow-xs font-bold ring-2 ring-primary/30"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
             )}
           >
             <span className="text-[9px] uppercase tracking-wider font-semibold opacity-70 truncate">
-              1. Start Date {activeTarget === "start" && "• Picking"}
+              Start Date {activeTarget === "start" && "· Picking"}
             </span>
-            <span className="font-mono font-bold text-xs truncate">
+            <span className="font-semibold text-xs tabular-nums truncate">
               {selectedStartDate || "Pick start"}
             </span>
           </button>
@@ -724,16 +719,16 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setConflictMessage(null);
             }}
             className={cn(
-              "p-2 rounded-lg text-left transition-all cursor-pointer flex flex-col min-w-0",
+              "p-2 rounded-xl text-left transition-all cursor-pointer flex flex-col min-w-0",
               activeTarget === "end"
-                ? "bg-white dark:bg-[#1E1E1E] text-primary shadow-xs font-bold ring-2 ring-primary/30"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
+                : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
             )}
           >
             <span className="text-[9px] uppercase tracking-wider font-semibold opacity-70 truncate">
-              2. Return Date {activeTarget === "end" && "• Picking"}
+              Return Date {activeTarget === "end" && "· Picking"}
             </span>
-            <span className="font-mono font-bold text-xs truncate">
+            <span className="font-semibold text-xs tabular-nums truncate">
               {selectedEndDate || "Pick return"}
             </span>
           </button>
@@ -868,37 +863,37 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
                   : `Available: ${cell.dateKey}`
               }
               className={cn(
-                "relative h-8 sm:h-8.5 flex flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all select-none",
+                "relative h-8 sm:h-9 flex flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all select-none",
                 // Available Normal
                 cellState === "available" &&
-                  "bg-card hover:bg-primary/10 hover:border-primary/50 text-foreground border border-border/80 cursor-pointer",
+                  "hover:bg-white dark:hover:bg-[#1E1E1E] hover:shadow-xs text-neutral-900 dark:text-neutral-100 cursor-pointer",
                 // Past Disabled
                 isPast &&
-                  "opacity-30 text-muted-foreground bg-muted/20 border border-transparent cursor-not-allowed",
+                  "opacity-30 text-neutral-400 cursor-not-allowed",
                 // Actual Booked Day - RED + High Contrast Strikethrough
                 isBooked &&
-                  "bg-red-500/15 dark:bg-red-950/40 border border-red-500/50 text-red-600 dark:text-red-400 font-bold cursor-not-allowed shadow-inner",
+                  "bg-red-500/12 dark:bg-red-950/35 text-red-600 dark:text-red-400 font-bold cursor-not-allowed",
                 // Automatic Next-Day Blocked / Preparation Day - AMBER + Strikethrough
                 isPrepBlocked &&
-                  "bg-amber-500/15 dark:bg-amber-950/40 border border-amber-500/50 text-amber-700 dark:text-amber-400 font-bold cursor-not-allowed shadow-inner",
+                  "bg-amber-500/12 dark:bg-amber-950/35 text-amber-700 dark:text-amber-400 font-bold cursor-not-allowed",
                 // Owner Blocked Day
                 isBlocked &&
-                  "bg-neutral-500/15 dark:bg-neutral-800/40 border border-neutral-400/50 text-neutral-500 dark:text-neutral-400 font-bold cursor-not-allowed",
+                  "bg-neutral-500/10 dark:bg-neutral-800/40 text-neutral-500 dark:text-neutral-400 font-bold cursor-not-allowed",
                 // Selected Single
                 isSingle &&
-                  "bg-primary text-primary-foreground font-black shadow-md border border-primary ring-2 ring-primary/30 z-10 scale-[1.03]",
+                  "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-bold shadow-sm z-10",
                 // Selected Start
                 isStart &&
-                  "bg-primary text-primary-foreground font-black rounded-r-none shadow-md border-y border-l border-primary z-10",
+                  "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-bold rounded-r-none shadow-sm z-10",
                 // Selected End
                 isEnd &&
-                  "bg-primary text-primary-foreground font-black rounded-l-none shadow-md border-y border-r border-primary z-10",
+                  "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-bold rounded-l-none shadow-sm z-10",
                 // In range
                 isInRange &&
-                  "bg-primary/20 text-primary font-bold rounded-none border-y border-primary/30",
+                  "bg-neutral-950/10 dark:bg-white/15 text-neutral-950 dark:text-white font-semibold rounded-none",
                 // Hover Range Preview
                 isHoverRange &&
-                  "bg-primary/10 text-primary rounded-none border-y border-dashed border-primary/40"
+                  "bg-neutral-950/5 dark:bg-white/10 text-neutral-800 dark:text-neutral-200 rounded-none"
               )}
             >
               <span
@@ -935,7 +930,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
                 />
               )}
               {(isSingle || isStart || isEnd) && (
-                <span className="w-1 h-1 rounded-full bg-primary-foreground absolute bottom-1" />
+                <span className="w-1 h-1 rounded-full bg-white dark:bg-neutral-950 absolute bottom-1" />
               )}
             </button>
           );
@@ -943,20 +938,20 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
       </div>
 
       {/* Selected Dates Summary Bar */}
-      <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <div className="text-[11px] font-medium text-muted-foreground">
+          <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
             {selectedStartDate ? (
               <span>
                 Selected:{" "}
-                <strong className="text-foreground font-mono">
+                <strong className="text-neutral-950 dark:text-white tabular-nums">
                   {selectedStartDate}
                 </strong>
                 {selectedEndDate && selectedEndDate !== selectedStartDate && (
                   <>
                     {" "}
                     →{" "}
-                    <strong className="text-foreground font-mono">
+                    <strong className="text-neutral-950 dark:text-white tabular-nums">
                       {selectedEndDate}
                     </strong>
                   </>
@@ -976,46 +971,34 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setActiveTarget("start");
               setConflictMessage(null);
             }}
-            className="text-[11px] text-muted-foreground hover:text-foreground font-semibold underline cursor-pointer"
+            className="text-[11px] text-neutral-500 hover:text-neutral-950 dark:hover:text-white font-semibold underline cursor-pointer"
           >
-            Clear selection
+            Clear
           </button>
         )}
       </div>
 
       {/* Compact Legend Explaining Date States */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-border/60 text-[10px] text-muted-foreground font-medium">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1 text-[10px] text-neutral-500 dark:text-neutral-400 font-medium">
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-card border border-border" />
+          <span className="w-2 h-2 rounded-full bg-white dark:bg-neutral-700 shadow-xs" />
           <span>Available</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-red-500/20 border border-red-500/50 flex items-center justify-center">
-            <span className="text-[8px] font-bold line-through text-red-600 dark:text-red-400">12</span>
-          </div>
-          <span className="text-red-600 dark:text-red-400 font-semibold">
-            Booked
-          </span>
+          <span className="w-2 h-2 rounded-full bg-red-500" />
+          <span>Booked</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-amber-500/20 border border-amber-500/50 flex items-center justify-center">
-            <span className="text-[8px] font-bold line-through text-amber-700 dark:text-amber-400">13</span>
-          </div>
-          <span className="text-amber-700 dark:text-amber-400 font-semibold">
-            Blocked / Prep Day
-          </span>
+          <span className="w-2 h-2 rounded-full bg-amber-500" />
+          <span>Prep Day</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-neutral-500/15 border border-neutral-400/50 flex items-center justify-center">
-            <div className="w-1.5 h-1.5 rounded-full bg-neutral-500" />
-          </div>
-          <span className="text-muted-foreground">Owner Blocked</span>
+          <span className="w-2 h-2 rounded-full bg-neutral-400" />
+          <span>Blocked</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-primary text-primary-foreground font-bold flex items-center justify-center text-[8px]">
-            ✓
-          </div>
-          <span className="text-foreground font-semibold">Selected</span>
+          <span className="w-2 h-2 rounded-full bg-neutral-950 dark:bg-white" />
+          <span className="text-neutral-900 dark:text-neutral-200 font-semibold">Selected</span>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { PayerntProvider, usePayernt } from "@/payernt/context";
 import { PayerntNavbar } from "@/payernt/components/PayerntNavbar";
@@ -28,6 +29,12 @@ function PayerntPageTransitionOutlet() {
 }
 
 function PayerntLayout() {
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   const {
     isAuthenticated,
     activeAccount,
@@ -43,6 +50,11 @@ function PayerntLayout() {
     userProducts,
     rentalRequests,
   } = usePayernt();
+
+  // Prevent SSR/CSR hydration mismatch caused by client-only localStorage auth rehydration
+  if (!hasMounted) {
+    return <div className="min-h-screen bg-background text-foreground" />;
+  }
 
   // Strict Authentication Gate for all lender routes
   if (!isAuthenticated) {
