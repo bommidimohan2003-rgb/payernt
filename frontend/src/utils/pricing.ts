@@ -72,12 +72,10 @@ export function getSlotPrice(
     return Math.round(fullDayPrice * 0.5);
   }
 
-  // 4. Custom Slot rule: based on configured hours or fullDayPrice
+  // 4. Custom Slot rule: 8-hour base rate (dailyRate / 8 per hour)
   if (normSlot === "custom_slot" || normSlot === "custom_hours") {
     if (customHours && customHours > 0) {
-      if (customHours >= 24) return fullDayPrice;
-      if (customHours === 4) return Math.round(fullDayPrice * 0.5);
-      return Math.max(Math.round(fullDayPrice * 0.25), Math.round(fullDayPrice * (customHours / 24)));
+      return Math.max(1, Math.round(((fullDayPrice * customHours) / 8) * 100) / 100);
     }
     return fullDayPrice;
   }

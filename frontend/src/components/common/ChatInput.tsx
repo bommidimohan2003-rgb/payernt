@@ -44,9 +44,9 @@ export function ChatInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="p-3 sm:p-3.5 bg-white border-t border-[#E1E4E8] shrink-0"
+      className="p-3 sm:p-3.5 bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-md border-t border-neutral-200/70 dark:border-white/10 shrink-0"
     >
-      <div className="relative flex items-center rounded-xl bg-[#F5F6F8] border border-[#E1E4E8] focus-within:border-[#17191C] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#17191C]/6 transition-all p-1">
+      <div className="relative flex items-center rounded-2xl bg-neutral-100/90 dark:bg-[#1D2026] border border-neutral-200/80 dark:border-white/10 focus-within:border-neutral-950 dark:focus-within:border-white/30 focus-within:bg-white dark:focus-within:bg-[#22252C] focus-within:ring-2 focus-within:ring-neutral-950/6 dark:focus-within:ring-white/10 transition-all p-1">
         <input
           ref={inputRef}
           type="text"
@@ -56,17 +56,17 @@ export function ChatInput({
           placeholder="Ask in English or Telugu (T-English)..."
           disabled={disabled}
           maxLength={2000}
-          className="flex-1 bg-transparent px-3 py-1.5 text-[13.5px] text-[#252930] placeholder:text-[#707780] focus:outline-none transition-colors"
+          className="flex-1 bg-transparent px-3 py-1.5 text-[13.5px] text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none transition-colors"
           aria-label="Ask in English or Telugu (T-English)..."
         />
 
         <button
           type="submit"
           disabled={!canSend}
-          className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center transition-all ${
+          className={`shrink-0 h-8 w-8 rounded-xl flex items-center justify-center transition-all ${
             canSend
-              ? "bg-[#17191C] text-white hover:bg-[#252930] active:scale-95 cursor-pointer shadow-2xs"
-              : "bg-[#17191C]/15 text-white/40 cursor-not-allowed"
+              ? "bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 hover:opacity-90 active:scale-95 cursor-pointer shadow-xs"
+              : "bg-neutral-200 dark:bg-white/10 text-neutral-400 dark:text-white/30 cursor-not-allowed"
           }`}
           aria-label="Send message"
         >

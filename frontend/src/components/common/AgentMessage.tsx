@@ -81,7 +81,7 @@ export function AgentMessage({
     const lines = content.split("\n");
 
     return (
-      <div className="space-y-2 text-[13.5px] leading-[1.65] text-[#252930]">
+      <div className="space-y-2 text-[13.5px] leading-[1.65] text-neutral-800 dark:text-neutral-200">
         {lines.map((line, lIdx) => {
           const trimmed = line.trim();
           if (!trimmed) return <div key={lIdx} className="h-1" />;
@@ -96,7 +96,7 @@ export function AgentMessage({
             return (
               <h5
                 key={lIdx}
-                className="font-semibold text-[#17191C] text-xs uppercase tracking-wider pt-2.5 pb-1 border-b border-[#E1E4E8]"
+                className="font-semibold text-neutral-950 dark:text-white text-xs uppercase tracking-wider pt-2.5 pb-1 border-b border-neutral-200/80 dark:border-white/10"
               >
                 {headingText}
               </h5>
@@ -162,7 +162,7 @@ export function AgentMessage({
                     return (
                       <code
                         key={pIdx}
-                        className="font-mono text-xs px-1.5 py-0.5 rounded bg-white border border-[#E1E4E8] text-[#17191C] font-medium"
+                        className="font-mono text-xs px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-white/10 border border-neutral-200/80 dark:border-white/10 text-neutral-900 dark:text-neutral-100 font-medium"
                       >
                         {part.slice(1, -1)}
                       </code>
@@ -192,12 +192,12 @@ export function AgentMessage({
         </div>
 
         {/* Message Surface */}
-        <div className="rounded-2xl rounded-tl-xs px-4 py-3 bg-[#F5F6F8] border border-[#E1E4E8] text-[#252930] shadow-[0_1px_2px_rgba(23,25,28,0.02)] transition-all">
+        <div className="rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-[#1D2026] border border-neutral-200/80 dark:border-white/10 text-neutral-800 dark:text-neutral-100 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-all">
           {renderFormattedContent(text)}
 
           {/* Unknown Question Fallback: Interactive Human Support Confirmation Actions */}
           {isAwaitingSupport && (
-            <div className="mt-3 pt-2.5 border-t border-[#E1E4E8] flex flex-wrap items-center gap-2">
+            <div className="mt-3 pt-2.5 border-t border-neutral-200/70 dark:border-white/10 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={isSubmitting}
@@ -208,10 +208,10 @@ export function AgentMessage({
                     onSelectAction("Yes, connect me", "confirm_escalation");
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A36A]/10 border border-[#16A36A]/35 text-[#16A36A] hover:bg-[#16A36A]/20 active:scale-[0.97] text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 active:scale-[0.97] text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Connect with human support"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A36A]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 Yes, connect me
               </button>
               <button
@@ -224,7 +224,7 @@ export function AgentMessage({
                     onSelectAction("No, I'll rephrase", "cancel_escalation");
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E1E4E8] text-[#252930] hover:text-[#17191C] hover:border-[#17191C]/40 hover:bg-[#F5F6F8] active:scale-[0.97] text-xs font-medium transition-all cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-50 dark:bg-white/5 border border-neutral-200/80 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/10 active:scale-[0.97] text-xs font-medium transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Decline human support and rephrase question"
               >
                 No, I'll rephrase
@@ -236,25 +236,25 @@ export function AgentMessage({
           {hasCreatedTicket && (
             <div
               data-testid="support-ticket-docket"
-              className="mt-3.5 rounded-xl bg-white border border-[#E1E4E8] p-4 shadow-2xs space-y-3"
+              className="mt-3.5 rounded-xl bg-neutral-50 dark:bg-[#16181D] border border-neutral-200/80 dark:border-white/10 p-4 space-y-3"
             >
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E1E4E8]">
+              <div className="flex items-center justify-between pb-2.5 border-b border-neutral-200/70 dark:border-white/10">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#16A36A] shrink-0" aria-hidden="true" />
-                  <span className="text-xs font-bold text-[#17191C] tracking-tight">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span className="text-xs font-bold text-neutral-950 dark:text-white tracking-tight">
                     Support Ticket Docket
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-[#16A36A]/10 text-[#16A36A] border border-[#16A36A]/20">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   {toolResult.status || "OPEN"}
                 </span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[#707780] font-medium">Ticket Reference:</span>
+                  <span className="text-neutral-500 dark:text-neutral-400 font-medium">Ticket Reference:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-[#17191C] bg-[#F5F6F8] px-2 py-0.5 rounded border border-[#E1E4E8]">
+                    <span className="font-mono font-bold text-neutral-950 dark:text-white bg-white dark:bg-white/10 px-2 py-0.5 rounded border border-neutral-200/80 dark:border-white/10">
                       #{toolResult.ticket_id}
                     </span>
                     <button
@@ -267,12 +267,12 @@ export function AgentMessage({
                           setTimeout(() => setCopiedTicket(false), 2000);
                         }
                       }}
-                      className="p-1 rounded text-[#707780] hover:text-[#17191C] hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+                      className="p-1 rounded text-neutral-500 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
                       title="Copy Ticket Reference"
                       aria-label="Copy Ticket Reference"
                     >
                       {copiedTicket ? (
-                        <Check className="h-3 w-3 text-[#16A36A]" />
+                        <Check className="h-3 w-3 text-emerald-500" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -281,29 +281,29 @@ export function AgentMessage({
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[#707780] font-medium">Category:</span>
-                  <span className="text-[#252930] font-semibold">
+                  <span className="text-neutral-500 dark:text-neutral-400 font-medium">Category:</span>
+                  <span className="text-neutral-900 dark:text-neutral-100 font-semibold">
                     {toolResult.category || "General Help"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[#707780] font-medium">Status:</span>
-                  <span className="text-[#16A36A] font-semibold">
+                  <span className="text-neutral-500 dark:text-neutral-400 font-medium">Status:</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                     {toolResult.status || "OPEN"}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-[#E1E4E8] flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#707780] flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#16A36A] shrink-0" aria-hidden="true" />
+              <div className="pt-2.5 border-t border-neutral-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
                   <span>Logged in TiDB</span>
                 </span>
                 <Link
                   to="/support"
                   search={{ id: toolResult.ticket_id }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#16A36A]/10 hover:bg-[#16A36A]/20 text-xs font-semibold text-[#16A36A] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
                   onClick={onCloseChat}
                 >
                   <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
@@ -316,13 +316,13 @@ export function AgentMessage({
 
           {/* Authentication Required Action Card */}
           {requiresAuth && (
-            <div className="mt-3 pt-2.5 border-t border-[#E1E4E8] flex items-center justify-between gap-3">
-              <span className="text-xs text-[#707780]">
+            <div className="mt-3 pt-2.5 border-t border-neutral-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
                 Account login required for private records
               </span>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#17191C] text-white text-xs font-semibold hover:bg-[#252930] active:scale-97 transition-all shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 active:scale-97 transition-all shrink-0"
                 onClick={onCloseChat}
               >
                 <LogIn className="h-3.5 w-3.5" />
@@ -333,14 +333,14 @@ export function AgentMessage({
 
           {/* Retry Button on Error */}
           {isError && lastUserQuery && onRetry && (
-            <div className="mt-3 pt-2.5 border-t border-[#E1E4E8] flex items-center justify-end">
+            <div className="mt-3 pt-2.5 border-t border-neutral-200/70 dark:border-white/10 flex items-center justify-end">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => onRetry(lastUserQuery)}
-                className="h-7 text-xs flex items-center gap-1.5 border-[#E1E4E8] text-[#17191C] hover:bg-white active:scale-97"
+                className="h-7 text-xs flex items-center gap-1.5 border-neutral-200 dark:border-white/15 text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10 active:scale-97"
               >
-                <RefreshCw className="h-3 w-3 text-[#16A36A]" />
+                <RefreshCw className="h-3 w-3 text-emerald-500" />
                 Retry Question
               </Button>
             </div>
@@ -349,7 +349,7 @@ export function AgentMessage({
       </div>
 
       {/* Timestamp */}
-      <span className="text-[10px] text-[#707780] font-mono mt-1 ml-9 select-none">
+      <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono mt-1 ml-9 select-none">
         {formattedTime}
       </span>
     </motion.div>

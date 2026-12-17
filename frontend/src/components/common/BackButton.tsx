@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
 export interface BackButtonProps {
@@ -17,21 +17,18 @@ export function BackButton({
   onClick,
 }: BackButtonProps) {
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
 
   const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (onClick) {
       onClick();
       return;
     }
-    const hasInternalHistory =
-      typeof window !== "undefined" &&
-      window.history.length > 1 &&
-      (window.history.state?.idx > 0 ||
-        (Boolean(document.referrer) && document.referrer.includes(window.location.host)));
-
-    if (hasInternalHistory) {
-      window.history.back();
+    if (canGoBack) {
+      router.history.back();
     } else {
       navigate({ to: fallback as any });
     }

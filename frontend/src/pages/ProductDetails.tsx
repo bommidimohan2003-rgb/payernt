@@ -1,4 +1,4 @@
-import { useNavigate, useParams, Link } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useParams, useRouter, Link } from "@tanstack/react-router";
 import {
   Check,
   Truck,
@@ -161,6 +161,8 @@ export default function ProductDetails() {
   const routeParamId = params?.id || (typeof window !== "undefined" ? window.location.pathname.split("/").filter(Boolean).pop() || "" : "");
   const id = String(routeParamId || "");
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const { has, toggle } = useWishlist();
   const { user } = useAuth();
   const { addToCart, cartItems } = useCart();
@@ -270,7 +272,10 @@ export default function ProductDetails() {
   const [durationMode, setDurationMode] = useState<DurationMode>("full_day");
   const [selectedSlot, setSelectedSlot] = useState<"morning" | "afternoon" | "full_day" | "custom_slot">("full_day");
   const [pickupTime, setPickupTime] = useState<string>("10:00 AM");
+  const [timeInput, setTimeInput] = useState<string>("10:00");
+  const [timeMeridiem, setTimeMeridiem] = useState<"AM" | "PM">("AM");
   const [customHours, setCustomHours] = useState<number>(24);
+  const [durationInput, setDurationInput] = useState<string>("1");
   const [daySlots, setDaySlots] = useState<Array<{
     id: "morning" | "afternoon" | "full_day" | "custom_slot";
     name: string;
@@ -918,10 +923,9 @@ export default function ProductDetails() {
 
   const customSlotPrice = useMemo(() => {
     const baseDailyPrice = Number(product?.price) || 0;
-    if (customHours >= 24) return baseDailyPrice;
-    if (customHours === 4) return morningPrice;
-    return Math.max(Math.round(baseDailyPrice * 0.25), Math.round(baseDailyPrice * (customHours / 24)));
-  }, [product?.price, morningPrice, customHours]);
+    if (baseDailyPrice <= 0 || customHours <= 0) return 0;
+    return Math.max(1, Math.round(((baseDailyPrice * customHours) / 8) * 100) / 100);
+  }, [product?.price, customHours]);
 
   const estimatedTotal = useMemo(() => {
     if (!product) return 0;
@@ -1756,36 +1760,15 @@ const productSchema = product ? {
       {breadcrumbSchema && <JsonLd schema={breadcrumbSchema} />}
 
       <div className="min-h-screen bg-neutral-50 dark:bg-[#1E1E1E] text-neutral-900 dark:text-neutral-100 pb-24 transition-colors duration-200 selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-900">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6">
-
-          {/* Back Navigation Bar & Category Breadcrumb */}
-          <div className="flex items-center justify-between">
-            <BackButton fallback="/browse" />
-
-            {product?.category && (
-              <div className="hidden sm:flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
-                <Link to="/categories" className="hover:text-neutral-950 dark:hover:text-white transition-colors">
-                  Explore
-                </Link>
-                <span aria-hidden="true">/</span>
-                <Link
-                  to="/categories"
-                  search={{ cat: product.category }}
-                  className="capitalize hover:text-neutral-950 dark:hover:text-white transition-colors font-medium text-neutral-900 dark:text-neutral-200"
-                >
-                  {product.category}
-                </Link>
-              </div>
-            )}
-          </div>
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-0 sm:pt-3 space-y-5">
 
           {/* 1. TOP HERO: PRODUCT GALLERY & DETAILS (2-Column Grid) */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-10 lg:gap-y-6 items-start w-full min-w-0">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-x-10 lg:gap-y-6 items-start w-full min-w-0">
             
-            {/* 1. Left Top / Mobile 1st: Main Image with Overlaid Left Vertical Thumbnails + Right Vertical Actions */}
-            <div className="order-1 lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 min-w-0 -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full">
-              {/* Main Product Showcase Card (Edge-to-Edge, No Rounded Corners) */}
-              <div className="relative rounded-none overflow-hidden bg-neutral-950 aspect-[4/3] sm:aspect-[16/11] min-h-[340px] sm:min-h-[440px] max-h-[500px] w-full flex items-center justify-center group">
+            {/* 1. Left Top / Mobile 1st: Main Image with Overlaid Back Icon, Thumbnails, Actions & Review Pill */}
+            <div className="order-1 lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 min-w-0 -mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full">
+              {/* Main Product Showcase Card (Squared Rounded Corners, Full Space Fill) */}
+              <div className="relative rounded-xl overflow-hidden bg-neutral-950 aspect-[4/3] sm:aspect-[16/11] min-h-[380px] sm:min-h-[460px] max-h-[540px] w-full flex items-center justify-center group">
                 {/* Left Vertical Thumbnail Media Strip Overlaid on Main Image (No background, rounded corners) */}
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2 pointer-events-auto">
                   {thumbnails.map((thumb, idx) => {
@@ -1852,7 +1835,7 @@ const productSchema = product ? {
 
                 {/* Center Showcase: 10s Video Player or High-Resolution Photo */}
                 {isVideoActive ? (
-                  <div className="w-full h-full min-h-[340px] sm:min-h-[440px] rounded-none overflow-hidden bg-black flex flex-col items-center justify-center relative">
+                  <div className="w-full h-full min-h-[380px] sm:min-h-[460px] rounded-xl overflow-hidden bg-black flex flex-col items-center justify-center relative">
                     <video
                       key={activeVideoUrl}
                       src={activeVideoUrl}
@@ -1862,7 +1845,7 @@ const productSchema = product ? {
                       muted
                       playsInline
                       preload="auto"
-                      className="w-full h-full max-h-[460px] object-contain rounded-none"
+                      className="w-full h-full max-h-[520px] object-contain rounded-xl"
                       onLoadedMetadata={(e) => {
                         e.currentTarget.play().catch(() => {});
                       }}
@@ -1888,7 +1871,7 @@ const productSchema = product ? {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative w-full h-full min-h-[340px] sm:min-h-[440px] overflow-hidden flex items-center justify-center bg-neutral-100 dark:bg-neutral-900">
+                  <div className="relative w-full h-full min-h-[380px] sm:min-h-[460px] overflow-hidden flex items-center justify-center bg-neutral-100 dark:bg-neutral-900">
                     <img
                       src={activeDisplayImage}
                       alt={`${product.title} photo ${selectedImageIndex + 1}`}
@@ -1898,16 +1881,19 @@ const productSchema = product ? {
                         setIsFullscreenVideoActive(false);
                         setIsPhotoViewerOpen(true);
                       }}
-                      className="w-full h-full min-h-[340px] sm:min-h-[440px] max-h-[500px] object-cover object-center cursor-pointer"
+                      className="w-full h-full min-h-[380px] sm:min-h-[460px] max-h-[540px] object-cover object-center cursor-pointer"
                     />
                     <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 to-transparent pointer-events-none" />
-                    <div className="absolute top-3.5 left-3.5 right-16 z-10 pointer-events-none flex items-center">
-                      <span className="inline-block max-w-full truncate px-3 py-1.5 rounded-full bg-neutral-950/75 text-white font-semibold text-xs sm:text-sm shadow-sm backdrop-blur-md border border-white/15">
-                        {product.title}
-                      </span>
-                    </div>
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent pointer-events-none" />
                   </div>
                 )}
+
+                {/* Top-Left: Product Title Pill (Back button is in the top bar across all screen sizes) */}
+                <div className="absolute top-3 left-3 right-16 z-30 flex items-center gap-2 pointer-events-auto">
+                  <span className="inline-block max-w-full truncate px-3 py-1.5 rounded-full bg-neutral-950/75 text-white font-semibold text-xs sm:text-sm shadow-sm backdrop-blur-md border border-white/15 pointer-events-none">
+                    {product.title}
+                  </span>
+                </div>
 
                 {/* Top-Right: Vertical Fullscreen & Wishlist Buttons */}
                 <div className="absolute top-3.5 right-3.5 z-10 flex items-start gap-2 pointer-events-auto">
@@ -1946,8 +1932,40 @@ const productSchema = product ? {
                   </div>
                 </div>
 
+                {/* Bottom-Left: Reviews Pill Overlaid on Image */}
+                {(() => {
+                  const totalCount =
+                    genuineReviews.length > 0
+                      ? genuineReviews.length
+                      : product.reviews
+                      ? Number(product.reviews)
+                      : 0;
+                  const avgRating =
+                    totalCount > 0 && product.rating != null ? Number(product.rating) : null;
+
+                  return (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        document.getElementById("customer-reviews-section")?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      title="View Customer Reviews"
+                      className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-950/80 hover:bg-neutral-950 text-white border border-white/15 shadow-sm backdrop-blur-md transition-colors cursor-pointer text-[11px] select-none pointer-events-auto"
+                    >
+                      <Star className="h-3 w-3 fill-amber-400 text-amber-400 shrink-0" aria-hidden="true" />
+                      <span className="font-bold tabular-nums">
+                        {avgRating != null ? avgRating.toFixed(1) : "New"}
+                      </span>
+                      <span className="text-white/75 font-medium tabular-nums">
+                        ({totalCount})
+                      </span>
+                    </button>
+                  );
+                })()}
+
                 {/* Bottom-Right Compact Horizontal Badges: Available & 10s Video (~20% narrower) */}
-                <div className="absolute bottom-3.5 right-3.5 z-10 flex items-center gap-1.5 pointer-events-auto">
+                <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 pointer-events-auto">
                   {product.available ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-950/80 text-white font-semibold text-[11px] shadow-sm backdrop-blur-md border border-white/15 select-none">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -1979,44 +1997,11 @@ const productSchema = product ? {
                   </button>
                 </div>
               </div>
-
-              {/* Reviews Pill at Right-Side Bottom of Product Card */}
-              {(() => {
-                const totalCount =
-                  genuineReviews.length > 0
-                    ? genuineReviews.length
-                    : product.reviews
-                    ? Number(product.reviews)
-                    : 0;
-                const avgRating =
-                  totalCount > 0 && product.rating != null ? Number(product.rating) : null;
-
-                return (
-                  <div className="mt-2.5 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        document.getElementById("customer-reviews-section")?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      title="View Customer Reviews"
-                      className="shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-800 shadow-xs transition-colors cursor-pointer text-xs select-none w-fit"
-                    >
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                      <span className="font-bold tabular-nums">
-                        {avgRating != null ? avgRating.toFixed(1) : "New"}
-                      </span>
-                      <span className="text-neutral-600 dark:text-neutral-400 font-medium tabular-nums">
-                        ({totalCount} {totalCount === 1 ? "review" : "reviews"})
-                      </span>
-                    </button>
-                  </div>
-                );
-              })()}
             </div>
 
-            {/* 2. Check Availability & Rental Booking Section */}
-            <div id="rental-booking-section" className="order-2 lg:order-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 space-y-3 text-left lg:sticky lg:top-24 min-w-0 w-full">
-              <div className="py-1 space-y-5">
+            {/* 3. Rental Booking Section (after Product Overview on mobile, right column on desktop) */}
+            <div id="rental-booking-section" className="order-3 lg:order-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 -mt-5 lg:-mt-6 space-y-3 text-left lg:sticky lg:top-20 min-w-0 w-full">
+              <div className="pt-0 pb-1 space-y-4">
                 {/* Clean Editorial Header */}
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="flex items-center gap-2">
@@ -2025,7 +2010,7 @@ const productSchema = product ? {
                       Rental booking
                     </h2>
                   </div>
-                  <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
+                  <div className="text-xs font-semibold text-neutral-700 dark:text-neutral-200 tabular-nums">
                     <span className="text-sm font-bold text-neutral-950 dark:text-white">
                       ₹{(Number(product.price) || 0).toLocaleString("en-IN")}
                     </span>{" "}
@@ -2035,18 +2020,18 @@ const productSchema = product ? {
 
                 {/* Date Picker */}
                 <div className="space-y-2">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
                     Date
                   </span>
 
                   <button
                     type="button"
                     onClick={() => setShowFullCalendar((prev) => !prev)}
-                    className="w-full px-4 py-3 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white/80 dark:bg-[#1E1E1E]/80 backdrop-blur-sm hover:border-neutral-400 dark:hover:border-neutral-600 transition-all flex items-center justify-between cursor-pointer shadow-xs"
+                    className="w-full px-4 py-3 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/80 backdrop-blur-sm hover:border-neutral-400 dark:hover:border-white/25 transition-all flex items-center justify-between cursor-pointer shadow-xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Calendar className="h-4 w-4 text-neutral-500 dark:text-neutral-400 shrink-0" aria-hidden="true" />
-                      <span className="text-xs sm:text-sm font-semibold text-neutral-950 dark:text-white tabular-nums truncate">
+                      <Calendar className="h-4 w-4 text-neutral-700 dark:text-neutral-200 shrink-0" aria-hidden="true" />
+                      <span className="text-xs sm:text-sm font-bold text-neutral-950 dark:text-white tabular-nums truncate">
                         {startDate
                           ? new Date(`${startDate}T00:00:00`).toLocaleDateString("en-GB", {
                               weekday: "short",
@@ -2059,7 +2044,7 @@ const productSchema = product ? {
                     </div>
                     <ChevronDown
                       className={cn(
-                        "h-4 w-4 text-neutral-400 transition-transform duration-200 shrink-0",
+                        "h-4 w-4 text-neutral-700 dark:text-neutral-200 transition-transform duration-200 shrink-0",
                         showFullCalendar && "rotate-180"
                       )}
                       aria-hidden="true"
@@ -2093,207 +2078,202 @@ const productSchema = product ? {
                   )}
                 </div>
 
-                {/* Duration Segmented Control */}
+                {/* Single Unified Field: Duration (Days/Hours) + Delivery / Pickup Time */}
                 <div className="space-y-2">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    Duration
-                  </span>
-
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-neutral-100/90 dark:bg-[#262626]/90">
-                    <button
-                      type="button"
-                      onClick={() => handleSlotSelect("full_day")}
-                      className={cn(
-                        "py-2 px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer truncate",
-                        durationMode === "full_day"
-                          ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
-                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-                      )}
-                    >
-                      1 Full Day
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleDurationModeChange("custom");
-                        if (rentalDays < 2) handleDaysChange(2);
-                      }}
-                      className={cn(
-                        "py-2 px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer truncate",
-                        durationMode === "custom"
-                          ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
-                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-                      )}
-                    >
-                      {durationMode === "custom" ? `${rentalDays} Days` : "2+ Days"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSlotSelect("custom_slot")}
-                      className={cn(
-                        "py-2 px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer truncate",
-                        durationMode === "custom_slot"
-                          ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
-                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
-                      )}
-                    >
-                      Custom ({customHours}h)
-                    </button>
-                  </div>
-
-                  {/* Multi-Day Stepper when 2+ days selected */}
-                  {durationMode === "custom" && (
-                    <div className="pt-1 flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-neutral-100/70 dark:bg-white/[0.04]">
-                      <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 tabular-nums">
-                        {rentalDays} Days ({startDate} → {endDate})
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleDaysChange(rentalDays - 1)}
-                          disabled={rentalDays <= 2}
-                          className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E1E1E] shadow-xs flex items-center justify-center font-bold text-sm disabled:opacity-30 cursor-pointer"
-                        >
-                          -
-                        </button>
-                        <span className="w-7 text-center text-xs font-bold tabular-nums">{rentalDays}d</span>
-                        <button
-                          type="button"
-                          onClick={() => handleDaysChange(rentalDays + 1)}
-                          disabled={rentalDays >= 90}
-                          className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E1E1E] shadow-xs flex items-center justify-center font-bold text-sm disabled:opacity-30 cursor-pointer"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Custom Hours Selector when Custom selected */}
-                  {durationMode === "custom_slot" && (
-                    <div className="pt-1 grid grid-cols-4 gap-1.5">
-                      {[
-                        { hours: 4, label: "4h" },
-                        { hours: 8, label: "8h" },
-                        { hours: 12, label: "12h" },
-                        { hours: 24, label: "24h" },
-                      ].map((item) => {
-                        const isSel = customHours === item.hours;
-                        return (
-                          <button
-                            key={item.hours}
-                            type="button"
-                            onClick={() => {
-                              setCustomHours(item.hours);
-                              if (startDate) {
-                                const parts = startDate.split("-").map(Number);
-                                const dayOffset = item.hours >= 24 ? Math.ceil(item.hours / 24) : 0;
-                                const targetDate = new Date(parts[0], parts[1] - 1, parts[2] + dayOffset);
-                                setEndDate(toDateInputValue(targetDate));
-                              }
-                            }}
-                            className={cn(
-                              "py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-                              isSel
-                                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
-                                : "bg-neutral-100/80 dark:bg-[#262626] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-800"
-                            )}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Pickup Time */}
-                <div className="space-y-2">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    Pickup time
-                  </span>
-
-                  <div ref={pickupDropdownRef} className="relative">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {["08:00 AM", "09:00 AM", "10:00 AM", "12:00 PM", "02:00 PM", "04:00 PM"].map((t) => {
-                        const isPast = isPickupTimePastToday(t);
-                        const isSel = pickupTime === t;
-                        const label = t.replace(/^0/, "");
-                        return (
-                          <button
-                            key={t}
-                            type="button"
-                            disabled={isPast}
-                            onClick={() => setPickupTime(t)}
-                            className={cn(
-                              "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
-                              isPast
-                                ? "opacity-35 line-through cursor-not-allowed text-neutral-400 bg-neutral-100/60 dark:bg-neutral-800/40"
-                                : isSel
-                                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs cursor-pointer"
-                                : "bg-neutral-100/80 dark:bg-[#262626]/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 cursor-pointer"
-                            )}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                      Duration &amp; Delivery / Pickup
+                    </span>
+                    <div className="inline-flex p-0.5 rounded-full bg-neutral-200/80 dark:bg-white/[0.08] border border-neutral-200/60 dark:border-white/10 text-[10px] font-bold">
                       <button
                         type="button"
-                        onClick={() => setIsPickupDropdownOpen((prev) => !prev)}
-                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-neutral-100/80 dark:bg-[#262626]/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        onClick={() => {
+                          if (durationMode === "custom_slot") {
+                            handleSlotSelect("full_day");
+                            setDurationInput("1");
+                          }
+                        }}
+                        className={cn(
+                          "px-2.5 py-1 rounded-full transition-all cursor-pointer",
+                          durationMode !== "custom_slot"
+                            ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
+                            : "text-neutral-800 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white"
+                        )}
                       >
-                        <span>More</span>
-                        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", isPickupDropdownOpen && "rotate-180")} />
+                        Days
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSlotSelect("custom_slot");
+                          setDurationInput(String(customHours));
+                        }}
+                        className={cn(
+                          "px-2.5 py-1 rounded-full transition-all cursor-pointer",
+                          durationMode === "custom_slot"
+                            ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs"
+                            : "text-neutral-800 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white"
+                        )}
+                      >
+                        Hours
                       </button>
                     </div>
+                  </div>
 
-                    {isPickupDropdownOpen && (
-                      <div className="absolute left-0 top-full mt-2 z-40 w-64 p-2.5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-700/80 shadow-2xl">
-                        <div className="grid grid-cols-2 gap-1.5 p-0.5">
-                          {AVAILABLE_PICKUP_TIMES.map((t) => {
-                            const isPast = isPickupTimePastToday(t);
-                            const isSel = pickupTime === t;
-                            return (
-                              <button
-                                key={t}
-                                type="button"
-                                disabled={isPast}
-                                onClick={() => {
-                                  setPickupTime(t);
-                                  setIsPickupDropdownOpen(false);
-                                }}
-                                className={cn(
-                                  "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-left",
-                                  isPast
-                                    ? "opacity-30 line-through cursor-not-allowed text-neutral-400"
-                                    : isSel
-                                    ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-bold cursor-pointer"
-                                    : "text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 cursor-pointer"
-                                )}
-                              >
-                                <span>{t.replace(/^0/, "")}</span>
-                                {isSel && <Check className="w-3 h-3 stroke-[2.5]" />}
-                              </button>
-                            );
-                          })}
+                  {(() => {
+                    const isHours = durationMode === "custom_slot";
+                    const currentVal = isHours ? customHours : durationMode === "custom" ? rentalDays : 1;
+                    const minVal = 1;
+                    const maxVal = isHours ? 72 : 90;
+
+                    const applyDurationValue = (next: number) => {
+                      const clamped = Math.max(minVal, Math.min(maxVal, Math.round(next) || minVal));
+                      setDurationInput(String(clamped));
+                      if (isHours) {
+                        setCustomHours(clamped);
+                        if (startDate) {
+                          const parts = startDate.split("-").map(Number);
+                          const dayOffset = clamped >= 24 ? Math.ceil(clamped / 24) : 0;
+                          const targetDate = new Date(parts[0], parts[1] - 1, parts[2] + dayOffset);
+                          setEndDate(toDateInputValue(targetDate));
+                        }
+                      } else if (clamped === 1) {
+                        handleSlotSelect("full_day");
+                      } else {
+                        if (durationMode !== "custom") {
+                          handleDurationModeChange("custom");
+                        }
+                        handleDaysChange(clamped);
+                      }
+                    };
+
+                    return (
+                      <div className="min-h-[50px] px-2.5 py-1.5 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/80 backdrop-blur-sm shadow-xs hover:border-neutral-400 dark:hover:border-white/25 focus-within:border-neutral-950 dark:focus-within:border-white/40 flex items-center justify-between gap-2.5 transition-all">
+                        {/* Left Half: Manual Days/Hours Stepper */}
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1 bg-neutral-100/75 dark:bg-white/[0.04] rounded-xl p-1 border border-neutral-200/50 dark:border-white/[0.06]">
+                          <button
+                            type="button"
+                            onClick={() => applyDurationValue(currentVal - 1)}
+                            disabled={currentVal <= minVal}
+                            aria-label="Decrease duration"
+                            className="h-7 w-7 rounded-lg bg-white dark:bg-[#262626] hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 shadow-xs border border-neutral-200/70 dark:border-white/10 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-white disabled:opacity-35 disabled:pointer-events-none active:scale-90 cursor-pointer transition-all shrink-0"
+                          >
+                            -
+                          </button>
+                          <div className="flex items-baseline justify-center gap-1 min-w-0 flex-1">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              value={durationInput}
+                              onChange={(e) => {
+                                const digits = e.target.value.replace(/\D/g, "");
+                                setDurationInput(digits);
+                                if (digits) {
+                                  const parsed = parseInt(digits, 10);
+                                  if (!Number.isNaN(parsed) && parsed >= minVal && parsed <= maxVal) {
+                                    applyDurationValue(parsed);
+                                  }
+                                }
+                              }}
+                              onBlur={() => {
+                                const parsed = parseInt(durationInput, 10);
+                                applyDurationValue(Number.isNaN(parsed) ? currentVal : parsed);
+                              }}
+                              aria-label={isHours ? "Enter custom hours manually" : "Enter custom days manually"}
+                              className="w-8 text-center text-sm font-extrabold tabular-nums bg-transparent text-neutral-950 dark:text-white focus:outline-none"
+                            />
+                            <span className="text-[11px] font-bold text-neutral-700 dark:text-neutral-200 shrink-0">
+                              {isHours ? (currentVal === 1 ? "hr" : "hrs") : currentVal === 1 ? "day" : "days"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => applyDurationValue(currentVal + 1)}
+                            disabled={currentVal >= maxVal}
+                            aria-label="Increase duration"
+                            className="h-7 w-7 rounded-lg bg-white dark:bg-[#262626] hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 shadow-xs border border-neutral-200/70 dark:border-white/10 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-white disabled:opacity-35 disabled:pointer-events-none active:scale-90 cursor-pointer transition-all shrink-0"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <div className="h-7 w-px bg-gradient-to-b from-transparent via-neutral-300 dark:via-white/15 to-transparent shrink-0" aria-hidden="true" />
+
+                        {/* Right Half: Phone-Keyboard Manual Delivery / Pickup Time */}
+                        <div className="flex items-center justify-end gap-1.5 bg-neutral-100/75 dark:bg-white/[0.04] rounded-xl p-1 pl-2 border border-neutral-200/50 dark:border-white/[0.06] shrink-0">
+                          <Clock className="h-3.5 w-3.5 text-neutral-800 dark:text-neutral-200 shrink-0" aria-hidden="true" />
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={5}
+                            placeholder="10:00"
+                            value={timeInput}
+                            onChange={(e) => {
+                              const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                              let formatted = digits;
+                              if (digits.length >= 3) {
+                                formatted = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+                              }
+                              setTimeInput(formatted);
+                              if (digits.length === 4) {
+                                const hRaw = parseInt(digits.slice(0, 2), 10);
+                                const mRaw = parseInt(digits.slice(2, 4), 10);
+                                const h = Math.max(1, Math.min(12, hRaw || 12));
+                                const m = Math.max(0, Math.min(59, mRaw));
+                                const hh = String(h).padStart(2, "0");
+                                const mm = String(m).padStart(2, "0");
+                                setPickupTime(`${hh}:${mm} ${timeMeridiem}`);
+                              }
+                            }}
+                            onBlur={() => {
+                              const digits = timeInput.replace(/\D/g, "");
+                              let h = 10;
+                              let m = 0;
+                              if (digits.length === 1 || digits.length === 2) {
+                                h = Math.max(1, Math.min(12, parseInt(digits, 10) || 10));
+                              } else if (digits.length === 3) {
+                                h = Math.max(1, Math.min(12, parseInt(digits.slice(0, 1), 10) || 10));
+                                m = Math.max(0, Math.min(59, parseInt(digits.slice(1, 3), 10) || 0));
+                              } else if (digits.length >= 4) {
+                                h = Math.max(1, Math.min(12, parseInt(digits.slice(0, 2), 10) || 10));
+                                m = Math.max(0, Math.min(59, parseInt(digits.slice(2, 4), 10) || 0));
+                              }
+                              const hh = String(h).padStart(2, "0");
+                              const mm = String(m).padStart(2, "0");
+                              setTimeInput(`${hh}:${mm}`);
+                              setPickupTime(`${hh}:${mm} ${timeMeridiem}`);
+                            }}
+                            aria-label="Enter delivery or pickup time with keyboard"
+                            className="w-11 text-center text-xs sm:text-sm font-extrabold text-neutral-950 dark:text-white bg-transparent focus:outline-none tabular-nums"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextMer = timeMeridiem === "AM" ? "PM" : "AM";
+                              setTimeMeridiem(nextMer);
+                              const normalized = timeInput.includes(":") ? timeInput : "10:00";
+                              setPickupTime(`${normalized} ${nextMer}`);
+                            }}
+                            aria-label="Toggle AM or PM"
+                            className="h-7 px-2.5 rounded-lg bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 text-[10px] font-extrabold tracking-wide shadow-xs active:scale-95 cursor-pointer transition-all"
+                          >
+                            {timeMeridiem}
+                          </button>
                         </div>
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Unified Schedule & Total Strip */}
-                <div className="rounded-2xl bg-neutral-100/70 dark:bg-white/[0.04] px-4 py-3.5 space-y-2.5 text-xs">
+                <div className="rounded-2xl border border-neutral-200/70 dark:border-white/10 bg-neutral-100/70 dark:bg-white/[0.04] px-4 py-3.5 space-y-2.5 text-xs">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                        Pickup
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
+                        Delivery / Pickup
                       </span>
-                      <span className="block mt-0.5 font-semibold text-neutral-950 dark:text-white tabular-nums truncate">
+                      <span className="block mt-0.5 font-bold text-neutral-950 dark:text-white tabular-nums truncate">
                         {startDate
                           ? `${new Date(`${startDate}T00:00:00`).toLocaleDateString("en-GB", {
                               weekday: "short",
@@ -2304,10 +2284,10 @@ const productSchema = product ? {
                       </span>
                     </div>
                     <div className="min-w-0 text-right">
-                      <span className="block text-[10px] font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                        Return ({durationMode === "custom_slot" ? `${customHours}h` : durationMode === "custom" ? `${rentalDays}d` : "24h"})
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        Return ({durationMode === "custom_slot" ? `${customHours}h` : `${durationMode === "custom" ? rentalDays : 1}d`})
                       </span>
-                      <span className="block mt-0.5 font-semibold text-neutral-950 dark:text-white tabular-nums truncate">
+                      <span className="block mt-0.5 font-bold text-neutral-950 dark:text-white tabular-nums truncate">
                         {effectiveReturnDate
                           ? `${new Date(`${effectiveReturnDate}T00:00:00`).toLocaleDateString("en-GB", {
                               weekday: "short",
@@ -2324,11 +2304,11 @@ const productSchema = product ? {
                   </div>
 
                   <div className="flex items-baseline justify-between pt-1">
-                    <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                    <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                       Total ({durationMode === "custom" ? `${rentalDays} days` : durationMode === "custom_slot" ? `${customHours} hours` : "1 day"})
                     </span>
                     <span className="text-xl font-extrabold text-neutral-950 dark:text-white tabular-nums tracking-tight">
-                      ₹{estimatedTotal.toLocaleString("en-IN")}
+                      ₹{estimatedTotal.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(estimatedTotal) ? 0 : 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 </div>
@@ -2360,9 +2340,14 @@ const productSchema = product ? {
                       <button
                         type="button"
                         onClick={() => setShowTermsModal(true)}
-                        className="text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white underline cursor-pointer"
+                        className="text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer group inline-flex items-center gap-1.5"
                       >
-                        T&amp;C apply
+                        <span className="underline decoration-neutral-400 dark:decoration-neutral-500 group-hover:decoration-neutral-950 dark:group-hover:decoration-white">
+                          T&amp;C will apply
+                        </span>
+                        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-300 dark:group-hover:bg-neutral-700 transition-colors">
+                          view
+                        </span>
                       </button>
                     </div>
 
@@ -2370,25 +2355,25 @@ const productSchema = product ? {
                       type="button"
                       onClick={handleProceedToCheckout}
                       disabled={categoryRestriction?.restricted}
-                      className="w-full py-3.5 px-5 rounded-2xl font-bold text-sm shadow-sm transition-all inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 min-h-[46px]"
+                      className="w-auto min-w-[40%] sm:w-[40%] ml-auto py-3 px-5 rounded-2xl font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 min-h-[44px] whitespace-nowrap"
                     >
-                      <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Confirm Booking · ₹{estimatedTotal.toLocaleString("en-IN")}</span>
+                      <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Confirm Booking · ₹{estimatedTotal.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(estimatedTotal) ? 0 : 2, maximumFractionDigits: 2 })}</span>
                     </Button>
                   </div>
                 ) : availabilityChecked && isAvailableForDates === false ? (
-                  <div className="space-y-3">
-                    <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
-                      <CalendarX className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="space-y-2.5">
+                    <div className="p-2.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                      <CalendarX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{availabilityMessage}</span>
                     </div>
                     <Button
                       type="button"
                       onClick={handleCheckAvailability}
                       disabled={isCheckingAvailability}
-                      className="w-full py-3.5 px-5 rounded-2xl font-bold text-sm bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-95 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 min-h-[46px]"
+                      className="w-auto min-w-[40%] sm:w-[40%] ml-auto py-3 px-5 rounded-2xl font-bold text-xs bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-95 transition-opacity cursor-pointer flex items-center justify-center gap-1.5 min-h-[44px] whitespace-nowrap shadow-xs"
                     >
-                      <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <CalendarCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{isCheckingAvailability ? "Verifying..." : "Re-check availability"}</span>
                     </Button>
                   </div>
@@ -2398,7 +2383,7 @@ const productSchema = product ? {
                     id="check-availability-action-btn"
                     onClick={handleCheckAvailability}
                     disabled={isCheckingAvailability || categoryRestriction?.restricted}
-                    className="w-full py-3.5 px-5 rounded-2xl font-bold text-sm shadow-sm transition-all inline-flex items-center justify-center gap-2 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 disabled:opacity-70 disabled:cursor-not-allowed min-h-[46px]"
+                    className="w-auto min-w-[40%] sm:w-[40%] ml-auto py-3 px-5 rounded-2xl font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 disabled:opacity-70 disabled:cursor-not-allowed min-h-[44px] whitespace-nowrap"
                   >
                     {isCheckingAvailability ? (
                       <LatticeLoader
@@ -2411,7 +2396,7 @@ const productSchema = product ? {
                       />
                     ) : (
                       <>
-                        <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <CalendarCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Check availability</span>
                       </>
                     )}
@@ -2420,9 +2405,9 @@ const productSchema = product ? {
               </div>
             </div>
 
-            {/* 3. Product Overview & BOOK NOW Section */}
-            <div id="product-overview-book-section" className="order-3 lg:order-2 lg:col-span-6 lg:col-start-1 lg:row-start-2 min-w-0 w-full">
-              <div className="py-2 space-y-4 text-left">
+            {/* 2. Product Overview Section (first after main image on both mobile & desktop) */}
+            <div id="product-overview-book-section" className="order-2 lg:order-2 lg:col-span-6 lg:col-start-1 lg:row-start-2 min-w-0 w-full">
+              <div className="py-1 space-y-3 text-left">
                 <div className="flex items-center gap-2">
                   <Info className="h-4 w-4 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                   <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
@@ -2457,99 +2442,10 @@ const productSchema = product ? {
                   </div>
                 </div>
 
-                {/* 2. Price Display + Description Inline After Price */}
-                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2.5 sm:gap-5 pt-2">
-                  <div className="flex items-baseline gap-1.5 shrink-0">
-                    <span className="text-3xl sm:text-4xl font-semibold text-neutral-950 dark:text-white font-display tabular-nums">
-                      ₹{(Number(product.price) || 0).toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-400">/ day</span>
-                  </div>
-                  <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed sm:pl-4">
-                    {product.description || "Verified equipment available for rent on paYent."}
-                  </p>
-                </div>
-
-                {/* Action Row: Terms and Conditions Checkbox & BOOK NOW */}
-                <div className="pt-2 flex items-center justify-between flex-wrap gap-3 mt-1">
-                  <div className="flex items-center gap-2.5 select-none py-1">
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={termsAccepted}
-                      onClick={() => setTermsAccepted((prev) => !prev)}
-                      className="relative flex h-9 w-9 -m-1.5 items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-md"
-                      aria-label="Toggle terms and conditions acceptance"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors",
-                          termsAccepted
-                            ? "bg-neutral-950 border-neutral-950 text-white dark:bg-white dark:border-white dark:text-neutral-950"
-                            : "border-neutral-400 dark:border-neutral-600 bg-white dark:bg-[#1E1E1E]"
-                        )}
-                      >
-                        {termsAccepted && <Check className="h-3.5 w-3.5 stroke-[2]" />}
-                      </span>
-                    </button>
-
-                    {/* Text: Clicking opens the Terms & Conditions popup modal */}
-                    <button
-                      type="button"
-                      onClick={() => setShowTermsModal(true)}
-                      className="text-left text-xs sm:text-[13px] font-medium text-neutral-900 dark:text-neutral-100 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors cursor-pointer group flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded"
-                    >
-                      <span
-                        className={cn(
-                          "underline decoration-neutral-400 dark:decoration-neutral-500 group-hover:decoration-neutral-950 dark:group-hover:decoration-white transition-colors",
-                          termsAccepted ? "font-semibold" : "font-medium"
-                        )}
-                      >
-                        T&C will apply
-                      </span>
-                      <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-300 dark:group-hover:bg-neutral-700 transition-colors">
-                        view
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="relative inline-flex rounded-full p-[2px] overflow-hidden">
-                    {!categoryRestriction?.restricted && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-[-100%] animate-[spin_2.8s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg_280deg,#10b981_330deg,#34d399_350deg,transparent_360deg)]"
-                      />
-                    )}
-                    <Button
-                      type="button"
-                      id="product-details-book-now-btn"
-                      onClick={handleBookNowAction}
-                      disabled={categoryRestriction?.restricted || isCheckingAvailability}
-                      className={`relative z-10 py-2 px-4 rounded-full font-semibold text-xs sm:text-sm shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] ${
-                        categoryRestriction?.restricted
-                          ? "bg-amber-900/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 cursor-not-allowed opacity-80"
-                          : "bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
-                      }`}
-                    >
-                      {isCheckingAvailability ? (
-                        <LatticeLoader
-                          embedded
-                          status="working"
-                          label="Verifying..."
-                          gridSize={3}
-                          pattern="ripple"
-                          showTimer
-                        />
-                      ) : (
-                        <>
-                          <ShoppingBag className="h-3.5 w-3.5 shrink-0 stroke-[1.75]" aria-hidden="true" />
-                          <span>Book Now</span>
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </div>
+                {/* 2. Product Description */}
+                <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed pt-1">
+                  {product.description || "Verified equipment available for rent on paYent."}
+                </p>
               </div>
             </div>
           </section>

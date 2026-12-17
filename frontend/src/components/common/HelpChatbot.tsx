@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouterState } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { X, RotateCcw } from "lucide-react";
 import { api } from "@/utils/api";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { PayentAgentIcon } from "@/components/common/PayentAgentIcon";
@@ -282,17 +282,48 @@ export function HelpChatbot() {
     [conversationId, isTyping, sessionId],
   );
 
+  const handleResetChat = useCallback(() => {
+    const sid = `sess_${Math.random().toString(36).substring(2, 11)}_${Date.now()}`;
+    try {
+      sessionStorage.setItem("payent_agent_session_id", sid);
+      sessionStorage.removeItem("payent_agent_conv_id");
+    } catch {}
+    setSessionId(sid);
+    setConversationId("");
+    const currentSuggestions = isPayerntRoute
+      ? DEFAULT_LENDER_SUGGESTIONS
+      : DEFAULT_SUGGESTIONS;
+    setActiveSuggestions(currentSuggestions);
+    setMessages([
+      {
+        id: `msg_welcome_${Date.now()}`,
+        sender: "bot",
+        text: isPayerntRoute
+          ? "Started a fresh Lender Desk session. How can I help with your listings, rental requests, or wallet payouts?"
+          : "Started a fresh session. How can I help with your rentals, delivery tracking, or support?",
+        timestamp: new Date(),
+        suggestions: currentSuggestions,
+      },
+    ]);
+  }, [isPayerntRoute]);
+
   return (
     <>
       {/* Floating Launcher Button */}
       <motion.button
         id="payent-chatbot-launcher"
-        whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={{ y: -2, scale: 1.03 }}
+        whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full bg-[#17191C] text-white shadow-[0_12px_32px_-4px_rgba(23,25,28,0.38)] hidden md:flex items-center justify-center border border-white/10 hover:bg-[#252930] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 cursor-pointer"
+        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 shadow-[0_14px_34px_-6px_rgba(0,0,0,0.35)] hidden md:flex items-center justify-center border border-white/15 dark:border-neutral-200 hover:bg-neutral-800 dark:hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 cursor-pointer"
         aria-label="Payent Support Assistant"
       >
+        {!isOpen && (
+          <span
+            className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-950"
+            aria-hidden="true"
+          />
+        )}
         <AnimatePresence mode="wait">
           {isOpen ? (
             <motion.div
@@ -301,7 +332,7 @@ export function HelpChatbot() {
               animate={{ rotate: 0, opacity: 1 }}
               exit={{ rotate: 90, opacity: 0 }}
             >
-              <X className="h-5 w-5 text-white" />
+              <X className="h-5 w-5" />
             </motion.div>
           ) : (
             <motion.div
@@ -311,46 +342,68 @@ export function HelpChatbot() {
               exit={{ rotate: 90, opacity: 0 }}
               className="relative flex items-center justify-center"
             >
-              <PayentAgentIcon size={32} />
+              <PayentAgentIcon size={30} />
             </motion.div>
           )}
         </AnimatePresence>
       </motion.button>
 
-      {/* Floating Chat Window (Desktop Floating, Mobile Viewport-Fitted) */}
+      {/* Floating Chat Window (Compact Floating Card on Mobile & Desktop) */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 sm:inset-auto sm:bottom-24 sm:right-6 z-50 w-full sm:w-[410px] max-w-full sm:max-w-[calc(100vw-2rem)] h-full sm:h-[600px] max-h-full sm:max-h-[calc(100vh-7rem)] rounded-none sm:rounded-2xl bg-white border-0 sm:border sm:border-[#E1E4E8] shadow-none sm:shadow-[0_20px_50px_rgba(23,25,28,0.22),0_1px_3px_rgba(23,25,28,0.06)] flex flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-auto sm:bottom-24 sm:right-6 z-50 w-auto sm:w-[410px] sm:max-w-[calc(100vw-2rem)] h-[min(70dvh,540px)] sm:h-[600px] sm:max-h-[calc(100vh-7rem)] rounded-3xl bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-[0_24px_64px_-12px_rgba(15,17,21,0.28),0_2px_8px_rgba(15,17,21,0.06)] flex flex-col overflow-hidden"
           >
-            {/* Header: Pure Minimal Editorial Header */}
-            <div className="px-4 py-3 bg-[#17191C] text-white flex items-center justify-between border-b border-[#252930] shrink-0 h-[52px]">
+            {/* Header: Frosted Editorial Header */}
+            <div className="px-4 py-3 bg-white/80 dark:bg-[#16181D]/85 backdrop-blur-xl text-neutral-950 dark:text-white flex items-center justify-between border-b border-neutral-200/70 dark:border-white/10 shrink-0 h-[58px]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <PayentAgentIcon size={24} />
-                <span className="font-semibold text-sm text-white tracking-tight truncate">
-                  Payent Agent
-                </span>
-                {isPayerntRoute && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">
-                    Lender Desk
-                  </span>
-                )}
+                <div className="h-8 w-8 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 flex items-center justify-center shrink-0 shadow-xs">
+                  <PayentAgentIcon size={20} />
+                </div>
+                <div className="min-w-0 flex flex-col">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-[13.5px] tracking-tight truncate">
+                      Payent Agent
+                    </span>
+                    {isPayerntRoute && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/12 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-500/25 shrink-0">
+                        Lender Desk
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>{isPayerntRoute ? "Online • Lender Assistant" : "Online • Renter Assistant"}</span>
+                  </div>
+                </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="hover:bg-white/10 p-1.5 rounded-lg transition-colors text-white/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-                aria-label="Close Payent Agent"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleResetChat}
+                  className="hover:bg-neutral-100 dark:hover:bg-white/10 p-1.5 rounded-xl transition-colors text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white cursor-pointer"
+                  aria-label="New conversation"
+                  title="New conversation"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="hover:bg-neutral-100 dark:hover:bg-white/10 p-1.5 rounded-xl transition-colors text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white cursor-pointer"
+                  aria-label="Close Payent Agent"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             {/* Conversation Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-neutral-50/70 dark:bg-[#111216]/70 scrollbar-thin">
               {messages.map((m) => {
                 if (m.sender === "user") {
                   return (

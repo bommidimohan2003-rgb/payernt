@@ -7893,6 +7893,8 @@ class CreateRazorpayOrderSchema(BaseModel):
     duration_mode: Optional[str] = None
     session: Optional[str] = None
     rental_days: Optional[int] = None
+    custom_hours: Optional[float] = None
+    hours: Optional[float] = None
     coupon_code: Optional[str] = None
     delivery_method: Optional[str] = "delivery"
     delivery_address: Optional[str] = None
@@ -8080,8 +8082,15 @@ def create_razorpay_order(data: CreateRazorpayOrderSchema, current_user: dict = 
             days = 1
 
     is_half_day = mode in {"half_day_morning", "half_day_afternoon", "morning", "afternoon"} or slot in {"half_day_morning", "half_day_afternoon", "morning", "afternoon"}
-    unit_price = round(price_per_day * 0.5) if is_half_day else price_per_day
-    subtotal = unit_price * days
+    is_custom_hours = mode in {"custom_slot", "custom_hours"} or slot in {"custom_slot", "custom_hours"}
+    req_hours = data.custom_hours if data.custom_hours is not None else data.hours
+    if is_half_day:
+        unit_price = round(price_per_day * 0.5)
+    elif is_custom_hours and req_hours is not None and req_hours > 0:
+        unit_price = max(1, round((price_per_day * float(req_hours)) / 8, 2))
+    else:
+        unit_price = price_per_day
+    subtotal = round(unit_price * days)
     discount = 0
     if data.coupon_code:
         code_clean = data.coupon_code.strip().upper()

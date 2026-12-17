@@ -406,8 +406,8 @@ export default function Checkout() {
   const customHoursParam = Number((search as any).hours) || 24;
   const unitPrice = isHalfDay
     ? Math.round((product?.price ?? 0) * 0.5)
-    : search.mode === "custom_slot" && customHoursParam < 24
-    ? Math.max(Math.round((product?.price ?? 0) * 0.25), Math.round((product?.price ?? 0) * (customHoursParam / 24)))
+    : search.mode === "custom_slot"
+    ? Math.max(1, Math.round((((product?.price ?? 0) * customHoursParam) / 8) * 100) / 100)
     : (product?.price ?? 0);
 
   const subtotal = unitPrice * days;
@@ -757,6 +757,8 @@ export default function Checkout() {
           duration_mode: search.mode || "full_day",
           session: search.slot || "full_day",
           rental_days: days,
+          custom_hours: search.mode === "custom_slot" ? customHoursParam : undefined,
+          hours: search.mode === "custom_slot" ? customHoursParam : undefined,
         },
       );
 

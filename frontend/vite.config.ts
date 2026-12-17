@@ -62,6 +62,16 @@ export default defineConfig(({ command }) => ({
         changeOrigin: true,
         secure: false,
         ws: true,
+        configure: (proxy) => {
+          proxy.on("error", (err: NodeJS.ErrnoException, _req, res) => {
+            if (err?.code === "ECONNRESET" || err?.code === "ECONNABORTED") {
+              if (res && "headersSent" in res && !res.headersSent && "writeHead" in res) {
+                res.writeHead(499).end();
+              }
+              return;
+            }
+          });
+        },
       },
     },
     headers: {

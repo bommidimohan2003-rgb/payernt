@@ -6,13 +6,15 @@ import { ShareProductModal } from "@/components/common/ShareProductModal";
 export function MainLayout({
   children,
   hideFooter,
+  hideNavbar,
 }: {
   children: ReactNode;
   hideFooter?: boolean;
+  hideNavbar?: boolean;
 }) {
   return (
     <div className="min-h-screen flex flex-col pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-32 bg-background text-foreground transition-colors duration-200">
-      <Navbar />
+      {!hideNavbar && <Navbar />}
       <main className="flex-1">{children}</main>
       {!hideFooter && <Footer />}
       <ShareProductModal />
