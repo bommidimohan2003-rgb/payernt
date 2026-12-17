@@ -118,11 +118,11 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 w-full transition-colors duration-200",
+          "z-40 w-full transition-colors duration-200",
           isProductDetailsPage
-            ? "border-b border-neutral-200/80 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.04)] bg-white/90 dark:bg-[#17181C]/90 backdrop-blur-2xl"
+            ? "fixed top-0 left-0 right-0 bg-transparent border-none shadow-none pointer-events-none"
             : cn(
-                "border-none shadow-none",
+                "sticky top-0 border-none shadow-none",
                 scrolled
                   ? "bg-white/85 dark:bg-[#1E1E1E]/85 backdrop-blur-2xl"
                   : "bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-xl"
@@ -132,10 +132,10 @@ export function Navbar() {
         <div
           className={cn(
             "mx-auto flex w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2.5 sm:gap-3.5",
-            isProductDetailsPage ? "h-14" : "h-14 sm:h-16"
+            isProductDetailsPage ? "h-14 pt-1 pointer-events-none" : "h-14 sm:h-16"
           )}
         >
-          {/* ProductDetails: Circular Back Button Symbol (All Screen Sizes) */}
+          {/* ProductDetails: Circular Back Button Symbol Floating on Image (All Screen Sizes) */}
           {isProductDetailsPage && (
             <button
               type="button"
@@ -148,7 +148,7 @@ export function Navbar() {
               }}
               aria-label="Go back"
               title="Back"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-[#23252C] border border-neutral-200/80 dark:border-white/10 shadow-sm text-neutral-900 dark:text-white hover:bg-neutral-50 dark:hover:bg-white/10 active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+              className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 dark:bg-[#23252C]/95 backdrop-blur-md border border-neutral-200/80 dark:border-white/15 shadow-md text-neutral-900 dark:text-white hover:bg-white dark:hover:bg-[#2C2F38] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
             >
               <ArrowLeft className="h-4.5 w-4.5 stroke-[2]" aria-hidden="true" />
             </button>
@@ -175,7 +175,7 @@ export function Navbar() {
               className={cn(
                 "flex-1 min-w-0",
                 isProductDetailsPage
-                  ? "max-w-none mx-0"
+                  ? "max-w-none mx-0 pointer-events-auto"
                   : "max-w-[165px] xs:max-w-[205px] sm:max-w-[260px] md:max-w-[300px] mx-0.5 sm:mx-0"
               )}
             >
@@ -185,9 +185,9 @@ export function Navbar() {
                 id="nav-desktop-search-btn"
                 aria-label="Search rentals"
                 className={cn(
-                  "w-full flex items-center gap-2 sm:gap-2.5 px-3.5 rounded-full border border-neutral-200/90 dark:border-white/10 transition-colors cursor-pointer text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white",
+                  "w-full flex items-center gap-2 sm:gap-2.5 px-3.5 rounded-full border border-neutral-200/90 dark:border-white/15 transition-colors cursor-pointer text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white",
                   isProductDetailsPage
-                    ? "h-10 bg-white dark:bg-[#23252C] shadow-sm text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white"
+                    ? "h-10 bg-white/95 dark:bg-[#23252C]/95 backdrop-blur-md shadow-md text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white"
                     : "h-9 sm:h-10 bg-neutral-100/80 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 hover:border-neutral-950 dark:hover:border-white hover:text-neutral-950 dark:hover:text-white"
                 )}
               >

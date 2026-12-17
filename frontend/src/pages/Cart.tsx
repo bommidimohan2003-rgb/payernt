@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  ShoppingBag,
+  ShoppingCart,
   Trash2,
   ArrowRight,
   ShieldCheck,
@@ -11,9 +11,8 @@ import {
   Calendar,
   Package,
   MapPin,
-  ExternalLink,
+  AlertTriangle,
   Loader2,
-  Sparkles,
 } from "lucide-react";
 import { MainLayout } from "@/layouts/MainLayout";
 import { BackButton } from "@/components/common/BackButton";
@@ -27,6 +26,8 @@ export default function Cart() {
     cartItems,
     cartCount,
     subtotal,
+    tax,
+    total,
     removeFromCart,
     clearCart,
     isLoading,
@@ -72,13 +73,18 @@ export default function Cart() {
       return;
     }
 
-    // Direct to checkout with the first cart item's details (and selected dates if present)
-    const primaryItem = cartItems[0];
+    const availableItem = cartItems.find((item) => item.is_available !== false);
+    if (!availableItem) {
+      toast.error("Items in your cart are unavailable for the selected dates. Please update dates or remove unavailable items.");
+      return;
+    }
+
+    // Direct to checkout with the available cart item's details (and selected dates if present)
     const searchParams: { id: string; start?: string; end?: string } = {
-      id: primaryItem.product_id,
+      id: availableItem.product_id,
     };
-    if (primaryItem.start_date) searchParams.start = primaryItem.start_date;
-    if (primaryItem.end_date) searchParams.end = primaryItem.end_date;
+    if (availableItem.start_date) searchParams.start = availableItem.start_date;
+    if (availableItem.end_date) searchParams.end = availableItem.end_date;
 
     navigate({
       to: "/checkout",
@@ -167,7 +173,7 @@ export default function Cart() {
               className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-12 sm:p-20 text-center shadow-xs"
             >
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-neutral-500 mb-5">
-                <ShoppingBag className="h-10 w-10 stroke-[1.75]" />
+                <ShoppingCart className="h-10 w-10 stroke-[1.75]" />
               </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
                 Your cart is empty
@@ -228,10 +234,17 @@ export default function Cart() {
                                 {item.category}
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                              Ready for rental
-                            </span>
+                            {item.is_available === false ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full">
+                                <AlertTriangle className="h-3 w-3 shrink-0" />
+                                {item.conflict_reason || "Unavailable for selected dates"}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                Ready for rental
+                              </span>
+                            )}
                           </div>
 
                           <h2 className="text-sm sm:text-base font-bold text-neutral-950 dark:text-white truncate mt-1">
@@ -338,9 +351,9 @@ export default function Cart() {
 
                   <div className="mt-4 space-y-3 text-xs">
                     <div className="flex justify-between text-neutral-600 dark:text-[#AAB3BC]">
-                      <span>Daily Rates Base</span>
+                      <span>Rental Subtotal</span>
                       <span className="font-mono font-semibold text-neutral-950 dark:text-white">
-                        ₹{subtotal.toLocaleString("en-IN")}/day
+                        ₹{subtotal.toLocaleString("en-IN")}
                       </span>
                     </div>
 
@@ -360,10 +373,15 @@ export default function Cart() {
                     </div>
 
                     <div className="flex justify-between text-neutral-600 dark:text-[#AAB3BC]">
-                      <span>GST / Taxes</span>
-                      <span className="font-medium text-neutral-500 dark:text-[#8D98A3]">
-                        Calculated at booking
+                      <span>Estimated Tax (8%)</span>
+                      <span className="font-mono font-semibold text-neutral-950 dark:text-white">
+                        ₹{tax.toLocaleString("en-IN")}
                       </span>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-neutral-100 dark:border-white/5 flex justify-between items-baseline text-sm font-bold text-neutral-950 dark:text-white">
+                      <span>Estimated Total</span>
+                      <span className="font-mono">₹{total.toLocaleString("en-IN")}</span>
                     </div>
 
                     <div className="p-3 bg-neutral-50 dark:bg-white/5 rounded-xl text-[11px] text-neutral-600 dark:text-[#AAB3BC] flex items-start gap-2 mt-3 border border-neutral-200/60 dark:border-white/5">

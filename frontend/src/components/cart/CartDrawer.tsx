@@ -2,7 +2,7 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
-  ShoppingBag,
+  ShoppingCart,
   Trash2,
   ArrowRight,
   ShieldCheck,
@@ -25,10 +25,16 @@ export function CartDrawer() {
 
   const handleCheckout = () => {
     closeCart();
-    if (cartItems.length > 0) {
+    const availableItem = cartItems.find((item) => item.is_available !== false) || cartItems[0];
+    if (availableItem) {
+      const searchParams: { id: string; start?: string; end?: string } = {
+        id: availableItem.product_id,
+      };
+      if (availableItem.start_date) searchParams.start = availableItem.start_date;
+      if (availableItem.end_date) searchParams.end = availableItem.end_date;
       navigate({
         to: "/checkout",
-        search: { id: cartItems[0].product_id },
+        search: searchParams,
       });
     } else {
       navigate({ to: "/checkout", search: { id: "" } });
@@ -73,7 +79,7 @@ export function CartDrawer() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-white/10 px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-white">
-                  <ShoppingBag className="h-4 w-4" />
+                  <ShoppingCart className="h-4 w-4" />
                 </div>
                 <div>
                   <h2 className="text-base font-semibold tracking-tight">

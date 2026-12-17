@@ -1760,15 +1760,15 @@ const productSchema = product ? {
       {breadcrumbSchema && <JsonLd schema={breadcrumbSchema} />}
 
       <div className="min-h-screen bg-neutral-50 dark:bg-[#1E1E1E] text-neutral-900 dark:text-neutral-100 pb-24 transition-colors duration-200 selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-neutral-900">
-        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-0 sm:pt-3 space-y-5">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-0 sm:pt-0 space-y-5">
 
           {/* 1. TOP HERO: PRODUCT GALLERY & DETAILS (2-Column Grid) */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-x-10 lg:gap-y-6 items-start w-full min-w-0">
             
             {/* 1. Left Top / Mobile 1st: Main Image with Overlaid Back Icon, Thumbnails, Actions & Review Pill */}
             <div className="order-1 lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 min-w-0 -mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full">
-              {/* Main Product Showcase Card (Squared Rounded Corners, Full Space Fill) */}
-              <div className="relative rounded-xl overflow-hidden bg-neutral-950 aspect-[4/3] sm:aspect-[16/11] min-h-[380px] sm:min-h-[460px] max-h-[540px] w-full flex items-center justify-center group">
+              {/* Main Product Showcase Card (Flush Top on Mobile, Rounded Bottom; Squared Rounded Corners on Desktop) */}
+              <div className="relative rounded-t-none rounded-b-2xl sm:rounded-xl overflow-hidden bg-neutral-950 aspect-[4/3] sm:aspect-[16/11] min-h-[380px] sm:min-h-[460px] max-h-[540px] w-full flex items-center justify-center group">
                 {/* Left Vertical Thumbnail Media Strip Overlaid on Main Image (No background, rounded corners) */}
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2 pointer-events-auto">
                   {thumbnails.map((thumb, idx) => {
@@ -1888,15 +1888,8 @@ const productSchema = product ? {
                   </div>
                 )}
 
-                {/* Top-Left: Product Title Pill (Back button is in the top bar across all screen sizes) */}
-                <div className="absolute top-3 left-3 right-16 z-30 flex items-center gap-2 pointer-events-auto">
-                  <span className="inline-block max-w-full truncate px-3 py-1.5 rounded-full bg-neutral-950/75 text-white font-semibold text-xs sm:text-sm shadow-sm backdrop-blur-md border border-white/15 pointer-events-none">
-                    {product.title}
-                  </span>
-                </div>
-
-                {/* Top-Right: Vertical Fullscreen & Wishlist Buttons */}
-                <div className="absolute top-3.5 right-3.5 z-10 flex items-start gap-2 pointer-events-auto">
+                {/* Top-Right: Vertical Fullscreen & Wishlist Buttons (below floating search bar) */}
+                <div className="absolute top-16 right-3.5 z-10 flex items-start gap-2 pointer-events-auto">
                   <div className="flex flex-col items-center gap-2">
                     <button
                       type="button"
@@ -1915,6 +1908,11 @@ const productSchema = product ? {
                     <button
                       type="button"
                       onClick={async () => {
+                        const token = storage.get<string | null>(STORAGE_KEYS.token, null);
+                        if (!token) {
+                          toast.info("Please log in to save items to your wishlist");
+                          return;
+                        }
                         const was = isWishlisted;
                         const ok = await toggle(String(product.id));
                         if (!ok) {

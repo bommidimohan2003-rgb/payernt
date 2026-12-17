@@ -2709,27 +2709,36 @@ def get_wishlist(email: str):
 
 def toggle_wishlist(email: str, product_id: str):
     clean_email = (email or "").strip().lower()
-    wishlist = MOCK_WISHLISTS.setdefault(clean_email, [])
-    if product_id in wishlist:
-        wishlist.remove(product_id)
-    else:
-        wishlist.append(product_id)
+    clean_pid = (product_id or "").strip()
+    if not clean_email or not clean_pid:
+        return MOCK_WISHLISTS.get(clean_email, [])
     try:
         conn = get_db_connection()
         if conn:
             try:
                 with conn.cursor() as cursor:
-                    cursor.execute("SELECT 1 FROM wishlist WHERE email = %s AND product_id = %s", (clean_email, product_id))
+                    cursor.execute("SELECT 1 FROM wishlist WHERE email = %s AND product_id = %s", (clean_email, clean_pid))
                     exists = cursor.fetchone()
                     if exists:
-                        cursor.execute("DELETE FROM wishlist WHERE email = %s AND product_id = %s", (clean_email, product_id))
+                        cursor.execute("DELETE FROM wishlist WHERE email = %s AND product_id = %s", (clean_email, clean_pid))
                     else:
-                        cursor.execute("INSERT INTO wishlist (email, product_id) VALUES (%s, %s)", (clean_email, product_id))
+                        cursor.execute("INSERT INTO wishlist (email, product_id) VALUES (%s, %s)", (clean_email, clean_pid))
                 conn.commit()
+                with conn.cursor() as cursor:
+                    cursor.execute("SELECT product_id FROM wishlist WHERE email = %s", (clean_email,))
+                    db_wishlist = [row["product_id"] for row in cursor.fetchall()]
+                MOCK_WISHLISTS[clean_email] = db_wishlist
+                return db_wishlist
             finally:
                 conn.close()
     except Exception as e:
         print(f"Notice: Database write error in toggle_wishlist: {e}")
+
+    wishlist = MOCK_WISHLISTS.setdefault(clean_email, [])
+    if clean_pid in wishlist:
+        wishlist.remove(clean_pid)
+    else:
+        wishlist.append(clean_pid)
     return wishlist
 
 # Orders CRUD

@@ -5,6 +5,7 @@ import { api } from "@/utils/api";
 let _globalWishlistIds: string[] = [];
 let _inFlightWishlistPromise: Promise<string[]> | null = null;
 let _lastWishlistFetchTime = 0;
+let _hasFetchedWishlist = false;
 const _pendingToggleIds = new Set<string>();
 const _wishlistListeners = new Set<(ids: string[]) => void>();
 
@@ -33,7 +34,7 @@ async function fetchWishlistDeduplicated(token: string, force = false): Promise<
   if (_inFlightWishlistPromise && !force) {
     return _inFlightWishlistPromise;
   }
-  if (!force && _globalWishlistIds.length > 0 && now - _lastWishlistFetchTime < 15000) {
+  if (!force && _hasFetchedWishlist && now - _lastWishlistFetchTime < 15000) {
     return _globalWishlistIds;
   }
 
@@ -46,6 +47,7 @@ async function fetchWishlistDeduplicated(token: string, force = false): Promise<
       const serverIds = await api.getWishlist(token);
       const res = normalizeWishlistIds(serverIds);
       setGlobalWishlistIds(res);
+      _hasFetchedWishlist = true;
       _lastWishlistFetchTime = Date.now();
       return res;
     } catch (err) {
@@ -75,6 +77,7 @@ export function useWishlist() {
 
       if (!currentToken) {
         _lastWishlistFetchTime = 0;
+        _hasFetchedWishlist = false;
         setGlobalWishlistIds([]);
         return;
       }

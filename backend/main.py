@@ -4109,8 +4109,13 @@ def fetch_wishlist(email: str = Depends(get_current_user_email)):
 
 @app.post("/api/wishlist/toggle")
 def toggle_wishlist_item(data: WishlistToggleSchema, email: str = Depends(get_current_user_email)):
-    toggle_wishlist(email, data.product_id)
-    return {"success": True}
+    clean_pid = (data.product_id or "").strip()
+    updated_wishlist = toggle_wishlist(email, clean_pid)
+    return {
+        "success": True,
+        "wishlist": updated_wishlist,
+        "wishlisted": clean_pid in updated_wishlist,
+    }
 
 # ============================================================================
 # USER DELIVERY ADDRESSES (Payrent Customer Address Workflow)

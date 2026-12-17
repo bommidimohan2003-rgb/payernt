@@ -80,7 +80,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   });
 
   const cartItems = useMemo(() => cartData?.items || [], [cartData]);
-  const cartCount = useMemo(() => cartData?.count || cartItems.length, [cartData, cartItems]);
+  const cartCount = useMemo(() => cartData?.count ?? cartItems.length, [cartData, cartItems]);
   const subtotal = useMemo(() => cartData?.subtotal || 0, [cartData]);
   const tax = useMemo(() => cartData?.tax || 0, [cartData]);
   const total = useMemo(() => cartData?.total || 0, [cartData]);
@@ -120,17 +120,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const cartKey = ["cart", user?.email || "guest"];
       const previousCart = queryClient.getQueryData<CartResponse>(cartKey);
 
-      // Optimistically remove item from query cache
+      // Optimistically remove item from query cache (using backend 8% tax & multi-day item totals)
       if (previousCart) {
         const nextItems = previousCart.items.filter((item) => item.id !== itemId);
-        const nextSubtotal = nextItems.reduce((acc, it) => acc + (it.price || 0), 0);
+        const nextSubtotal = nextItems.reduce(
+          (acc, it) => acc + (it.total_price ?? (it.daily_price || it.price || 0) * (it.days || 1)),
+          0,
+        );
+        const nextTax = Math.round(nextSubtotal * 0.08);
         queryClient.setQueryData<CartResponse>(cartKey, {
           ...previousCart,
           items: nextItems,
           count: nextItems.length,
           subtotal: nextSubtotal,
-          tax: Math.round(nextSubtotal * 0.18),
-          total: nextSubtotal + Math.round(nextSubtotal * 0.18),
+          tax: nextTax,
+          total: nextSubtotal + nextTax,
         });
       }
 
