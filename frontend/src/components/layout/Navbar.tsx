@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useContext } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, Sun, Moon, User as UserIcon, ShoppingCart } from "lucide-react";
+import { Link, useCanGoBack, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
+import { Search, Sun, Moon, User as UserIcon, ShoppingCart, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { CartContext } from "@/hooks/useCart";
@@ -31,6 +31,9 @@ export function Navbar() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const canGoBack = useCanGoBack();
+  const router = useRouter();
+  const navigate = useNavigate();
 
   const cartCtx = useContext(CartContext);
   const cartCount = cartCtx?.cartCount || 0;
@@ -93,6 +96,11 @@ export function Navbar() {
     };
   }, []);
 
+  const isProductDetailsPage =
+    pathname.startsWith("/product/") ||
+    pathname.startsWith("/products/") ||
+    pathname.startsWith("/payent/products/");
+
   const isAuthPage =
     pathname === "/login" ||
     pathname === "/register" ||
@@ -110,35 +118,78 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 w-full transition-colors duration-200 border-none shadow-none",
-          scrolled
-            ? "bg-white/85 dark:bg-[#1E1E1E]/85 backdrop-blur-2xl"
-            : "bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-xl"
+          "sticky top-0 z-40 w-full transition-colors duration-200",
+          isProductDetailsPage
+            ? "border-b border-neutral-200/80 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.04)] bg-white/90 dark:bg-[#17181C]/90 backdrop-blur-2xl"
+            : cn(
+                "border-none shadow-none",
+                scrolled
+                  ? "bg-white/85 dark:bg-[#1E1E1E]/85 backdrop-blur-2xl"
+                  : "bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-xl"
+              )
         )}
       >
-        <div className="mx-auto flex h-14 sm:h-16 w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
-          {/* 1. paYent Logo -> Navigates to the Gateway ("/") */}
-          <div className="flex items-center shrink-0">
-            <Link
-              to="/"
-              className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-lg select-none py-1 transition-transform active:scale-95 cursor-pointer"
-              id="nav-logo"
-              title="Return to Gateway (Choose Experience)"
-              aria-label="paYent Gateway"
+        <div
+          className={cn(
+            "mx-auto flex w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2.5 sm:gap-3.5",
+            isProductDetailsPage ? "h-14" : "h-14 sm:h-16"
+          )}
+        >
+          {/* ProductDetails: Circular Back Button Symbol (All Screen Sizes) */}
+          {isProductDetailsPage && (
+            <button
+              type="button"
+              onClick={() => {
+                if (canGoBack) {
+                  router.history.back();
+                } else {
+                  navigate({ to: "/browse" });
+                }
+              }}
+              aria-label="Go back"
+              title="Back"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-[#23252C] border border-neutral-200/80 dark:border-white/10 shadow-sm text-neutral-900 dark:text-white hover:bg-neutral-50 dark:hover:bg-white/10 active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
             >
-              <LogoIcon showTagline={false} className="scale-90 sm:scale-100 origin-left" />
-            </Link>
-          </div>
+              <ArrowLeft className="h-4.5 w-4.5 stroke-[2]" aria-hidden="true" />
+            </button>
+          )}
+
+          {/* 1. paYent Logo -> Navigates to the Gateway ("/") (hidden on ProductDetails) */}
+          {!isProductDetailsPage && (
+            <div className="flex items-center shrink-0">
+              <Link
+                to="/"
+                className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-lg select-none py-1 transition-transform active:scale-95 cursor-pointer"
+                id="nav-logo"
+                title="Return to Gateway (Choose Experience)"
+                aria-label="paYent Gateway"
+              >
+                <LogoIcon showTagline={false} className="scale-90 sm:scale-100 origin-left" />
+              </Link>
+            </div>
+          )}
 
           {/* 2. Unified Compact Search Bar with Typing Animation */}
           {!isAuthPage && (
-            <div className="flex-1 min-w-0 max-w-[165px] xs:max-w-[205px] sm:max-w-[260px] md:max-w-[300px] mx-0.5 sm:mx-0">
+            <div
+              className={cn(
+                "flex-1 min-w-0",
+                isProductDetailsPage
+                  ? "max-w-none mx-0"
+                  : "max-w-[165px] xs:max-w-[205px] sm:max-w-[260px] md:max-w-[300px] mx-0.5 sm:mx-0"
+              )}
+            >
               <button
                 type="button"
                 onClick={() => setSearchOverlayOpen(true)}
                 id="nav-desktop-search-btn"
                 aria-label="Search rentals"
-                className="w-full flex items-center gap-1.5 sm:gap-2.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full border border-neutral-200/90 dark:border-white/10 bg-neutral-100/80 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 hover:border-neutral-950 dark:hover:border-white hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                className={cn(
+                  "w-full flex items-center gap-2 sm:gap-2.5 px-3.5 rounded-full border border-neutral-200/90 dark:border-white/10 transition-colors cursor-pointer text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white",
+                  isProductDetailsPage
+                    ? "h-10 bg-white dark:bg-[#23252C] shadow-sm text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white"
+                    : "h-9 sm:h-10 bg-neutral-100/80 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 hover:border-neutral-950 dark:hover:border-white hover:text-neutral-950 dark:hover:text-white"
+                )}
               >
                 <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[1.75] shrink-0 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
                 <span className="truncate text-left text-[11px] xs:text-xs sm:text-sm text-neutral-600 dark:text-neutral-300">
@@ -156,11 +207,12 @@ export function Navbar() {
             </div>
           )}
 
-          {/* 3. Controls: Cart Button (Desktop), Theme Toggle (Mobile & Desktop), Profile / Login */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* 3. Controls: Cart Button (Desktop), Theme Toggle, Profile / Login (hidden on ProductDetails) */}
+          {!isProductDetailsPage && (
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 
-            {/* Rental Cart Button with real-time numeric badge (hidden on mobile, visible on desktop md+) */}
-            {!isAuthPage && (
+            {/* Rental Cart Button with real-time numeric badge (hidden on mobile & ProductDetails) */}
+            {!isAuthPage && !isProductDetailsPage && (
               <Link
                 to="/cart"
                 id="nav-cart-btn"
@@ -187,7 +239,10 @@ export function Navbar() {
                 onClick={toggle}
                 aria-label={theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
                 title={theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
-                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border border-neutral-200/90 dark:border-white/10 hover:border-neutral-950 dark:hover:border-white bg-neutral-100/70 dark:bg-white/[0.06] hover:bg-neutral-200/70 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
+                className={cn(
+                  "rounded-full border border-neutral-200/90 dark:border-white/10 hover:border-neutral-950 dark:hover:border-white bg-neutral-100/70 dark:bg-white/[0.06] hover:bg-neutral-200/70 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0",
+                  isProductDetailsPage ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
+                )}
               >
                 {theme === "dark" ? (
                   <Sun className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
@@ -219,13 +274,17 @@ export function Navbar() {
               <Link
                 to="/login"
                 id="nav-login-cta-btn"
-                className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0"
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white shrink-0",
+                  isProductDetailsPage ? "h-8 sm:h-9" : "h-9 sm:h-10"
+                )}
               >
                 <UserIcon className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
                 <span>Log In</span>
               </Link>
             )}
-          </div>
+            </div>
+          )}
         </div>
       </header>
 

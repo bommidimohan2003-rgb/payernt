@@ -115,6 +115,22 @@ export const isCompletedBooking = (o: Order): boolean => {
   return s === "completed" || s === "rental_completed" || s === "returned";
 };
 
+export const isOrderDelivered = (o: Order): boolean => {
+  const s = String(o.status || "").toLowerCase().trim().replace(/\s+/g, "_");
+  const delSt = String((o as any).delivery_status || (o as any).deliveryStatus || "")
+    .toUpperCase()
+    .trim();
+  return (
+    s === "delivered" ||
+    s === "completed" ||
+    s === "rental_completed" ||
+    s === "returned" ||
+    delSt === "DELIVERED" ||
+    delSt === "COMPLETED" ||
+    Boolean((o as any).deliveredAt || (o as any).delivered_at || o.completedAt || (o as any).completed_at)
+  );
+};
+
 export const isPendingBooking = (o: Order): boolean => {
   if (isCancelledBooking(o) || isCompletedBooking(o)) return false;
   const s = String(o.status || "").toLowerCase().trim();
@@ -2035,9 +2051,10 @@ export default function Orders() {
                         </div>
                       </div>
 
-                      {/* Live Rental Queue Container */}
-                      <div className="w-full">
-                        <LiveRentalQueue
+                      {/* Live Rental Queue Container (hidden on renter side after delivery or cancellation; preserved in backend) */}
+                      {!isCancelledBooking(o) && !isOrderDelivered(o) && (
+                        <div className="w-full">
+                          <LiveRentalQueue
                           key={`queue-order-${o.id}`}
                           orderId={o.id}
                           currentStatus={o.status}
@@ -2084,7 +2101,8 @@ export default function Orders() {
                             );
                           }}
                         />
-                      </div>
+                        </div>
+                      )}
 
                       {/* Bottom Close Details Button */}
                       <div className="pt-1.5 flex justify-end border-t border-neutral-200/70 dark:border-white/10">

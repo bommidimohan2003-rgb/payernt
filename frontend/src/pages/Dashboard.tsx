@@ -37,6 +37,7 @@ import { getOptimizedImageUrl } from "@/utils/images";
 import { SecretPinDisplay } from "@/components/common/SecretPinDisplay";
 import { LiveRentalQueue } from "@/components/rental/LiveRentalQueue";
 import { KycStatusBanner } from "@/components/kyc/KycStatusBanner";
+import { isCancelledBooking, isOrderDelivered } from "@/pages/Orders";
 
 export default function Dashboard() {
   const { user, ready } = useAuth();
@@ -643,8 +644,8 @@ export default function Dashboard() {
                     </div>
                   )}
 
-                      {/* Live Rental Queue with 8 milestones and live timer */}
-                      {o.status !== "cancelled" && (
+                      {/* Live Rental Queue with 8 milestones and live timer (hidden on renter side after delivery or cancellation; preserved in backend) */}
+                      {!isCancelledBooking(o) && !isOrderDelivered(o) && (
                         <div className="pt-2">
                           <LiveRentalQueue
                             key={`dashboard-queue-${o.id}`}

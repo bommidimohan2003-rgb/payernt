@@ -1,6 +1,6 @@
 import "./lib/error-capture";
 
-import { consumeLastCapturedError } from "./lib/error-capture";
+import { consumeLastCapturedError, isClientAbortError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
 type ServerEntry = {
@@ -29,28 +29,6 @@ async function getServerEntry(): Promise<ServerEntry> {
     console.error("Failed to load server-entry:", err);
     throw err;
   }
-}
-
-function isClientAbortError(err: unknown, request?: Request): boolean {
-  if (request?.signal?.aborted) return true;
-  let cur: any = err;
-  for (let i = 0; i < 4 && cur; i++) {
-    const code = cur?.code;
-    const name = cur?.name;
-    const msg = typeof cur?.message === "string" ? cur.message.toLowerCase() : "";
-    if (
-      code === "ECONNRESET" ||
-      code === "ECONNABORTED" ||
-      code === "ERR_STREAM_PREMATURE_CLOSE" ||
-      name === "AbortError" ||
-      msg === "aborted" ||
-      msg.includes("aborted")
-    ) {
-      return true;
-    }
-    cur = cur?.cause;
-  }
-  return false;
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body
@@ -94,6 +72,9 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    if (request.signal?.aborted) {
+      return new Response(null, { status: 499 });
+    }
     const url = new URL(request.url);
 
     // Proxy /api/* requests directly to the Railway backend
