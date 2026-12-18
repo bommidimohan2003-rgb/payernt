@@ -294,7 +294,7 @@ export function PayerntMobileBottomNav({
                       key={item.id}
                       type="button"
                       onClick={() => handleNav(item.path)}
-                      className="w-full flex items-center justify-between p-3 rounded-2xl text-xs font-bold text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] active:scale-[0.99] transition-all min-h-[48px] cursor-pointer"
+                      className="w-full flex items-center justify-between p-3 rounded-2xl text-xs font-bold text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] active:scale-[0.99] transition-colors min-h-[48px] cursor-pointer"
                     >
                       <div className="flex items-center gap-3">
                         <div className="p-2 rounded-xl bg-neutral-100 dark:bg-white/[0.06] text-neutral-800 dark:text-neutral-200">
@@ -303,7 +303,7 @@ export function PayerntMobileBottomNav({
                         <span className="text-sm font-semibold">{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
-                        <span className="h-4 min-w-4 px-1.5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-black text-[10px] font-black flex items-center justify-center">
+                        <span className="h-4 min-w-4 px-1.5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-black text-[10px] font-semibold flex items-center justify-center">
                           {item.badge}
                         </span>
                       )}
@@ -318,7 +318,7 @@ export function PayerntMobileBottomNav({
                     setIsMoreOpen(false);
                     setIsLangModalOpen(true);
                   }}
-                  className="w-full flex items-center justify-between p-3 rounded-2xl text-xs font-bold text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] active:scale-[0.99] transition-all min-h-[48px] cursor-pointer"
+                  className="w-full flex items-center justify-between p-3 rounded-2xl text-xs font-bold text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] active:scale-[0.99] transition-colors min-h-[48px] cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-xl bg-neutral-100 dark:bg-white/[0.06] text-neutral-800 dark:text-neutral-200">
@@ -339,7 +339,7 @@ export function PayerntMobileBottomNav({
                         setIsMoreOpen(false);
                         onLogout();
                       }}
-                      className="w-full flex items-center gap-3 p-3 rounded-2xl text-xs font-bold text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] active:scale-[0.99] transition-all min-h-[48px] cursor-pointer"
+                      className="w-full flex items-center gap-3 p-3 rounded-2xl text-xs font-bold text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] active:scale-[0.99] transition-colors min-h-[48px] cursor-pointer"
                     >
                       <div className="p-2 rounded-xl bg-neutral-100 dark:bg-white/[0.06] text-neutral-700 dark:text-neutral-300">
                         <LogOut className="h-4 w-4" />

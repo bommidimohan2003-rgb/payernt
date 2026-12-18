@@ -33,7 +33,7 @@ export function Testimonials() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-white">
                 What Creators Say
               </h2>
               <span className="inline-block w-8 h-[3px] bg-primary rounded-full" />
@@ -138,7 +138,7 @@ export function Testimonials() {
               return (
                 <div
                   key={r.id}
-                  className="rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-md hover:border-black/20 dark:hover:border-white/20 transition-all text-left"
+                  className="rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-md hover:border-black/20 dark:hover:border-white/20 transition-colors text-left"
                 >
                   {/* User Header with Rating */}
                   <div className="flex items-start justify-between gap-3">

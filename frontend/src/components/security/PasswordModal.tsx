@@ -70,7 +70,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5"
+        className="w-full max-w-md bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5"
         role="dialog"
         aria-modal="true"
         aria-labelledby="password-modal-title"
@@ -103,7 +103,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({
           <div>
             <label
               htmlFor="security-account-password"
-              className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1.5"
+              className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1.5"
             >
               Account Password
             </label>
@@ -117,7 +117,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({
                 placeholder="Enter your account password"
                 disabled={loading}
                 autoComplete="current-password"
-                className="w-full h-11 px-3.5 pr-11 text-sm bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-300 dark:border-white/10 rounded-2xl text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all"
+                className="w-full h-11 px-3.5 pr-11 text-sm bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-300 dark:border-white/10 rounded-2xl text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-colors"
               />
               <button
                 type="button"

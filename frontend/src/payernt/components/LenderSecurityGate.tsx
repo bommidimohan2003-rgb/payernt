@@ -296,11 +296,11 @@ export function LenderSecurityGate({
     <div className="max-w-md mx-auto w-full px-4 py-8 sm:py-12">
       {/* Top Security Header */}
       <div className="text-center mb-6 space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold ">
           <ShieldCheck className="h-3.5 w-3.5" />
           <span>Payent Security Clearance</span>
         </div>
-        <h2 className="text-lg font-extrabold text-foreground font-display">
+        <h2 className="text-lg font-semibold text-foreground font-display">
           Host Authentication Gate
         </h2>
         <p className="text-xs text-muted-foreground">
@@ -319,10 +319,10 @@ export function LenderSecurityGate({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
+            className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
           >
             <div className="flex justify-center">
-              <div className="h-16 w-16 rounded-3xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
                 <KeyRound className="h-8 w-8" />
               </div>
             </div>
@@ -351,7 +351,7 @@ export function LenderSecurityGate({
                   value={digit}
                   onChange={(e) => handlePinChange(idx, e.target.value, false)}
                   onKeyDown={(e) => handlePinKeyDown(idx, e, false)}
-                  className="h-14 w-14 rounded-2xl border border-border bg-secondary/40 text-center text-2xl font-black text-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+                  className="h-14 w-14 rounded-2xl border border-border bg-secondary/40 text-center text-2xl font-semibold text-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors shadow-inner"
                   aria-label={`PIN Digit ${idx + 1}`}
                 />
               ))}
@@ -394,7 +394,7 @@ export function LenderSecurityGate({
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 py-3 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold transition-all cursor-pointer"
+                className="flex-1 py-3 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -402,7 +402,7 @@ export function LenderSecurityGate({
                 type="button"
                 onClick={handlePinCreateContinue}
                 disabled={pinDigits.join("").length !== 4}
-                className="flex-1 py-3 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-98"
+                className="flex-1 py-3 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <span>Continue</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -421,10 +421,10 @@ export function LenderSecurityGate({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
+            className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
           >
             <div className="flex justify-center">
-              <div className="h-16 w-16 rounded-3xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
                 <Lock className="h-8 w-8" />
               </div>
             </div>
@@ -453,7 +453,7 @@ export function LenderSecurityGate({
                   value={digit}
                   onChange={(e) => handlePinChange(idx, e.target.value, true)}
                   onKeyDown={(e) => handlePinKeyDown(idx, e, true)}
-                  className="h-14 w-14 rounded-2xl border border-border bg-secondary/40 text-center text-2xl font-black text-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+                  className="h-14 w-14 rounded-2xl border border-border bg-secondary/40 text-center text-2xl font-semibold text-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors shadow-inner"
                   aria-label={`Confirm PIN Digit ${idx + 1}`}
                 />
               ))}
@@ -479,7 +479,7 @@ export function LenderSecurityGate({
                   setConfirmPinDigits(["", "", "", ""]);
                   setPinError(null);
                 }}
-                className="flex-1 py-3 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 px-4 rounded-2xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back</span>
@@ -488,7 +488,7 @@ export function LenderSecurityGate({
                 type="button"
                 onClick={handlePinConfirmSubmit}
                 disabled={confirmPinDigits.join("").length !== 4}
-                className="flex-1 py-3 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-98"
+                className="flex-1 py-3 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <span>Confirm PIN</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -507,10 +507,10 @@ export function LenderSecurityGate({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
+            className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
           >
             <div className="flex justify-center">
-              <div className="h-16 w-16 rounded-3xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
                 <Smartphone className="h-8 w-8" />
               </div>
             </div>
@@ -527,7 +527,7 @@ export function LenderSecurityGate({
             <form onSubmit={handleMobileSubmit} className="space-y-4 pt-1">
               <div className="text-left space-y-1.5">
                 <label className="text-xs font-bold text-foreground">Registered Mobile Number</label>
-                <div className="flex items-center rounded-2xl border border-border bg-secondary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden shadow-inner">
+                <div className="flex items-center rounded-2xl border border-border bg-secondary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-colors overflow-hidden shadow-inner">
                   <span className="px-4 py-3.5 text-xs font-bold text-muted-foreground border-r border-border bg-secondary/60">
                     {countryCode}
                   </span>
@@ -557,7 +557,7 @@ export function LenderSecurityGate({
                 <button
                   type="submit"
                   disabled={mobileNumber.length !== 10}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-98"
+                  className="w-full py-3.5 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <span>Request OTP Code</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -577,10 +577,10 @@ export function LenderSecurityGate({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
+            className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xl text-center relative overflow-hidden"
           >
             <div className="flex justify-center">
-              <div className="h-16 w-16 rounded-3xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shadow-xs">
+              <div className="h-16 w-16 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shadow-xs">
                 <ShieldCheck className="h-8 w-8" />
               </div>
             </div>
@@ -599,7 +599,7 @@ export function LenderSecurityGate({
               <button
                 type="button"
                 onClick={handleAutoFillDemoOtp}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary hover:bg-secondary/80 border border-border text-xs font-mono text-muted-foreground cursor-pointer transition-all active:scale-98"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary hover:bg-secondary/80 border border-border text-xs font-mono text-muted-foreground cursor-pointer transition-colors"
                 title="Click to auto-fill demo OTP"
               >
                 <span>Demo OTP:</span>
@@ -628,7 +628,7 @@ export function LenderSecurityGate({
                   value={digit}
                   onChange={(e) => handleOtpChange(idx, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                  className="h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border border-border bg-secondary/40 text-center text-xl font-black text-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+                  className="h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border border-border bg-secondary/40 text-center text-xl font-semibold text-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors shadow-inner"
                   aria-label={`OTP Digit ${idx + 1}`}
                 />
               ))}
@@ -677,7 +677,7 @@ export function LenderSecurityGate({
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={otpDigits.join("").length !== 6 || timeLeftSec === 0 || isVerifyingOtp}
-                className="w-full py-3.5 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-98"
+                className="w-full py-3.5 px-4 rounded-2xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 {isVerifyingOtp ? (
                   <>
@@ -705,14 +705,14 @@ export function LenderSecurityGate({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-emerald-500/30 bg-card p-8 sm:p-10 space-y-4 shadow-2xl text-center"
+            className="rounded-2xl border border-emerald-500/30 bg-card p-8 sm:p-10 space-y-4 shadow-2xl text-center"
           >
-            <div className="h-18 w-18 rounded-3xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-md">
+            <div className="h-18 w-18 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-md">
               <CheckCircle2 className="h-10 w-10" />
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-semibold  text-emerald-600 dark:text-emerald-400">
                 Security Access Verified
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-foreground font-display">

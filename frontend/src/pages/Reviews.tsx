@@ -264,7 +264,7 @@ export default function Reviews() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-neutral-950 dark:text-white">
+                  <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-neutral-950 dark:text-white">
                     Community Reviews
                   </h1>
                   <span className="inline-block w-8 h-[3px] bg-[#FF1744] rounded-full" />
@@ -290,7 +290,7 @@ export default function Reviews() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               {/* Left: Big Score */}
               <div className="md:col-span-4 flex flex-col items-center justify-center text-center p-4 border-b md:border-b-0 md:border-r border-black/10 dark:border-white/10">
-                <div className="text-5xl sm:text-6xl font-black text-neutral-950 dark:text-white tracking-tight">
+                <div className="text-5xl sm:text-6xl font-semibold text-neutral-950 dark:text-white tracking-tight">
                   {isStatsLoading
                     ? "—"
                     : avgRating > 0
@@ -356,7 +356,7 @@ export default function Reviews() {
 
                       <div className="flex-1 h-2 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
                         <div
-                          className="h-full bg-amber-400 rounded-full transition-all duration-500"
+                          className="h-full bg-amber-400 rounded-full transition-colors duration-500"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
@@ -371,7 +371,7 @@ export default function Reviews() {
 
               {/* Right: Guarantee Callout */}
               <div className="md:col-span-3 flex flex-col justify-center bg-white dark:bg-[#1E1E1E] p-5 rounded-xl border border-black/5 dark:border-white/5 space-y-2.5">
-                <div className="flex items-center gap-2 text-emerald-500 font-bold text-xs uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-emerald-500 font-bold text-xs ">
                   <ShieldCheck className="h-4 w-4" />
                   <span>100% Verified Rentals</span>
                 </div>
@@ -392,7 +392,7 @@ export default function Reviews() {
                   setRatingFilter(undefined);
                   setPage(1);
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   ratingFilter === undefined
                     ? "bg-neutral-900 text-white dark:bg-[#F2F0EA] dark:text-[#0A0A0A]"
                     : "bg-neutral-100 dark:bg-[#1E1E1E] text-neutral-600 dark:text-[#CFC9BD] hover:bg-neutral-200 dark:hover:bg-[rgba(242,240,234,0.07)]"
@@ -408,7 +408,7 @@ export default function Reviews() {
                     setRatingFilter(s);
                     setPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${
                     ratingFilter === s
                       ? "bg-neutral-900 text-white dark:bg-[#F2F0EA] dark:text-[#0A0A0A]"
                       : "bg-neutral-100 dark:bg-[#1E1E1E] text-neutral-600 dark:text-[#CFC9BD] hover:bg-neutral-200 dark:hover:bg-[rgba(242,240,234,0.07)]"
@@ -489,7 +489,7 @@ export default function Reviews() {
                 onClick={() =>
                   queryClient.invalidateQueries({ queryKey: ["reviews"] })
                 }
-                className="px-4 py-2 rounded-xl bg-[#161616] text-[#FFFFFF] dark:bg-[#F2F0EA] dark:text-[#0A0A0A] hover:bg-[#292929] dark:hover:bg-[#FFFDF7] text-xs font-bold transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#161616] text-[#FFFFFF] dark:bg-[#F2F0EA] dark:text-[#0A0A0A] hover:bg-[#292929] dark:hover:bg-[#FFFDF7] text-xs font-bold transition-colors cursor-pointer"
               >
                 Try Again
               </button>
@@ -535,7 +535,7 @@ export default function Reviews() {
                 return (
                   <div
                     key={r.id}
-                    className="rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 p-6 flex flex-col justify-between space-y-4 shadow-sm hover:border-black/20 dark:hover:border-white/20 transition-all text-left group"
+                    className="rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 p-6 flex flex-col justify-between space-y-4 shadow-sm hover:border-black/20 dark:hover:border-white/20 transition-colors text-left group"
                   >
                     {/* Top Creator Header */}
                     <div className="flex items-start justify-between gap-3">
@@ -736,7 +736,7 @@ export default function Reviews() {
                     <Link
                       to="/"
                       onClick={() => setIsWriteModalOpen(false)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#161616] text-[#FFFFFF] dark:bg-[#F2F0EA] dark:text-[#0A0A0A] hover:bg-[#292929] dark:hover:bg-[#FFFDF7] text-xs font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#161616] text-[#FFFFFF] dark:bg-[#F2F0EA] dark:text-[#0A0A0A] hover:bg-[#292929] dark:hover:bg-[#FFFDF7] text-xs font-bold transition-colors"
                     >
                       <span>Browse Gear Catalog</span>
                     </Link>
@@ -754,7 +754,7 @@ export default function Reviews() {
                   {/* Booking Selection */}
                   {eligibleBookings && eligibleBookings.length > 0 && (
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-[#A8B1BA] mb-1.5">
+                      <label className="block text-xs font-bold  text-neutral-600 dark:text-[#A8B1BA] mb-1.5">
                         Select Rental Gear *
                       </label>
                       <select
@@ -777,7 +777,7 @@ export default function Reviews() {
 
                   {/* Rating selection */}
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-[#A8B1BA] mb-1.5">
+                    <label className="block text-xs font-bold  text-neutral-600 dark:text-[#A8B1BA] mb-1.5">
                       Your Rating: {createRating} / 5 Stars
                     </label>
                     <div className="flex items-center gap-1 py-1">
@@ -805,7 +805,7 @@ export default function Reviews() {
                   {/* Comment Textarea */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-[#A8B1BA]">
+                      <label className="text-xs font-bold  text-neutral-600 dark:text-[#A8B1BA]">
                         Your Review *
                       </label>
                       <span className="text-[11px] text-neutral-400">
@@ -885,7 +885,7 @@ export default function Reviews() {
 
                 {/* Rating selection */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-[#A8B1BA] mb-1.5">
+                  <label className="block text-xs font-bold  text-neutral-600 dark:text-[#A8B1BA] mb-1.5">
                     Your Rating: {editRating} / 5 Stars
                   </label>
                   <div className="flex items-center gap-1 py-1">
@@ -913,7 +913,7 @@ export default function Reviews() {
                 {/* Comment Textarea */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-[#A8B1BA]">
+                    <label className="text-xs font-bold  text-neutral-600 dark:text-[#A8B1BA]">
                       Updated Review *
                     </label>
                     <span className="text-[11px] text-neutral-400">

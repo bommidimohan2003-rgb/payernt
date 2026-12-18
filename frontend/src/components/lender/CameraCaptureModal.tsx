@@ -308,7 +308,7 @@ export function CameraCaptureModal({
         className="hidden"
       />
 
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-zinc-900 border border-zinc-800 shadow-2xl text-white flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl text-white flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5 bg-zinc-900/90">
           <div className="flex items-center gap-2.5">
@@ -338,7 +338,7 @@ export function CameraCaptureModal({
 
         {/* Upload Progress Banner */}
         {isUploading && (
-          <div className="bg-primary/20 border-b border-primary/30 px-5 py-2 flex items-center justify-between text-xs text-primary font-medium animate-pulse">
+          <div className="bg-primary/20 border-b border-primary/30 px-5 py-2 flex items-center justify-between text-xs text-primary font-medium">
             <div className="flex items-center gap-2">
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
               <span>Uploading photo to cloud storage...</span>
@@ -383,7 +383,7 @@ export function CameraCaptureModal({
               <button
                 type="button"
                 onClick={handleToggleCamera}
-                className="absolute top-4 right-4 z-20 bg-black/70 backdrop-blur-md text-white text-xs px-3.5 py-2 rounded-full border border-white/20 hover:bg-black/90 active:scale-95 transition-all flex items-center gap-2 shadow-lg cursor-pointer"
+                className="absolute top-4 right-4 z-20 bg-black/70 backdrop-blur-md text-white text-xs px-3.5 py-2 rounded-full border border-white/20 hover:bg-black/90 transition-colors flex items-center gap-2 shadow-lg cursor-pointer"
                 title="Switch between rear and front camera"
               >
                 <FlipHorizontal className="h-4 w-4 text-primary" />
@@ -415,8 +415,8 @@ export function CameraCaptureModal({
           {/* STATE 2: Initializing / Requesting Camera Access */}
           {cameraState === "initializing" && !capturedImage && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/90 p-6 text-center space-y-3">
-              <div className="h-14 w-14 rounded-2xl bg-primary/20 text-primary flex items-center justify-center border border-primary/30 animate-pulse">
-                <Camera className="h-7 w-7 animate-bounce" />
+              <div className="h-14 w-14 rounded-2xl bg-primary/20 text-primary flex items-center justify-center border border-primary/30">
+                <Camera className="h-7 w-7" />
               </div>
               <h4 className="text-base font-bold text-white">Connecting Camera...</h4>
               <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">

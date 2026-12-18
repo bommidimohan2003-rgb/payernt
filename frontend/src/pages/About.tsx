@@ -213,7 +213,7 @@ export default function About() {
 
             {/* Right: Editorial Creator & Gear Composition */}
             <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-5">
+              <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-5">
                 {/* Cinematic Visual Banner with Overlay */}
                 <div className="relative h-44 sm:h-48 rounded-2xl overflow-hidden border border-black/10 dark:border-white/10">
                   <img
@@ -688,7 +688,7 @@ export default function About() {
 
       {/* 8. LENDER CTA (Section 36) */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
-        <div className="rounded-3xl bg-[#161616] text-white dark:bg-[#1E1E1E] border border-white/10 p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="rounded-2xl bg-[#161616] text-white dark:bg-[#1E1E1E] border border-white/10 p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-xl">
             <span className="text-xs font-semibold text-neutral-300">
               Creator Monetization

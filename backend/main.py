@@ -6425,6 +6425,19 @@ def format_product_dict(p: dict, is_summary: bool = False, booked_pids_set: Opti
     if (not v_url or "gv4p8hu7ccji2cie9xdk" in v_url or "mixkit" in v_url) and pid_val in PRODUCT_REAL_VIDEOS:
         v_url = PRODUCT_REAL_VIDEOS[pid_val]
 
+    raw_specs_val = p.get("specs")
+    if not isinstance(raw_specs_val, dict):
+        spec_str = p.get("specifications")
+        if isinstance(spec_str, dict):
+            raw_specs_val = spec_str
+        elif isinstance(spec_str, str) and spec_str.strip().startswith("{"):
+            try:
+                parsed_sp = json.loads(spec_str)
+                if isinstance(parsed_sp, dict):
+                    raw_specs_val = parsed_sp
+            except Exception:
+                raw_specs_val = None
+
     return {
         "id": str(p.get("id", "")),
         "title": str(p.get("title", "")),
@@ -6451,6 +6464,7 @@ def format_product_dict(p: dict, is_summary: bool = False, booked_pids_set: Opti
         "year": str(p.get("year") or "2024"),
         "condition": str(p.get("condition") or p.get("condition_grade") or "Pristine / Mint"),
         "specifications": p.get("specifications"),
+        "specs": raw_specs_val,
         "accessories": str(p.get("accessories") or ""),
         "category": str(p.get("category") or ""),
         "rating": float(p.get("rating") if p.get("rating") is not None else 5.0),
@@ -6908,6 +6922,16 @@ def fetch_product_by_id(id: str, response: Response):
     response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
     def _load_prod():
         product = fetch_one_product(id)
+        if product:
+            try:
+                from payernt_database import get_payernt_product_by_id
+                p_rich = get_payernt_product_by_id(id, include_pin=False)
+                if p_rich:
+                    for k in ("brand", "model", "year", "specifications", "specs", "condition_grade", "accessories", "video_url", "images"):
+                        if p_rich.get(k) not in (None, "", []):
+                            product[k] = p_rich[k]
+            except Exception:
+                pass
         if not product:
             try:
                 from payernt_database import get_payernt_product_by_id
@@ -6928,6 +6952,19 @@ def fetch_product_by_id(id: str, response: Response):
                     loc_str, clean_city, clean_area, clean_state, _ = _resolve_product_location(p, {}, is_public=True)
                     is_avail, avail_status, reason = evaluate_product_availability(p)
 
+                    raw_specs_val = p.get("specs")
+                    if not isinstance(raw_specs_val, dict):
+                        spec_str = p.get("specifications")
+                        if isinstance(spec_str, dict):
+                            raw_specs_val = spec_str
+                        elif isinstance(spec_str, str) and spec_str.strip().startswith("{"):
+                            try:
+                                parsed_sp = json.loads(spec_str)
+                                if isinstance(parsed_sp, dict):
+                                    raw_specs_val = parsed_sp
+                            except Exception:
+                                raw_specs_val = None
+
                     return {
                         "id": p.get("id"),
                         "title": p.get("title") or p.get("name"),
@@ -6937,6 +6974,7 @@ def fetch_product_by_id(id: str, response: Response):
                         "year": p.get("year", "2024"),
                         "description": p.get("description"),
                         "specifications": p.get("specifications"),
+                        "specs": raw_specs_val,
                         "price": p.get("daily_rate", 999),
                         "daily_rate": p.get("daily_rate", 999),
                         "dailyRate": p.get("daily_rate", 999),

@@ -120,7 +120,7 @@ export function Navbar() {
         className={cn(
           "z-40 w-full transition-colors duration-200",
           isProductDetailsPage
-            ? "fixed top-0 left-0 right-0 bg-transparent border-none shadow-none pointer-events-none"
+            ? "fixed top-0 left-0 right-0 bg-transparent border-none shadow-none pointer-events-none sm:hidden"
             : cn(
                 "sticky top-0 border-none shadow-none",
                 scrolled
@@ -131,11 +131,13 @@ export function Navbar() {
       >
         <div
           className={cn(
-            "mx-auto flex w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2.5 sm:gap-3.5",
-            isProductDetailsPage ? "h-14 pt-1 pointer-events-none" : "h-14 sm:h-16"
+            "mx-auto flex w-full max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2.5 sm:gap-4",
+            isProductDetailsPage
+              ? "h-14 pt-1 pointer-events-none sm:h-16 sm:pt-0 sm:pointer-events-auto"
+              : "h-14 sm:h-16"
           )}
         >
-          {/* ProductDetails: Circular Back Button Symbol Floating on Image (All Screen Sizes) */}
+          {/* ProductDetails: Circular Back Button Symbol (Floating on Mobile, Inside Navbar on Laptop/Desktop) */}
           {isProductDetailsPage && (
             <button
               type="button"
@@ -148,7 +150,7 @@ export function Navbar() {
               }}
               aria-label="Go back"
               title="Back"
-              className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 dark:bg-[#23252C]/95 backdrop-blur-md border border-neutral-200/80 dark:border-white/15 shadow-md text-neutral-900 dark:text-white hover:bg-white dark:hover:bg-[#2C2F38] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+              className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 dark:bg-[#23252C]/95 backdrop-blur-md border border-neutral-200/80 dark:border-white/15 shadow-none sm:bg-neutral-100/80 sm:dark:bg-white/[0.06] text-neutral-900 dark:text-white hover:bg-white dark:hover:bg-[#2C2F38] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
             >
               <ArrowLeft className="h-4.5 w-4.5 stroke-[2]" aria-hidden="true" />
             </button>
@@ -159,7 +161,7 @@ export function Navbar() {
             <div className="flex items-center shrink-0">
               <Link
                 to="/"
-                className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-lg select-none py-1 transition-transform active:scale-95 cursor-pointer"
+                className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white rounded-lg select-none py-1 transition-transform cursor-pointer"
                 id="nav-logo"
                 title="Return to Gateway (Choose Experience)"
                 aria-label="paYent Gateway"
@@ -175,7 +177,7 @@ export function Navbar() {
               className={cn(
                 "flex-1 min-w-0",
                 isProductDetailsPage
-                  ? "max-w-none mx-0 pointer-events-auto"
+                  ? "max-w-none sm:max-w-md mx-0 pointer-events-auto"
                   : "max-w-[165px] xs:max-w-[205px] sm:max-w-[260px] md:max-w-[300px] mx-0.5 sm:mx-0"
               )}
             >
@@ -187,7 +189,7 @@ export function Navbar() {
                 className={cn(
                   "w-full flex items-center gap-2 sm:gap-2.5 px-3.5 rounded-full border border-neutral-200/90 dark:border-white/15 transition-colors cursor-pointer text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white",
                   isProductDetailsPage
-                    ? "h-10 bg-white/95 dark:bg-[#23252C]/95 backdrop-blur-md shadow-md text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white"
+                    ? "h-10 bg-white/95 dark:bg-[#23252C]/95 backdrop-blur-md shadow-none sm:bg-neutral-100/80 sm:dark:bg-white/[0.06] text-neutral-700 dark:text-neutral-200 hover:border-neutral-950 dark:hover:border-white"
                     : "h-9 sm:h-10 bg-neutral-100/80 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 hover:border-neutral-950 dark:hover:border-white hover:text-neutral-950 dark:hover:text-white"
                 )}
               >
@@ -196,7 +198,7 @@ export function Navbar() {
                   {displayText || "\u00A0"}
                 </span>
                 <span
-                  className="inline-block w-[1.5px] h-3 sm:h-3.5 bg-neutral-900 dark:bg-neutral-100 animate-pulse ml-0.5 shrink-0"
+                  className="inline-block w-[1.5px] h-3 sm:h-3.5 bg-neutral-900 dark:bg-neutral-100 ml-0.5 shrink-0"
                   aria-hidden="true"
                 />
               </button>
@@ -207,9 +209,13 @@ export function Navbar() {
             </div>
           )}
 
-          {/* 3. Controls: Cart Button (Desktop), Theme Toggle, Profile / Login (hidden on ProductDetails) */}
-          {!isProductDetailsPage && (
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* 3. Controls: Cart Button (Desktop), Theme Toggle, Profile / Login (hidden on mobile ProductDetails, shown on laptop/desktop) */}
+          <div
+            className={cn(
+              "items-center gap-1.5 sm:gap-2.5 shrink-0",
+              isProductDetailsPage ? "hidden sm:flex" : "flex"
+            )}
+          >
 
             {/* Rental Cart Button with real-time numeric badge (hidden on mobile & ProductDetails) */}
             {!isAuthPage && !isProductDetailsPage && (
@@ -283,8 +289,7 @@ export function Navbar() {
                 <span>Log In</span>
               </Link>
             )}
-            </div>
-          )}
+          </div>
         </div>
       </header>
 

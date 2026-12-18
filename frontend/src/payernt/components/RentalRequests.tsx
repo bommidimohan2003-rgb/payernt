@@ -904,7 +904,7 @@ export function RentalRequests({
       case "requested":
       case "pending":
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
             <Clock className="h-3.5 w-3.5" /> Action Required: Awaiting Decision
           </span>
         );
@@ -970,7 +970,7 @@ export function RentalRequests({
         <div>
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-black/10 dark:border-[#A1A1AA]/25 bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-white/5 text-xs font-semibold text-neutral-800 dark:text-[#F5F5F5] transition-all cursor-pointer shadow-xs group"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-black/10 dark:border-[#A1A1AA]/25 bg-white dark:bg-[#1E1E1E] hover:bg-neutral-100 dark:hover:bg-white/5 text-xs font-semibold text-neutral-800 dark:text-[#F5F5F5] transition-colors cursor-pointer shadow-xs group"
           >
             <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform text-[#A1A1AA]" />
             <span>Back to Home</span>
@@ -978,20 +978,19 @@ export function RentalRequests({
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl border border-black/10 dark:border-[#A1A1AA]/20 bg-white dark:bg-[#1E1E1E] relative overflow-hidden shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 dark:bg-white/[0.05] text-neutral-800 dark:text-[#A1A1AA] border border-black/5 dark:border-white/10 text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Rental Command Center</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-950 dark:text-[#F5F5F5] font-display">
-              Bookings & Rental Lifecycles
+      {/* Header */}
+      <div className="p-5 sm:p-6 rounded-2xl border border-black/10 dark:border-[#A1A1AA]/20 bg-white dark:bg-[#1E1E1E] space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-[#F5F5F5]">
+              Bookings and rental lifecycles
             </h1>
+            <p className="text-xs text-neutral-500 dark:text-[#A1A1AA]">
+              Review requests, verify handovers, and track escrow settlements
+            </p>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {onRefresh && (
               <button
                 type="button"
@@ -1007,7 +1006,7 @@ export function RentalRequests({
                     setIsRefreshing(false);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1E1E1E] text-neutral-700 dark:text-[#F5F5F5] hover:bg-neutral-50 dark:hover:bg-white/5 font-bold text-xs shadow-sm active:scale-98 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#1E1E1E] text-neutral-700 dark:text-[#F5F5F5] hover:bg-neutral-50 dark:hover:bg-white/5 font-medium text-xs transition-colors cursor-pointer"
                 title="Refresh booking requests"
               >
                 <RefreshCw
@@ -1017,29 +1016,28 @@ export function RentalRequests({
               </button>
             )}
             <button
+              type="button"
               onClick={onNavigateToWallet}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-md active:scale-98 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] hover:opacity-90 font-medium text-xs transition-opacity cursor-pointer"
             >
-              <span>Go to User Wallet</span>
+              <span>Wallet</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
         {/* Protection Assurance Strip */}
-        <div className="mt-6 pt-4 border-t border-black/5 dark:border-white/5 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-500 dark:text-[#A1A1AA]">
-          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold">
+        <div className="pt-3 border-t border-black/5 dark:border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 dark:text-[#A1A1AA]">
+          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-medium">
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>
-              All rentals backed by ₹50,000 Lender Protection & Verified Escrow
+              Backed by ₹50,000 lender protection and escrow
             </span>
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
-            <span>100% Net Payout</span>
-            <span>•</span>
-            <span>Zero Lender Commission</span>
-            <span>•</span>
-            <span>Direct Wallet Credit</span>
+          <div className="flex items-center gap-3 text-[11px]">
+            <span>Zero commission</span>
+            <span>·</span>
+            <span>Direct wallet credit</span>
           </div>
         </div>
       </div>
@@ -1052,7 +1050,7 @@ export function RentalRequests({
             <button
               key={tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer border flex items-center gap-2 active:scale-98 ${
+              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer border flex items-center gap-2 ${
                 isActive
                   ? "bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] border-transparent shadow-sm"
                   : "bg-white dark:bg-[#1E1E1E] text-neutral-600 dark:text-[#A1A1AA] border-black/10 dark:border-[#A1A1AA]/20 hover:text-black dark:hover:text-[#F5F5F5] hover:bg-neutral-50 dark:hover:bg-white/5"
@@ -1060,7 +1058,7 @@ export function RentalRequests({
             >
               <span>{tab.label}</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                   isActive
                     ? "bg-white/20 dark:bg-black/20 text-white dark:text-[#050709]"
                     : tab.highlight
@@ -1077,8 +1075,8 @@ export function RentalRequests({
 
       {/* Requests List */}
       {error ? (
-        <div className="rounded-3xl border border-red-500/20 bg-red-500/5 dark:bg-red-500/10 p-8 sm:p-12 text-center space-y-4">
-          <div className="h-16 w-16 rounded-3xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto shadow-inner">
+        <div className="rounded-2xl border border-red-500/20 bg-red-500/5 dark:bg-red-500/10 p-8 sm:p-12 text-center space-y-4">
+          <div className="h-16 w-16 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto shadow-inner">
             <AlertTriangle className="h-8 w-8" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
@@ -1103,7 +1101,7 @@ export function RentalRequests({
                   }
                 }}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] font-bold text-xs shadow-md active:scale-98 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] font-bold text-xs shadow-md transition-colors cursor-pointer"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -1115,7 +1113,7 @@ export function RentalRequests({
               <button
                 type="button"
                 onClick={onBack}
-                className="px-4 py-2.5 rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1E1E1E] text-neutral-700 dark:text-[#F5F5F5] text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-white/5 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1E1E1E] text-neutral-700 dark:text-[#F5F5F5] text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-white/5 transition-colors cursor-pointer"
               >
                 Back to Home
               </button>
@@ -1127,7 +1125,7 @@ export function RentalRequests({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="rounded-3xl border border-black/10 dark:border-[#A1A1AA]/20 bg-white dark:bg-[#1E1E1E] p-5 shadow-xs space-y-3"
+              className="rounded-2xl border border-black/10 dark:border-[#A1A1AA]/20 bg-white dark:bg-[#1E1E1E] p-5 shadow-xs space-y-3"
             >
               <div className="flex items-center gap-4">
                 <div className="h-14 w-14 rounded-2xl bg-neutral-200 dark:bg-white/10 shrink-0" />
@@ -1141,8 +1139,8 @@ export function RentalRequests({
           ))}
         </div>
       ) : filteredRequests.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border p-12 text-center space-y-4 bg-card/50">
-          <div className="h-16 w-16 rounded-3xl bg-secondary text-muted-foreground flex items-center justify-center mx-auto shadow-inner">
+        <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-4 bg-card/50">
+          <div className="h-16 w-16 rounded-2xl bg-secondary text-muted-foreground flex items-center justify-center mx-auto shadow-inner">
             <Filter className="h-8 w-8" />
           </div>
           <div className="space-y-1">
@@ -1186,7 +1184,7 @@ export function RentalRequests({
               <div
                 key={req.id}
                 id={`rental-request-card-${req.id}`}
-                className={`rounded-3xl border transition-all ${
+                className={`rounded-2xl border transition-colors ${
                   isExpanded
                     ? "border-black/20 dark:border-[#A1A1AA]/35 bg-white dark:bg-[#1E1E1E] p-5 sm:p-7 space-y-6 shadow-sm"
                     : "border-black/10 dark:border-[#A1A1AA]/20 bg-white dark:bg-[#1E1E1E] p-4 sm:p-4.5 shadow-xs hover:border-black/20 dark:hover:border-[#A1A1AA]/30"
@@ -1273,7 +1271,7 @@ export function RentalRequests({
                           ? `Close details for booking ${req.id}`
                           : `View details for booking ${req.id}`
                       }
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                         isExpanded
                           ? "bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] border-transparent shadow-xs"
                           : "border-black/10 dark:border-[#A1A1AA]/30 bg-neutral-900/5 dark:bg-white/5 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-[#050709] text-neutral-900 dark:text-[#F5F5F5]"
@@ -1297,7 +1295,7 @@ export function RentalRequests({
                   >
                     {/* Close Details Top Bar */}
                     <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/5">
-                      <span className="text-xs font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider">
+                      <span className="text-xs font-bold text-neutral-500 dark:text-[#A1A1AA] ">
                         Booking Details & Operations
                       </span>
                       <button
@@ -1401,7 +1399,7 @@ export function RentalRequests({
                       {/* Column 1: Borrower Profile */}
                       <div className="p-4 rounded-2xl border border-black/5 dark:border-[#A1A1AA]/15 bg-neutral-50/50 dark:bg-[#1E1E1E]/50 space-y-3 shadow-xs">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider">
+                          <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA] ">
                             Verified Borrower
                           </span>
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
@@ -1459,13 +1457,13 @@ export function RentalRequests({
 
                       {/* Column 2: Schedule & Duration */}
                       <div className="p-4 rounded-2xl border border-black/5 dark:border-[#A1A1AA]/15 bg-neutral-50/50 dark:bg-[#1E1E1E]/50 space-y-3 shadow-xs">
-                        <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider block">
+                        <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA]  block">
                           Rental Schedule
                         </span>
 
                         <div className="space-y-1.5">
                           <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-black text-neutral-950 dark:text-[#F5F5F5] font-display">
+                            <span className="text-2xl font-semibold text-neutral-950 dark:text-[#F5F5F5] font-display">
                               {req.totalDays}
                             </span>
                             <span className="text-xs text-neutral-500 dark:text-[#A1A1AA] font-semibold">
@@ -1529,7 +1527,7 @@ export function RentalRequests({
 
                       {/* Column 3: Financial Settlement & Escrow */}
                       <div className="p-4 rounded-2xl border border-black/5 dark:border-[#A1A1AA]/15 bg-neutral-50/50 dark:bg-[#1E1E1E]/50 space-y-3 shadow-xs">
-                        <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider block">
+                        <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA]  block">
                           Financial Summary
                         </span>
 
@@ -1538,7 +1536,7 @@ export function RentalRequests({
                             <span className="text-xs text-neutral-500 dark:text-[#A1A1AA]">
                               Total Payout:
                             </span>
-                            <span className="text-2xl font-black text-neutral-950 dark:text-[#F5F5F5] font-display">
+                            <span className="text-2xl font-semibold text-neutral-950 dark:text-[#F5F5F5] font-display">
                               ₹{req.grossRental.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1581,7 +1579,7 @@ export function RentalRequests({
                                     Location Change Requested by Renter
                                   </span>
                                 </div>
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                   Approval Needed
                                 </span>
                               </div>
@@ -1633,7 +1631,7 @@ export function RentalRequests({
                                     handleApproveLocationChange(req.id)
                                   }
                                   disabled={approvingChangeId === req.id}
-                                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all active:scale-98"
+                                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
                                 >
                                   <CheckCircle2 className="h-4 w-4" />
                                   <span>
@@ -1667,11 +1665,11 @@ export function RentalRequests({
                             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/5 dark:border-white/5">
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider">
+                                  <span className="text-[10px] font-bold text-neutral-500 dark:text-[#A1A1AA] ">
                                     Booking & Fulfillment Location
                                   </span>
                                   <span
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide border ${
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border ${
                                       loc.method === "delivery"
                                         ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
                                         : loc.method === "pickup"
@@ -1703,7 +1701,7 @@ export function RentalRequests({
                                   href={loc.mapUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] hover:opacity-95 dark:hover:bg-white text-xs font-bold transition-all shadow-xs shrink-0"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] hover:opacity-95 dark:hover:bg-white text-xs font-bold transition-colors shadow-xs shrink-0"
                                 >
                                   <ExternalLink className="h-3.5 w-3.5" />
                                   <span>Open in Google Maps</span>
@@ -1883,7 +1881,7 @@ export function RentalRequests({
                               id={`btn-accept-booking-${req.id}`}
                               onClick={() => handleAcceptBooking(req)}
                               disabled={Boolean(decisionProcessingId)}
-                              className="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-md active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {decisionProcessingId === req.id &&
                               decisionActionType === "accept" ? (
@@ -1903,7 +1901,7 @@ export function RentalRequests({
                               id={`btn-decline-booking-${req.id}`}
                               onClick={() => handleOpenDeclineModal(req)}
                               disabled={Boolean(decisionProcessingId)}
-                              className="px-5 py-3 rounded-2xl border border-red-500/30 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="px-5 py-3 rounded-2xl border border-red-500/30 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {decisionProcessingId === req.id &&
                               decisionActionType === "reject" ? (
@@ -1929,7 +1927,7 @@ export function RentalRequests({
                                 handlePrepareProductForDelivery(req)
                               }
                               disabled={isPreparing}
-                              className="px-5 py-3 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                              className="px-5 py-3 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                             >
                               <PackageCheck className="h-4 w-4" />
                               <span>
@@ -1941,7 +1939,7 @@ export function RentalRequests({
 
                             <button
                               onClick={() => handleSendVendorPickupOtp(req.id)}
-                              className="px-5 py-3 rounded-2xl border border-black/10 dark:border-[#A1A1AA]/30 bg-transparent text-neutral-900 dark:text-[#F5F5F5] hover:bg-neutral-100 dark:hover:bg-white/5 font-bold text-xs shadow-sm active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                              className="px-5 py-3 rounded-2xl border border-black/10 dark:border-[#A1A1AA]/30 bg-transparent text-neutral-900 dark:text-[#F5F5F5] hover:bg-neutral-100 dark:hover:bg-white/5 font-bold text-xs shadow-sm cursor-pointer flex items-center justify-center gap-2"
                             >
                               <Truck className="h-4 w-4 text-[#A1A1AA]" />
                               <span>Verify Delivery Boy Pickup (OTP)</span>
@@ -1958,7 +1956,7 @@ export function RentalRequests({
                             <Link
                               to="/payernt/tracking/$id"
                               params={{ id: req.id }}
-                              className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                              className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md cursor-pointer flex items-center justify-center gap-2"
                             >
                               <Navigation className="h-4 w-4" />
                               <span>Track Delivery Boy</span>
@@ -2002,7 +2000,7 @@ export function RentalRequests({
                                   "Return marked as received. Ready for post-rental inspection.",
                                 );
                               }}
-                              className="w-full sm:w-auto px-6 py-3 rounded-2xl border border-black/10 dark:border-[#A1A1AA]/30 text-neutral-900 dark:text-[#F5F5F5] hover:bg-neutral-100 dark:hover:bg-white/5 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 active:scale-98 shadow-xs"
+                              className="w-full sm:w-auto px-6 py-3 rounded-2xl border border-black/10 dark:border-[#A1A1AA]/30 text-neutral-900 dark:text-[#F5F5F5] hover:bg-neutral-100 dark:hover:bg-white/5 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs"
                             >
                               <RotateCcw className="h-4 w-4 text-[#A1A1AA]" />
                               <span>
@@ -2022,7 +2020,7 @@ export function RentalRequests({
                                   `Inspection passed! ₹${req.grossRental.toLocaleString("en-IN")} credited to your User Wallet.`,
                                 );
                               }}
-                              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-lg active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-neutral-900 text-white dark:bg-[#F5F5F5] dark:text-[#050709] dark:hover:bg-white font-bold text-xs shadow-lg cursor-pointer flex items-center justify-center gap-2"
                             >
                               <ShieldCheck className="h-4 w-4" />
                               <span>
@@ -2058,7 +2056,7 @@ export function RentalRequests({
                                   onClick={() =>
                                     handleOpenCancellationModal(req)
                                   }
-                                  className="px-4 py-2.5 rounded-2xl border border-red-500/30 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer flex items-center gap-1.5 active:scale-98"
+                                  className="px-4 py-2.5 rounded-2xl border border-red-500/30 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer flex items-center gap-1.5"
                                   title="Cancel Accepted Booking"
                                 >
                                   <XCircle className="h-4 w-4" />
@@ -2160,7 +2158,7 @@ export function RentalRequests({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-md rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-2xl text-center z-10"
+              className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-2xl text-center z-10"
             >
               <div className="flex justify-between items-start">
                 <div className="h-12 w-12 rounded-2xl bg-secondary text-foreground border border-border flex items-center justify-center shadow-xs">
@@ -2169,14 +2167,14 @@ export function RentalRequests({
                 <button
                   type="button"
                   onClick={() => setVendorPinModal(null)}
-                  className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all cursor-pointer"
+                  className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="space-y-1.5 text-left">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border text-[10px] font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border text-[10px] font-bold ">
                   <Lock className="h-3 w-3" />
                   <span>Private Vendor Security PIN</span>
                 </div>
@@ -2218,7 +2216,7 @@ export function RentalRequests({
               <button
                 type="button"
                 onClick={() => setVendorPinModal(null)}
-                className="w-full py-3 px-4 rounded-2xl bg-[#F5F5F5] text-[#050709] text-xs font-bold shadow-md hover:bg-white transition-all cursor-pointer"
+                className="w-full py-3 px-4 rounded-2xl bg-[#F5F5F5] text-[#050709] text-xs font-bold shadow-md hover:bg-white transition-colors cursor-pointer"
               >
                 Acknowledge & Close
               </button>
@@ -2246,7 +2244,7 @@ export function RentalRequests({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-md rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-2xl text-center z-10"
+              className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-2xl text-center z-10"
             >
               <div className="flex justify-between items-start">
                 <div className="h-12 w-12 rounded-2xl bg-secondary text-foreground border border-border flex items-center justify-center shadow-xs">
@@ -2255,14 +2253,14 @@ export function RentalRequests({
                 <button
                   type="button"
                   onClick={() => setDeliveryBoyOtpModal(null)}
-                  className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all cursor-pointer"
+                  className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="space-y-1.5 text-left">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border text-[10px] font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border text-[10px] font-bold ">
                   <ShieldCheck className="h-3 w-3" />
                   <span>Pickup Handover Verification</span>
                 </div>
@@ -2290,7 +2288,7 @@ export function RentalRequests({
                     );
                   }}
                   placeholder="Enter 6-Digit OTP"
-                  className="w-full text-center font-mono text-2xl font-black rounded-2xl border border-white/20 bg-[#050709] text-[#F5F5F5] py-3 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white transition-all shadow-inner tracking-widest placeholder:text-muted-foreground/40 placeholder:tracking-normal placeholder:font-sans placeholder:text-base placeholder:font-normal"
+                  className="w-full text-center font-mono text-2xl font-semibold rounded-2xl border border-white/20 bg-[#050709] text-[#F5F5F5] py-3 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white transition-colors shadow-inner tracking-widest placeholder:text-muted-foreground/40 placeholder:tracking-normal placeholder:font-sans placeholder:text-base placeholder:font-normal"
                 />
 
                 {deliveryBoyOtpModal.error && (
@@ -2305,7 +2303,7 @@ export function RentalRequests({
                 <button
                   type="button"
                   onClick={() => setDeliveryBoyOtpModal(null)}
-                  className="flex-1 py-3 px-4 rounded-2xl border border-border bg-[#10151B] hover:bg-secondary text-[#A1A1AA] hover:text-[#F5F5F5] text-xs font-bold transition-all cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-2xl border border-border bg-[#10151B] hover:bg-secondary text-[#A1A1AA] hover:text-[#F5F5F5] text-xs font-bold transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2316,7 +2314,7 @@ export function RentalRequests({
                     deliveryBoyOtpModal.otp.length < 4 ||
                     deliveryBoyOtpModal.isSubmitting
                   }
-                  className="flex-1 py-3 px-4 rounded-2xl bg-[#F5F5F5] text-[#050709] text-xs font-bold shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                  className="flex-1 py-3 px-4 rounded-2xl bg-[#F5F5F5] text-[#050709] text-xs font-bold shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   {deliveryBoyOtpModal.isSubmitting ? (
                     <>
@@ -2355,7 +2353,7 @@ export function RentalRequests({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-md rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-2xl text-center z-10"
+              className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-2xl text-center z-10"
             >
               <div className="flex justify-between items-start">
                 <div className="h-12 w-12 rounded-2xl bg-secondary text-foreground border border-border flex items-center justify-center shadow-xs">
@@ -2364,14 +2362,14 @@ export function RentalRequests({
                 <button
                   type="button"
                   onClick={() => setHandoverReq(null)}
-                  className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all cursor-pointer"
+                  className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="space-y-1.5 text-left">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border text-[10px] font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border text-[10px] font-bold ">
                   <ShieldCheck className="h-3 w-3" />
                   <span>Handover Security Clearance</span>
                 </div>
@@ -2408,7 +2406,7 @@ export function RentalRequests({
                     <label className="text-xs font-bold text-foreground block">
                       Enter Borrower's 4-Digit Renter PIN *
                     </label>
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary border border-border">
+                    <span className="text-[10px] font-semibold text-muted-foreground  px-2 py-0.5 rounded-full bg-secondary border border-border">
                       Renter PIN
                     </span>
                   </div>
@@ -2439,7 +2437,7 @@ export function RentalRequests({
                         handleRenterPinChange(idx, e.target.value)
                       }
                       onKeyDown={(e) => handleRenterPinKeyDown(idx, e)}
-                      className="w-12 h-14 text-center font-mono text-2xl font-black rounded-2xl border border-white/20 bg-[#050709] text-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white transition-all shadow-inner"
+                      className="w-12 h-14 text-center font-mono text-2xl font-semibold rounded-2xl border border-white/20 bg-[#050709] text-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white transition-colors shadow-inner"
                     />
                   ))}
                 </div>
@@ -2457,7 +2455,7 @@ export function RentalRequests({
                 <button
                   type="button"
                   onClick={() => setHandoverReq(null)}
-                  className="flex-1 py-3 px-4 rounded-2xl border border-border bg-[#10151B] hover:bg-secondary text-[#A1A1AA] hover:text-[#F5F5F5] text-xs font-bold transition-all cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-2xl border border-border bg-[#10151B] hover:bg-secondary text-[#A1A1AA] hover:text-[#F5F5F5] text-xs font-bold transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2467,7 +2465,7 @@ export function RentalRequests({
                   disabled={
                     enteredRenterPin.join("").length !== 4 || isVerifying
                   }
-                  className="flex-1 py-3 px-4 rounded-2xl bg-[#F5F5F5] text-[#050709] text-xs font-bold shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                  className="flex-1 py-3 px-4 rounded-2xl bg-[#F5F5F5] text-[#050709] text-xs font-bold shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isVerifying ? (
                     <>
@@ -2509,7 +2507,7 @@ export function RentalRequests({
               initial={{ scale: 0.95, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 15 }}
-              className="relative w-full max-w-lg rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 shadow-2xl space-y-5 z-10"
+              className="relative w-full max-w-lg rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-6 shadow-2xl space-y-5 z-10"
             >
               <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
                 <div className="flex items-center gap-2.5">
@@ -2517,7 +2515,7 @@ export function RentalRequests({
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-base text-neutral-950 dark:text-[#F5F5F5]">
+                    <h3 className="font-semibold text-base text-neutral-950 dark:text-[#F5F5F5]">
                       Cancel Booking
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-[#A1A1AA]">
@@ -2559,7 +2557,7 @@ export function RentalRequests({
                         error: null,
                       }))
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-black/10 dark:border-white/15 bg-neutral-50 dark:bg-[#1E1E1E] text-xs font-semibold text-neutral-950 dark:text-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-black/10 dark:border-white/15 bg-neutral-50 dark:bg-[#1E1E1E] text-xs font-semibold text-neutral-950 dark:text-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-colors cursor-pointer"
                   >
                     {CANCELLATION_REASONS.map((r) => (
                       <option key={r.code} value={r.code}>
@@ -2602,7 +2600,7 @@ export function RentalRequests({
                         error: null,
                       }))
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-black/10 dark:border-white/15 bg-neutral-50 dark:bg-[#1E1E1E] text-xs text-neutral-950 dark:text-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all placeholder:text-neutral-400"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-black/10 dark:border-white/15 bg-neutral-50 dark:bg-[#1E1E1E] text-xs text-neutral-950 dark:text-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-colors placeholder:text-neutral-400"
                   />
                 </div>
 
@@ -2638,7 +2636,7 @@ export function RentalRequests({
                   onClick={() =>
                     setCancellationModal((prev) => ({ ...prev, isOpen: false }))
                   }
-                  className="flex-1 py-3 px-4 rounded-xl border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-700 dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-white/5 transition-all cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-xl border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-700 dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   Keep Booking
                 </button>
@@ -2650,7 +2648,7 @@ export function RentalRequests({
                       cancellationModal.feedback.trim().length < 5)
                   }
                   onClick={handleConfirmCancellation}
-                  className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {cancellationModal.submitting ? (
                     <>
@@ -2683,7 +2681,7 @@ export function RentalRequests({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-[#A1A1AA]/20 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-5"
+              className="bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-[#A1A1AA]/20 rounded-2xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-5"
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-3">
@@ -2778,7 +2776,7 @@ export function RentalRequests({
                   type="button"
                   disabled={Boolean(decisionProcessingId)}
                   onClick={() => setDeclineModalBooking(null)}
-                  className="flex-1 py-3 px-4 rounded-xl border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-700 dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-white/5 transition-all cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-xl border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-700 dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   Keep Booking
                 </button>
@@ -2787,7 +2785,7 @@ export function RentalRequests({
                   id="btn-confirm-decline-booking"
                   disabled={Boolean(decisionProcessingId)}
                   onClick={handleConfirmDecline}
-                  className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {decisionProcessingId ? (
                     <>

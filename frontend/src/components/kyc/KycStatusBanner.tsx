@@ -159,7 +159,7 @@ export function KycStatusBanner({ role, className = "" }: KycStatusBannerProps) 
         <button
           type="button"
           onClick={handleAction}
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0"
         >
           <ArrowRight className="h-3.5 w-3.5 shrink-0" />
           <span>View Status</span>
@@ -195,7 +195,7 @@ export function KycStatusBanner({ role, className = "" }: KycStatusBannerProps) 
         <button
           type="button"
           onClick={handleAction}
-          className="self-end sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+          className="self-end sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] shadow-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap"
         >
           <span>Review & Resubmit</span>
           <ArrowRight className="h-3 w-3 shrink-0" />
@@ -229,7 +229,7 @@ export function KycStatusBanner({ role, className = "" }: KycStatusBannerProps) 
         <button
           type="button"
           onClick={handleAction}
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0"
         >
           <ArrowRight className="h-3.5 w-3.5 shrink-0" />
           <span>Update Information</span>
@@ -264,7 +264,7 @@ export function KycStatusBanner({ role, className = "" }: KycStatusBannerProps) 
       <button
         type="button"
         onClick={handleAction}
-        className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+        className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0"
       >
         <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         <span>Complete KYC</span>

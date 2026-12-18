@@ -96,7 +96,7 @@ export function ShareProductModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 shadow-2xl p-6 space-y-5"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 shadow-2xl p-6 space-y-5"
           >
             {/* Header */}
             <div className="flex items-center justify-between">
@@ -149,7 +149,7 @@ export function ShareProductModal({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-bold shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-bold shadow-md hover:opacity-90 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   {copied ? (
                     <>
@@ -174,7 +174,7 @@ export function ShareProductModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-5 py-2 rounded-xl text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
               >
                 Done
               </button>

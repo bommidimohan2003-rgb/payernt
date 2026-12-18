@@ -46,7 +46,7 @@ export function ChatInput({
       onSubmit={handleSubmit}
       className="p-3 sm:p-3.5 bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-md border-t border-neutral-200/70 dark:border-white/10 shrink-0"
     >
-      <div className="relative flex items-center rounded-2xl bg-neutral-100/90 dark:bg-[#1D2026] border border-neutral-200/80 dark:border-white/10 focus-within:border-neutral-950 dark:focus-within:border-white/30 focus-within:bg-white dark:focus-within:bg-[#22252C] focus-within:ring-2 focus-within:ring-neutral-950/6 dark:focus-within:ring-white/10 transition-all p-1">
+      <div className="relative flex items-center rounded-2xl bg-neutral-100/90 dark:bg-[#1D2026] border border-neutral-200/80 dark:border-white/10 focus-within:border-neutral-950 dark:focus-within:border-white/30 focus-within:bg-white dark:focus-within:bg-[#22252C] focus-within:ring-2 focus-within:ring-neutral-950/6 dark:focus-within:ring-white/10 transition-colors p-1">
         <input
           ref={inputRef}
           type="text"
@@ -63,9 +63,9 @@ export function ChatInput({
         <button
           type="submit"
           disabled={!canSend}
-          className={`shrink-0 h-8 w-8 rounded-xl flex items-center justify-center transition-all ${
+          className={`shrink-0 h-8 w-8 rounded-xl flex items-center justify-center transition-colors ${
             canSend
-              ? "bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 hover:opacity-90 active:scale-95 cursor-pointer shadow-xs"
+              ? "bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 hover:opacity-90 cursor-pointer shadow-xs"
               : "bg-neutral-200 dark:bg-white/10 text-neutral-400 dark:text-white/30 cursor-not-allowed"
           }`}
           aria-label="Send message"

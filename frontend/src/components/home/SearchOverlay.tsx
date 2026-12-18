@@ -270,7 +270,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
       {/* Popup Modal Dialog */}
       <div
         ref={dialogRef}
-        className="relative w-full max-w-2xl sm:max-w-3xl flex flex-col max-h-[84vh] rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-700/80 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-2xl sm:max-w-3xl flex flex-col max-h-[84vh] rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-700/80 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
       >
         {/* Top Search Bar */}
         <div className="border-b border-neutral-200 dark:border-neutral-700/80 px-4 sm:px-5 py-3.5 bg-neutral-50/50 dark:bg-[#1E1E1E]">

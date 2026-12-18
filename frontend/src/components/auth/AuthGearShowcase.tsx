@@ -24,7 +24,7 @@ export function AuthGearShowcase({
       {/* Main Branding Section: Floating Camera at top + [p] Payent Badge + Headline + Subtitle */}
       <div className="relative pt-0 pb-1 z-10">
         {/* Smooth Hand-drawn Camera Sketch positioned directly above the branding */}
-        <div className="w-24 sm:w-36 lg:w-44 ml-6 sm:ml-16 lg:ml-20 mb-1 pointer-events-none select-none transition-transform duration-300 hover:scale-105">
+        <div className="w-24 sm:w-36 lg:w-44 ml-6 sm:ml-16 lg:ml-20 mb-1 pointer-events-none select-none transition-transform duration-300 ">
           <img
             src="/illustrations/auth/camera-light.webp"
             srcSet="/illustrations/auth/camera-light.webp 1x, /illustrations/auth/camera-light@2x.webp 2x"
@@ -49,19 +49,19 @@ export function AuthGearShowcase({
           className="inline-flex items-center gap-2.5 mb-2 group cursor-pointer focus:outline-none w-fit"
           aria-label="Payent Brand"
         >
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-[10px] bg-black text-white shadow-sm ring-1 ring-black/10 dark:ring-white/20 transition-transform group-hover:scale-105 shrink-0">
-            <span className="font-display font-black text-xl sm:text-2xl leading-none select-none lowercase">
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-[10px] bg-black text-white shadow-sm ring-1 ring-black/10 dark:ring-white/20 transition-transform  shrink-0">
+            <span className="font-display font-semibold text-xl sm:text-2xl leading-none select-none lowercase">
               p
             </span>
           </div>
-          <span className="font-display font-black tracking-tight text-2xl sm:text-3xl text-foreground leading-none">
+          <span className="font-display font-semibold tracking-tight text-2xl sm:text-3xl text-foreground leading-none">
             {badgeLabel}
           </span>
         </Link>
 
         {/* Headline */}
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-black text-foreground tracking-tight font-display leading-[1.12]">
+          <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-semibold text-foreground tracking-tight font-display leading-[1.12]">
             {title}
           </h1>
           <p className="text-[12px] sm:text-[13px] text-neutral-500 dark:text-neutral-400 font-normal leading-normal max-w-md pt-0.5">
@@ -73,7 +73,7 @@ export function AuthGearShowcase({
       {/* Bottom Gear Section: Smooth Laptop at bottom-left, Smooth Tripod at bottom-right */}
       <div className="relative flex items-end justify-between gap-3 sm:gap-4 pt-3 sm:pt-6 z-10">
         {/* Laptop Illustration */}
-        <div className="w-32 sm:w-48 lg:w-56 pointer-events-none select-none -ml-1 sm:-ml-3 transition-transform duration-300 hover:scale-105 shrink-0">
+        <div className="w-32 sm:w-48 lg:w-56 pointer-events-none select-none -ml-1 sm:-ml-3 transition-transform duration-300  shrink-0">
           <img
             src="/illustrations/auth/laptop-light.webp"
             srcSet="/illustrations/auth/laptop-light.webp 1x, /illustrations/auth/laptop-light@2x.webp 2x"
@@ -93,7 +93,7 @@ export function AuthGearShowcase({
         </div>
 
         {/* Tripod Illustration */}
-        <div className="w-24 sm:w-34 lg:w-40 pointer-events-none select-none -mr-1 sm:mr-0 transition-transform duration-300 hover:scale-105 shrink-0">
+        <div className="w-24 sm:w-34 lg:w-40 pointer-events-none select-none -mr-1 sm:mr-0 transition-transform duration-300  shrink-0">
           <img
             src="/illustrations/auth/tripod-light.webp"
             srcSet="/illustrations/auth/tripod-light.webp 1x, /illustrations/auth/tripod-light@2x.webp 2x"

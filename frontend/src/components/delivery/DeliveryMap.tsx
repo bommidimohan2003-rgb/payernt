@@ -537,7 +537,7 @@ export function DeliveryMap({
           type="button"
           onClick={handleCenterOnDriver}
           title={autoFollow ? "Auto-Tracking Active" : "Resume Auto-Tracking"}
-          className={`p-2.5 rounded-xl border shadow-md backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1.5 ${
+          className={`p-2.5 rounded-xl border shadow-md backdrop-blur-md transition-colors  cursor-pointer flex items-center gap-1.5 ${
             autoFollow
               ? "bg-emerald-500 text-white border-emerald-400"
               : "bg-card/90 hover:bg-card border-border text-foreground"
@@ -549,7 +549,7 @@ export function DeliveryMap({
           type="button"
           onClick={handleFitAll}
           title="View Full Route"
-          className="p-2.5 rounded-xl bg-card/90 hover:bg-card border border-border text-foreground shadow-md backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          className="p-2.5 rounded-xl bg-card/90 hover:bg-card border border-border text-foreground shadow-md backdrop-blur-md transition-colors  cursor-pointer"
         >
           <Maximize2 className="h-4 w-4 text-primary" />
         </button>
@@ -563,7 +563,7 @@ export function DeliveryMap({
             <span className="text-muted-foreground font-medium">Start</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block"></span>
             <span className="text-foreground font-medium">Live Bike</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -576,7 +576,7 @@ export function DeliveryMap({
           <div className="bg-card/90 backdrop-blur-md border border-border rounded-xl px-3 py-1.5 text-xs flex items-center gap-2 shadow-sm w-fit">
             {currentLat == null || currentLng == null ? (
               <span className="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400">
-                <Radio className="h-3 w-3 animate-pulse" />
+                <Radio className="h-3 w-3" />
                 Waiting for Courier GPS
               </span>
             ) : (
@@ -599,19 +599,19 @@ export function DeliveryMap({
       {routeStats && (
         <div className="absolute bottom-4 left-4 z-[400] bg-card/95 backdrop-blur-md border border-border rounded-2xl px-4 py-2.5 shadow-lg flex items-center gap-4">
           <div>
-            <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
+            <span className="text-[10px]  font-semibold text-muted-foreground block">
               Real Distance
             </span>
-            <span className="text-base font-extrabold text-foreground">
+            <span className="text-base font-semibold text-foreground">
               {routeStats.distanceKm} km
             </span>
           </div>
           <div className="h-7 w-px bg-border" />
           <div>
-            <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
+            <span className="text-[10px]  font-semibold text-muted-foreground block">
               OSRM ETA
             </span>
-            <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+            <span className="text-base font-semibold text-emerald-600 dark:text-emerald-400">
               {routeStats.durationMin} min
             </span>
           </div>

@@ -84,7 +84,7 @@ export function TrustStrip() {
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={() => setIsPaused(true)}
           onTouchEnd={() => setIsPaused(false)}
-          className="relative w-full h-[120px] sm:h-[135px] md:h-[150px] rounded-2xl sm:rounded-3xl border border-black/10 dark:border-white/15 overflow-hidden shadow-md dark:shadow-xl bg-[#09111C]"
+          className="relative w-full h-[120px] sm:h-[135px] md:h-[150px] rounded-2xl sm:rounded-2xl border border-black/10 dark:border-white/15 overflow-hidden shadow-md dark:shadow-xl bg-[#09111C]"
         >
           {/* Animated Sliding Full-Width Card */}
           <AnimatePresence initial={false} mode="popLayout">
@@ -110,7 +110,7 @@ export function TrustStrip() {
 
               {/* Clean Typography Only: Title & Subtitle */}
               <div className="relative z-10 max-w-2xl">
-                <h3 className="text-base sm:text-xl md:text-2xl font-black text-white tracking-tight leading-tight">
+                <h3 className="text-base sm:text-xl md:text-2xl font-semibold text-white tracking-tight leading-tight">
                   {currentItem.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-300 font-medium mt-1 leading-snug">

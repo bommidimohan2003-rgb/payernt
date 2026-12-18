@@ -482,7 +482,7 @@ export function RegisterForm() {
           <div className="flex items-center gap-2.5 min-w-0 text-left">
             <Mail className="h-4 w-4 text-primary shrink-0" />
             <div className="min-w-0">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Code sent to</p>
+              <p className="text-[10px] text-muted-foreground  font-semibold">Code sent to</p>
               <p className="text-xs font-bold text-foreground truncate">{pendingData?.email}</p>
             </div>
           </div>
@@ -530,7 +530,7 @@ export function RegisterForm() {
                 onKeyDown={(e) => handleKeyDown(i, e)}
                 disabled={isVerifyingOtp}
                 aria-label={`Digit ${i + 1} of verification code`}
-                className={`h-12 w-11 sm:h-14 sm:w-12 text-center text-xl sm:text-2xl font-mono font-extrabold rounded-xl border bg-card text-foreground transition-all focus:outline-none focus:ring-2 disabled:opacity-50 ${
+                className={`h-12 w-11 sm:h-14 sm:w-12 text-center text-xl sm:text-2xl font-mono font-semibold rounded-xl border bg-card text-foreground transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 ${
                   otpError
                     ? "border-destructive/60 focus:border-destructive focus:ring-destructive/20"
                     : "border-border/80 focus:border-primary focus:ring-primary/20"
@@ -553,7 +553,7 @@ export function RegisterForm() {
           onClick={() => handleVerifyOtp()}
           disabled={isVerifyingOtp || otpDigits.join("").length < 6}
           loading={isVerifyingOtp}
-          className="w-full font-extrabold h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full font-semibold h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer"
         >
           {isVerifyingOtp ? (
             <div className="flex items-center gap-2">
@@ -773,7 +773,7 @@ export function RegisterForm() {
       {/* Primary Action Button: Get Verification Code */}
       <Button
         type="submit"
-        className="w-full font-extrabold h-10 sm:h-10.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer mt-1.5"
+        className="w-full font-semibold h-10 sm:h-10.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer mt-1.5"
         loading={isSubmitting}
         isError={Boolean(error) || validationFailed}
         disabled={isSubmitting}

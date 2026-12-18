@@ -1321,6 +1321,19 @@ def _normalize_payernt_product_dict(row: Dict[str, Any], include_pin: bool = Fal
     clean["pricePerDay"] = daily
     clean["half_day_rate"] = int(half_day)
     clean["halfDayRate"] = int(half_day)
+
+    # Parse JSON specifications into structured specs dict
+    if not isinstance(clean.get("specs"), dict):
+        raw_spec = clean.get("specifications")
+        if isinstance(raw_spec, dict):
+            clean["specs"] = raw_spec
+        elif isinstance(raw_spec, str) and raw_spec.strip().startswith("{"):
+            try:
+                parsed_spec = json.loads(raw_spec)
+                if isinstance(parsed_spec, dict):
+                    clean["specs"] = parsed_spec
+            except Exception:
+                pass
     clean["buffer_minutes"] = int(clean.get("buffer_minutes") if clean.get("buffer_minutes") is not None else 60)
     clean["bufferMinutes"] = clean["buffer_minutes"]
 

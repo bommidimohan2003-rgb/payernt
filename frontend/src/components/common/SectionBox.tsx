@@ -54,7 +54,7 @@ export const SectionBox = forwardRef<HTMLDivElement, SectionBoxProps>(
       <div
         ref={ref}
         className={cn(
-          "group relative rounded-2xl border transition-all text-left",
+          "group relative rounded-2xl border transition-colors text-left",
           variantStyles[variant],
           title ? "pt-5 sm:pt-6 p-4 sm:p-5" : "p-4 sm:p-5",
           className,

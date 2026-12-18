@@ -115,7 +115,7 @@ export function RefundPolicy() {
 
         {/* Core Principles Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 mb-8 sm:mb-10">
-          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 space-y-2">
             <div className="h-8 w-8 rounded-xl bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-900 dark:text-white">
               <ShieldCheck className="h-4 w-4" />
             </div>
@@ -125,7 +125,7 @@ export function RefundPolicy() {
             </p>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 space-y-2">
             <div className="h-8 w-8 rounded-xl bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-900 dark:text-white">
               <Clock className="h-4 w-4" />
             </div>
@@ -135,7 +135,7 @@ export function RefundPolicy() {
             </p>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 space-y-2">
             <div className="h-8 w-8 rounded-xl bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-900 dark:text-white">
               <FileCheck className="h-4 w-4" />
             </div>
@@ -147,7 +147,7 @@ export function RefundPolicy() {
         </div>
 
         {/* Policy Body */}
-        <div className="bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 sm:space-y-10 text-xs md:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal">
+        <div className="bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-2xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 sm:space-y-10 text-xs md:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal">
           {/* Section 1 */}
           <section className="space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">

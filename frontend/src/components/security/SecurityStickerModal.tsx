@@ -70,7 +70,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
       <div
-        className="w-full max-w-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6 my-auto"
+        className="w-full max-w-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6 my-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sticker-modal-title"
@@ -105,7 +105,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveView("sticker")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
               activeView === "sticker"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -116,7 +116,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveView("chassis_guide")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
               activeView === "chassis_guide"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -130,7 +130,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
         {/* Tab 1: Physical Sticker Preview */}
         {activeView === "sticker" && (
           <div className="space-y-6">
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 p-6 rounded-3xl bg-neutral-50 dark:bg-black/40 border border-neutral-200 dark:border-white/10">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6 p-6 rounded-2xl bg-neutral-50 dark:bg-black/40 border border-neutral-200 dark:border-white/10">
               {/* Sticker Printable Card */}
               <div
                 ref={printableRef}
@@ -143,7 +143,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
                 {/* Header branding */}
                 <div className="w-full flex items-center justify-between border-b-2 border-black pb-1.5 mb-2.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-extrabold tracking-tighter text-sm text-black">paYent</span>
+                    <span className="font-semibold tracking-tighter text-sm text-black">paYent</span>
                     <span className="text-[9px] font-bold uppercase bg-black text-white px-1.5 py-0.5 rounded tracking-wider">
                       SECURE DEVICE
                     </span>
@@ -194,17 +194,17 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
 
                 {/* Security ID Badge */}
                 <div className="w-full mt-2 py-1 px-2 bg-neutral-100 border border-neutral-400 rounded-lg">
-                  <div className="text-[8px] font-bold uppercase tracking-widest text-neutral-600">
+                  <div className="text-[8px] font-bold  text-neutral-600">
                     Security Identifier
                   </div>
-                  <div className="text-xs font-mono font-extrabold tracking-wider text-black">
+                  <div className="text-xs font-mono font-semibold tracking-wider text-black">
                     {device.securityId}
                   </div>
                 </div>
 
                 {/* Verification CTA and Tamper Warning */}
                 <div className="w-full mt-2.5 pt-2 border-t border-dashed border-neutral-400 space-y-1">
-                  <div className="text-[9px] font-black tracking-wider uppercase text-black">
+                  <div className="text-[9px] font-semibold tracking-wider uppercase text-black">
                     SCAN TO VERIFY &bull; PROTECTED DEVICE
                   </div>
                   <div className="text-[7.5px] font-bold uppercase text-red-600 tracking-wider">
@@ -256,7 +256,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
         {/* Tab 2: Laptop Screw Placement Guide (Requirement 11 & Step 6) */}
         {activeView === "chassis_guide" && (
           <div className="space-y-5">
-            <div className="flex flex-col md:flex-row items-center gap-6 p-6 rounded-3xl bg-neutral-50 dark:bg-black/40 border border-neutral-200 dark:border-white/10">
+            <div className="flex flex-col md:flex-row items-center gap-6 p-6 rounded-2xl bg-neutral-50 dark:bg-black/40 border border-neutral-200 dark:border-white/10">
               {/* Interactive Laptop Bottom Panel Illustration */}
               <div className="relative w-full max-w-sm aspect-[16/10] bg-neutral-200 dark:bg-[#1E1E1E] rounded-2xl border-2 border-neutral-300 dark:border-white/15 p-4 flex flex-col justify-between shadow-inner">
                 {/* Rubber feet indicators */}
@@ -294,7 +294,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedScrewPosition("left")}
-                  className={`absolute bottom-6 left-8 p-1 rounded-xl transition-all cursor-pointer ${
+                  className={`absolute bottom-6 left-8 p-1 rounded-xl transition-colors cursor-pointer ${
                     selectedScrewPosition === "left"
                       ? "ring-2 ring-sky-500 bg-sky-500/20"
                       : "hover:bg-neutral-300 dark:hover:bg-neutral-800"
@@ -314,13 +314,13 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedScrewPosition("center")}
-                  className={`absolute bottom-5 left-1/2 -translate-x-1/2 p-1 rounded-xl transition-all cursor-pointer ${
+                  className={`absolute bottom-5 left-1/2 -translate-x-1/2 p-1 rounded-xl transition-colors cursor-pointer ${
                     selectedScrewPosition === "center"
                       ? "ring-2 ring-emerald-500 bg-emerald-500/20"
                       : "hover:bg-neutral-300 dark:hover:bg-neutral-800"
                   }`}
                 >
-                  <div className="h-5 w-5 rounded-full border-2 border-emerald-500 bg-emerald-400/30 flex items-center justify-center shadow-lg animate-pulse">
+                  <div className="h-5 w-5 rounded-full border-2 border-emerald-500 bg-emerald-400/30 flex items-center justify-center shadow-lg">
                     <div className="w-3 h-0.5 bg-emerald-600 dark:bg-emerald-300" />
                   </div>
                   {selectedScrewPosition === "center" && (
@@ -334,7 +334,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedScrewPosition("right")}
-                  className={`absolute bottom-6 right-8 p-1 rounded-xl transition-all cursor-pointer ${
+                  className={`absolute bottom-6 right-8 p-1 rounded-xl transition-colors cursor-pointer ${
                     selectedScrewPosition === "right"
                       ? "ring-2 ring-sky-500 bg-sky-500/20"
                       : "hover:bg-neutral-300 dark:hover:bg-neutral-800"
@@ -352,7 +352,7 @@ export const SecurityStickerModal: React.FC<SecurityStickerModalProps> = ({
 
                 {/* Sticker Representation on the Selected Screw */}
                 <div
-                  className={`absolute border-2 border-sky-500 bg-white/90 dark:bg-black/90 p-1.5 rounded-md shadow-md transition-all duration-300 flex items-center gap-1.5 ${
+                  className={`absolute border-2 border-sky-500 bg-white/90 dark:bg-black/90 p-1.5 rounded-md shadow-md transition-colors duration-300 flex items-center gap-1.5 ${
                     selectedScrewPosition === "center"
                       ? "bottom-12 left-1/2 -translate-x-1/2 w-32"
                       : selectedScrewPosition === "left"

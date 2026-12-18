@@ -18,7 +18,7 @@ export function HeroContent({
       className={`flex flex-col z-20 max-w-[540px] xl:max-w-[580px] select-none ${className}`}
     >
       {/* Main Heading: Bold sans-serif, black text, tight tracking, single line on desktop */}
-      <h1 className="font-display font-extrabold text-[32px] sm:text-[38px] md:text-[40px] lg:text-[44px] xl:text-[48px] text-[#0a0a0a] tracking-tight leading-tight mb-4 sm:mb-5 whitespace-nowrap">
+      <h1 className="font-display font-semibold text-[32px] sm:text-[38px] md:text-[40px] lg:text-[44px] xl:text-[48px] text-[#0a0a0a] tracking-tight leading-tight mb-4 sm:mb-5 whitespace-nowrap">
         Rent Professional Tech.
       </h1>
 

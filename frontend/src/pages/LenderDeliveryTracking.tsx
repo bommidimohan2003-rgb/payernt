@@ -535,7 +535,7 @@ export default function LenderDeliveryTracking() {
 
         <div className="flex items-center gap-3">
           <span className="text-xs px-3 py-1.5 rounded-full font-semibold border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 flex items-center gap-1.5">
-            <Radio className="h-3 w-3 animate-pulse" />
+            <Radio className="h-3 w-3" />
             {formatStatus(delivery.status)}
           </span>
 
@@ -608,11 +608,11 @@ export default function LenderDeliveryTracking() {
                       className="flex flex-col items-center text-center gap-1.5"
                     >
                       <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                           isDone
                             ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
                             : isCurrent
-                              ? "bg-primary text-primary-foreground border-2 border-primary animate-pulse"
+                              ? "bg-primary text-primary-foreground border-2 border-primary"
                               : "bg-secondary text-muted-foreground border border-border"
                         }`}
                       >
@@ -639,7 +639,7 @@ export default function LenderDeliveryTracking() {
             {/* ETA Card */}
             <div className="card-premium p-5 space-y-3 bg-gradient-to-br from-card to-secondary/30">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                <span className="text-[10px]  font-semibold text-muted-foreground">
                   {isPickupLeg
                     ? "Rider Arrival at Pickup (OSRM)"
                     : "Transit to Renter (OSRM)"}
@@ -656,7 +656,7 @@ export default function LenderDeliveryTracking() {
                 )}
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold tracking-tight text-foreground font-display">
+                <span className="text-3xl font-semibold tracking-tight text-foreground font-display">
                   {isDelivered
                     ? "Delivered"
                     : etaMinutes != null && etaMinutes > 0
@@ -684,7 +684,7 @@ export default function LenderDeliveryTracking() {
             {/* Assigned Delivery Boy Card */}
             <div className="card-premium p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5">
+                <span className="text-[10px]  font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Bike className="h-3.5 w-3.5 text-emerald-500" />
                   Assigned Delivery Partner
                 </span>
@@ -802,7 +802,7 @@ export default function LenderDeliveryTracking() {
               </div>
 
               <div className="pt-2 border-t border-border space-y-1.5">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
+                <span className="text-[10px]  font-semibold text-muted-foreground block">
                   Renter Information
                 </span>
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground">

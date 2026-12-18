@@ -106,7 +106,7 @@ export interface CategoryConfig {
   descPlaceholder: string;
 }
 
-const CATEGORIES: CategoryConfig[] = [
+export const CATEGORIES: CategoryConfig[] = [
   {
     id: "cameras",
     label: "Cameras & Optics",
@@ -1679,16 +1679,16 @@ export function ListProductWizard({
   // SUCCESS SCREEN
   if (isSubmittedSuccess && createdProduct) {
     return (
-      <div className="max-w-2xl mx-auto rounded-3xl border border-emerald-500/30 bg-card p-8 sm:p-12 text-center space-y-6 shadow-xl animate-in zoom-in-95 duration-200">
+      <div className="max-w-2xl mx-auto rounded-2xl border border-emerald-500/30 bg-card p-8 sm:p-12 text-center space-y-6 shadow-xl animate-in zoom-in-95 duration-200">
         <div className="h-16 w-16 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-md">
           <CheckCircle2 className="h-9 w-9" />
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+          <span className="text-[11px] font-semibold  text-emerald-600 dark:text-emerald-400">
             Listing Submitted Successfully
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground font-display">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-foreground font-display">
             Under Admin Review
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
@@ -1709,7 +1709,7 @@ export function ListProductWizard({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 flex items-center gap-1 w-fit">
+            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400  bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 flex items-center gap-1 w-fit">
               <Clock className="h-3 w-3" /> PENDING ADMIN APPROVAL
             </span>
             <h4 className="font-bold text-xs text-foreground truncate mt-1">{createdProduct.title}</h4>
@@ -1722,7 +1722,7 @@ export function ListProductWizard({
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={() => onCancel()}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-xs shadow-md hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-xs shadow-md hover:opacity-95 active:scale-[0.98] transition-colors cursor-pointer"
           >
             View in My Products
           </button>
@@ -1741,7 +1741,7 @@ export function ListProductWizard({
               setAgreedToTerms(false);
               setFinalConfirmationChecked(false);
             }}
-            className="w-full sm:w-auto px-5 py-3 rounded-2xl border border-border text-foreground font-semibold text-xs hover:bg-secondary active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl border border-border text-foreground font-semibold text-xs hover:bg-secondary active:scale-[0.98] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>List Another Product</span>
@@ -1756,7 +1756,7 @@ export function ListProductWizard({
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground font-display">
             Create Equipment Listing
           </h1>
         </div>
@@ -1772,7 +1772,7 @@ export function ListProductWizard({
           </div>
           <a
             href="/payernt/kyc"
-            className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs shrink-0 cursor-pointer inline-flex items-center gap-1 transition-all"
+            className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs shrink-0 cursor-pointer inline-flex items-center gap-1 transition-colors"
           >
             {vendorKycStatus === "NOT_STARTED" ? "Complete KYC" : "View KYC Status"}
             <ArrowRight className="h-3 w-3" />
@@ -1784,7 +1784,7 @@ export function ListProductWizard({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3.5 py-2 rounded-xl hover:bg-secondary text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-[0.98] transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl hover:bg-secondary text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-[0.98] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -1795,7 +1795,7 @@ export function ListProductWizard({
               onSaveDraft(draft);
               toast.success("Listing saved to drafts!");
             }}
-            className="px-3.5 py-2 rounded-xl border border-border hover:bg-secondary text-xs font-semibold text-foreground flex items-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
+            className="px-3.5 py-2 rounded-xl border border-border hover:bg-secondary text-xs font-semibold text-foreground flex items-center gap-1.5 active:scale-[0.98] transition-colors cursor-pointer shadow-xs"
           >
             <Save className="h-3.5 w-3.5" />
             <span>Save Draft</span>
@@ -1812,7 +1812,7 @@ export function ListProductWizard({
           {/* Header Row: Current Stage Title + Progress Percentage */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground shrink-0">
+              <span className="text-[10px] font-bold  text-muted-foreground shrink-0">
                 Listing Stages
               </span>
               <span className="text-muted-foreground/50">·</span>
@@ -1856,7 +1856,7 @@ export function ListProductWizard({
                     }
                   }}
                   disabled={isUpcoming}
-                  className={`relative shrink-0 sm:shrink sm:min-w-0 flex items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-left transition-all ${
+                  className={`relative shrink-0 sm:shrink sm:min-w-0 flex items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-left transition-colors ${
                     isActive
                       ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs font-bold"
                       : isCompleted
@@ -1903,11 +1903,11 @@ export function ListProductWizard({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold  text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       Stage 01
                     </span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-foreground mt-0.5">
+                  <h2 className="text-lg sm:text-xl font-semibold text-foreground mt-0.5">
                     Category & Specifications
                   </h2>
                   <p className="text-[11px] text-muted-foreground mt-0">
@@ -1948,7 +1948,7 @@ export function ListProductWizard({
                             onClick={() => handleSelectCategory(cat.id)}
                             title={cat.label}
                             aria-label={cat.label}
-                            className={`relative group shrink-0 h-10 w-10 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
+                            className={`relative group shrink-0 h-10 w-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
                               isSelected
                                 ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs scale-105"
                                 : "bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground"
@@ -1984,7 +1984,7 @@ export function ListProductWizard({
                       <button
                         type="button"
                         onClick={() => setIsCategorySelected(false)}
-                        className="px-2.5 py-1 rounded-lg border border-border bg-card text-foreground font-semibold text-[11px] hover:bg-secondary transition-all cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-border bg-card text-foreground font-semibold text-[11px] hover:bg-secondary transition-colors cursor-pointer"
                       >
                         Change
                       </button>
@@ -2194,7 +2194,7 @@ export function ListProductWizard({
                               setNewSpecLabel("");
                               setNewSpecValue("");
                             }}
-                            className="px-3 py-2 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-1"
+                            className="px-3 py-2 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             <span>Add</span>
@@ -2221,11 +2221,11 @@ export function ListProductWizard({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold  text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       Stage 02
                     </span>
                   </div>
-                  <h2 className="text-xl font-extrabold text-foreground mt-1">
+                  <h2 className="text-xl font-semibold text-foreground mt-1">
                     Product Media
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -2270,7 +2270,7 @@ export function ListProductWizard({
                   >
                     {/* CARD 1: FRONT PHOTO */}
                     <div
-                      className={`p-1.5 sm:p-3 rounded-lg sm:rounded-xl border flex flex-col justify-between transition-all text-center min-w-0 ${
+                      className={`p-1.5 sm:p-3 rounded-lg sm:rounded-xl border flex flex-col justify-between transition-colors text-center min-w-0 ${
                         frontPhotoUrl
                           ? "bg-card border-border shadow-xs"
                           : "bg-card/60 border-border/80"
@@ -2282,7 +2282,7 @@ export function ListProductWizard({
                           onClick={handleTriggerFrontCamera}
                           disabled={isProcessingMedia}
                           title="Open Camera"
-                          className="h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-secondary hover:bg-secondary/80 text-foreground flex items-center justify-center cursor-pointer transition-colors active:scale-95 disabled:opacity-50 shrink-0"
+                          className="h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-secondary hover:bg-secondary/80 text-foreground flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50 shrink-0"
                         >
                           <Camera className="h-4 w-4 sm:h-5 sm:w-5" />
                         </button>
@@ -2333,7 +2333,7 @@ export function ListProductWizard({
                             type="button"
                             onClick={handleTriggerFrontCamera}
                             disabled={isProcessingMedia}
-                            className="w-full py-1.5 sm:py-2 px-1 rounded-md sm:rounded-lg bg-primary text-primary-foreground text-[9.5px] sm:text-xs font-bold shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer truncate disabled:opacity-50"
+                            className="w-full py-1.5 sm:py-2 px-1 rounded-md sm:rounded-lg bg-primary text-primary-foreground text-[9.5px] sm:text-xs font-bold shadow-xs hover:opacity-95 transition-colors cursor-pointer truncate disabled:opacity-50"
                           >
                             Take Photo
                           </button>
@@ -2343,7 +2343,7 @@ export function ListProductWizard({
 
                     {/* CARD 2: BACK PHOTO */}
                     <div
-                      className={`p-1.5 sm:p-3 rounded-lg sm:rounded-xl border flex flex-col justify-between transition-all text-center min-w-0 ${
+                      className={`p-1.5 sm:p-3 rounded-lg sm:rounded-xl border flex flex-col justify-between transition-colors text-center min-w-0 ${
                         backPhotoUrl
                           ? "bg-card border-border shadow-xs"
                           : "bg-card/60 border-border/80"
@@ -2355,7 +2355,7 @@ export function ListProductWizard({
                           onClick={handleTriggerBackCamera}
                           disabled={isProcessingMedia}
                           title="Open Camera"
-                          className="h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-secondary hover:bg-secondary/80 text-foreground flex items-center justify-center cursor-pointer transition-colors active:scale-95 disabled:opacity-50 shrink-0"
+                          className="h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-secondary hover:bg-secondary/80 text-foreground flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50 shrink-0"
                         >
                           <Camera className="h-4 w-4 sm:h-5 sm:w-5" />
                         </button>
@@ -2406,7 +2406,7 @@ export function ListProductWizard({
                             type="button"
                             onClick={handleTriggerBackCamera}
                             disabled={isProcessingMedia}
-                            className="w-full py-1.5 sm:py-2 px-1 rounded-md sm:rounded-lg bg-primary text-primary-foreground text-[9.5px] sm:text-xs font-bold shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer truncate disabled:opacity-50"
+                            className="w-full py-1.5 sm:py-2 px-1 rounded-md sm:rounded-lg bg-primary text-primary-foreground text-[9.5px] sm:text-xs font-bold shadow-xs hover:opacity-95 transition-colors cursor-pointer truncate disabled:opacity-50"
                           >
                             Take Photo
                           </button>
@@ -2416,7 +2416,7 @@ export function ListProductWizard({
 
                     {/* CARD 3: 10S VIDEO */}
                     <div
-                      className={`p-1.5 sm:p-3 rounded-lg sm:rounded-xl border flex flex-col justify-between transition-all text-center min-w-0 ${
+                      className={`p-1.5 sm:p-3 rounded-lg sm:rounded-xl border flex flex-col justify-between transition-colors text-center min-w-0 ${
                         capturedVideoUrl
                           ? "bg-card border-border shadow-xs"
                           : "bg-card/60 border-border/80"
@@ -2428,7 +2428,7 @@ export function ListProductWizard({
                           onClick={handleTriggerVideoCamera}
                           disabled={isProcessingMedia}
                           title="Open Video Camera"
-                          className="h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-secondary hover:bg-secondary/80 text-foreground flex items-center justify-center cursor-pointer transition-colors active:scale-95 disabled:opacity-50 shrink-0"
+                          className="h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-secondary hover:bg-secondary/80 text-foreground flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50 shrink-0"
                         >
                           <Video className="h-4 w-4 sm:h-5 sm:w-5" />
                         </button>
@@ -2485,7 +2485,7 @@ export function ListProductWizard({
                             type="button"
                             onClick={handleTriggerVideoCamera}
                             disabled={isProcessingMedia}
-                            className="w-full py-1.5 sm:py-2 px-1 rounded-md sm:rounded-lg bg-primary text-primary-foreground text-[9.5px] sm:text-xs font-bold shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer truncate disabled:opacity-50"
+                            className="w-full py-1.5 sm:py-2 px-1 rounded-md sm:rounded-lg bg-primary text-primary-foreground text-[9.5px] sm:text-xs font-bold shadow-xs hover:opacity-95 transition-colors cursor-pointer truncate disabled:opacity-50"
                           >
                             Record Video
                           </button>
@@ -2518,7 +2518,7 @@ export function ListProductWizard({
 
                 {/* 4. CONDITION DISCLOSURE */}
                 <div className="space-y-3.5 pt-2 border-t border-border/60">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <h3 className="text-xs font-bold  text-muted-foreground">
                     Condition Grading
                   </h3>
 
@@ -2531,7 +2531,7 @@ export function ListProductWizard({
                           key={cg.grade}
                           type="button"
                           onClick={() => setConditionGrade(cg.grade)}
-                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${isSelected
+                          className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between ${isSelected
                               ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary/20"
                               : "border-border bg-card hover:bg-secondary/50"
                             }`}
@@ -2559,7 +2559,7 @@ export function ListProductWizard({
                           key={lvl}
                           type="button"
                           onClick={() => setScratches(lvl)}
-                          className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${scratches === lvl
+                          className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${scratches === lvl
                               ? "bg-foreground text-background border-foreground shadow-xs"
                               : "border-border bg-card text-muted-foreground hover:bg-secondary"
                             }`}
@@ -2586,7 +2586,7 @@ export function ListProductWizard({
                           onChange={(e) => setVisibleDamage(e.target.checked)}
                           className="sr-only peer"
                         />
-                        <div className="w-10 h-5.5 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-primary"></div>
+                        <div className="w-10 h-5.5 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-colors peer-checked:bg-primary"></div>
                       </label>
                     </div>
 
@@ -2620,7 +2620,7 @@ export function ListProductWizard({
                               if (isIncluded) setAccessoriesList((prev) => prev.filter((item) => item !== tag));
                               else setAccessoriesList((prev) => [...prev, tag]);
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer flex items-center gap-1 ${isIncluded
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer flex items-center gap-1 ${isIncluded
                               ? "bg-primary text-primary-foreground border-primary"
                               : "bg-card text-muted-foreground border-border hover:bg-secondary"
                               }`}
@@ -2650,11 +2650,11 @@ export function ListProductWizard({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold  text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       Stage 03
                     </span>
                   </div>
-                  <h2 className="text-xl font-extrabold text-foreground mt-1">
+                  <h2 className="text-xl font-semibold text-foreground mt-1">
                     Availability & Location
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -2664,7 +2664,7 @@ export function ListProductWizard({
 
                 {/* 1. AVAILABILITY CALENDAR */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold  text-muted-foreground flex items-center gap-1.5">
                     <CalendarIcon className="h-3.5 w-3.5 text-primary" />
                     <span>Availability Scheduling</span>
                   </h3>
@@ -2683,7 +2683,7 @@ export function ListProductWizard({
                         onChange={(e) => setAvailableNow(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-primary"></div>
                     </label>
                   </div>
 
@@ -2722,7 +2722,7 @@ export function ListProductWizard({
 
                 {/* 2. PICKUP + DROP LOCATION (GPS vs MANUAL ENTRY) */}
                 <div className="space-y-4 pt-2 border-t border-border/60">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold  text-muted-foreground flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-primary" />
                     <span>Location Specification</span>
                   </h3>
@@ -2732,7 +2732,7 @@ export function ListProductWizard({
                     <button
                       type="button"
                       onClick={() => setLocationMode("manual")}
-                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${locationMode === "manual"
+                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${locationMode === "manual"
                         ? "bg-card text-foreground shadow-xs border border-border"
                         : "text-muted-foreground hover:text-foreground"
                         }`}
@@ -2746,7 +2746,7 @@ export function ListProductWizard({
                         setLocationMode("gps");
                         if (!liveCoords) handleFetchLiveLocation();
                       }}
-                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${locationMode === "gps"
+                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${locationMode === "gps"
                         ? "bg-card text-foreground shadow-xs border border-border"
                         : "text-muted-foreground hover:text-foreground"
                         }`}
@@ -2934,11 +2934,11 @@ export function ListProductWizard({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold  text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       Stage 04
                     </span>
                   </div>
-                  <h2 className="text-xl font-extrabold text-foreground mt-1">
+                  <h2 className="text-xl font-semibold text-foreground mt-1">
                     Product Review & Terms
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -3095,7 +3095,7 @@ export function ListProductWizard({
                 {/* TERMS & CONDITIONS ACCEPTANCE */}
                 <div className="space-y-3 pt-2 border-t border-border/60">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <h3 className="text-xs font-bold  text-muted-foreground flex items-center gap-1.5">
                       <FileText className="h-3.5 w-3.5 text-primary" />
                       <span>Listing Agreement</span>
                     </h3>
@@ -3137,11 +3137,11 @@ export function ListProductWizard({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold  text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       Stage 05
                     </span>
                   </div>
-                  <h2 className="text-xl font-extrabold text-foreground mt-1">
+                  <h2 className="text-xl font-semibold text-foreground mt-1">
                     Price Range & Final Submission
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -3161,7 +3161,7 @@ export function ListProductWizard({
                         <img
                           src={frontPhotoUrl}
                           alt={productName || "Product Preview"}
-                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="absolute inset-0 w-full h-full object-cover  transition-transform duration-500"
                         />
                       ) : (
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-neutral-400 bg-neutral-900/90 gap-1.5 p-4 text-center">
@@ -3191,7 +3191,7 @@ export function ListProductWizard({
                               <span>10s Video</span>
                             </div>
                           )}
-                          <div className="bg-primary text-primary-foreground text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
+                          <div className="bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-xs">
                             {conditionGrade}
                           </div>
                         </div>
@@ -3200,13 +3200,13 @@ export function ListProductWizard({
                       {/* BOTTOM OVERLAY: Product Details, Price Range & Verification Badges */}
                       <div className="relative z-10 p-3.5 space-y-2">
                         <div className="space-y-0.5">
-                          <div className="text-[10px] font-extrabold text-primary-foreground/90 uppercase tracking-wider flex items-center gap-1.5">
-                            <span className="bg-primary text-primary-foreground px-1.5 py-0.5 rounded text-[9px] font-black">
+                          <div className="text-[10px] font-semibold text-primary-foreground/90  flex items-center gap-1.5">
+                            <span className="bg-primary text-primary-foreground px-1.5 py-0.5 rounded text-[9px] font-semibold">
                               {brand || "BRAND"}
                             </span>
                             <span className="text-white/80">{model}</span>
                           </div>
-                          <h3 className="font-extrabold text-sm sm:text-base text-white leading-tight drop-shadow-md truncate">
+                          <h3 className="font-semibold text-sm sm:text-base text-white leading-tight drop-shadow-md truncate">
                             {productName || "Product Name"}
                           </h3>
                         </div>
@@ -3214,8 +3214,8 @@ export function ListProductWizard({
                         {/* Overlaid Badges Row: Rental Rate with Price Range, GPS Location & Availability */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[9.5px]">
                           {/* Admin Price Range Badge (Range Display, Not Fixed Amount) */}
-                          <div className="bg-amber-400 text-neutral-950 font-extrabold px-2.5 py-1 rounded-lg shadow-xs flex items-baseline gap-1">
-                            <span className="text-xs font-black">₹{adminMinPrice} – ₹{adminMaxPrice}</span>
+                          <div className="bg-amber-400 text-neutral-950 font-semibold px-2.5 py-1 rounded-lg shadow-xs flex items-baseline gap-1">
+                            <span className="text-xs font-semibold">₹{adminMinPrice} – ₹{adminMaxPrice}</span>
                             <span className="text-[9px] font-bold opacity-85">/ day</span>
                           </div>
 
@@ -3279,13 +3279,13 @@ export function ListProductWizard({
                   >
                     {/* Animated Green Moving Background Progress Fill */}
                     <div
-                      className="absolute left-0 top-0 bottom-0 bg-linear-to-r from-emerald-600 via-emerald-500 to-emerald-400 transition-all duration-75 overflow-hidden shadow-[0_0_12px_rgba(16,185,129,0.4)]"
+                      className="absolute left-0 top-0 bottom-0 bg-linear-to-r from-emerald-600 via-emerald-500 to-emerald-400 transition-colors duration-75 overflow-hidden shadow-[0_0_12px_rgba(16,185,129,0.4)]"
                       style={{ width: `${dragProgress}%` }}
                     >
                       {/* Continuous Moving Waves / Striped Shimmer Animation */}
                       {dragProgress > 0 && (
                         <div
-                          className="absolute inset-0 opacity-40 animate-pulse bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(255,255,255,0.35)_10px,rgba(255,255,255,0.35)_20px)]"
+                          className="absolute inset-0 opacity-40 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(255,255,255,0.35)_10px,rgba(255,255,255,0.35)_20px)]"
                           style={{
                             animation: "spin 3s linear infinite reverse",
                             transformOrigin: "center",
@@ -3302,9 +3302,9 @@ export function ListProductWizard({
                           <span>Submitting Listing to Admin Review...</span>
                         </span>
                       ) : dragProgress >= 90 ? (
-                        <span className="text-white font-extrabold drop-shadow-xs">Release to Submit for Admin Review</span>
+                        <span className="text-white font-semibold drop-shadow-xs">Release to Submit for Admin Review</span>
                       ) : dragProgress > 0 ? (
-                        <span className={dragProgress > 45 ? "text-white font-extrabold drop-shadow-xs" : "text-foreground font-bold"}>
+                        <span className={dragProgress > 45 ? "text-white font-semibold drop-shadow-xs" : "text-foreground font-bold"}>
                           Slide to Complete ({dragProgress}%) →
                         </span>
                       ) : (
@@ -3337,7 +3337,7 @@ export function ListProductWizard({
 
                     {/* Visual Knob Indicator */}
                     <div
-                      className={`absolute h-9 w-9 rounded-xl flex items-center justify-center shadow-md pointer-events-none transition-all ${dragProgress > 0
+                      className={`absolute h-9 w-9 rounded-xl flex items-center justify-center shadow-md pointer-events-none transition-colors ${dragProgress > 0
                           ? "bg-emerald-600 text-white shadow-emerald-500/50 scale-105"
                           : "bg-primary text-primary-foreground"
                         }`}
@@ -3375,7 +3375,7 @@ export function ListProductWizard({
                 <button
                   type="button"
                   onClick={handlePrevStage}
-                  className="px-3.5 py-2 rounded-xl border border-border hover:bg-secondary text-foreground text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-border hover:bg-secondary text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Previous</span>
@@ -3387,7 +3387,7 @@ export function ListProductWizard({
               <button
                 type="button"
                 onClick={handleNextStage}
-                className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-sm hover:opacity-95 active:scale-[0.98] transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <span>Continue to {STAGES[currentStage]?.title || "Next"}</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -3400,7 +3400,7 @@ export function ListProductWizard({
       {/* FULL TERMS MODAL */}
       {showFullTermsModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col text-left">
+          <div className="bg-card border border-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col text-left">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <h3 className="text-base font-bold text-foreground">paYent Rental Listing Agreement</h3>
               <button
@@ -3443,13 +3443,13 @@ export function ListProductWizard({
       {/* 10-SECOND LIVE CAMERA VIDEO RECORDER MODAL */}
       {isLiveVideoModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
-          <div className="relative max-w-4xl w-full bg-card border border-border/80 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[95vh]">
+          <div className="relative max-w-4xl w-full bg-card border border-border/80 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[95vh]">
             {/* Header */}
             <div className="px-5 py-3.5 border-b border-border/80 flex items-center justify-between bg-card shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className={`h-3 w-3 rounded-full ${isRecordingVideo ? "bg-red-500 animate-ping" : "bg-primary"}`} />
                 <div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">
                     {isRecordingVideo ? "🔴 Recording 10s Equipment Inspection" : "10-Second Live Camera Inspection"}
                   </h3>
                   <p className="text-[11px] text-muted-foreground hidden sm:block">
@@ -3480,7 +3480,7 @@ export function ListProductWizard({
               {/* Ready countdown overlay before recording starts */}
               {readyCountdown !== null && !isRecordingVideo && (
                 <div className="absolute inset-0 bg-black/50 backdrop-blur-xs flex flex-col items-center justify-center text-white pointer-events-none p-4 animate-in fade-in">
-                  <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-primary/95 text-primary-foreground font-mono text-5xl sm:text-6xl font-black flex items-center justify-center shadow-2xl animate-bounce">
+                  <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-primary/95 text-primary-foreground font-mono text-5xl sm:text-6xl font-semibold flex items-center justify-center shadow-2xl">
                     {readyCountdown}
                   </div>
                   <p className="text-sm sm:text-base font-bold text-white mt-4 drop-shadow-lg">
@@ -3497,7 +3497,7 @@ export function ListProductWizard({
                 <div className="absolute inset-0 bg-black/10 flex flex-col items-center justify-between p-4 sm:p-6 pointer-events-none">
                   {/* Top Status Bar */}
                   <div className="w-full flex items-center justify-between">
-                    <div className="flex items-center gap-2 bg-red-600/90 text-white font-mono text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full animate-pulse shadow-lg backdrop-blur-xs">
+                    <div className="flex items-center gap-2 bg-red-600/90 text-white font-mono text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow-lg backdrop-blur-xs">
                       <span className="h-2.5 w-2.5 rounded-full bg-white animate-ping" />
                       REC 00:0{10 - videoCountdown}
                     </div>
@@ -3509,7 +3509,7 @@ export function ListProductWizard({
 
                   {/* Center Countdown Meter */}
                   <div className="flex flex-col items-center drop-shadow-xl">
-                    <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-full bg-black/80 border-4 border-red-500 text-white font-mono text-3xl sm:text-4xl font-black flex items-center justify-center shadow-2xl animate-pulse">
+                    <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-full bg-black/80 border-4 border-red-500 text-white font-mono text-3xl sm:text-4xl font-semibold flex items-center justify-center shadow-2xl">
                       {videoCountdown}s
                     </div>
                     <p className="text-xs text-white font-bold mt-2.5 drop-shadow-md bg-black/60 px-3 py-1 rounded-full">
@@ -3520,7 +3520,7 @@ export function ListProductWizard({
                   {/* Bottom Progress bar */}
                   <div className="w-full bg-white/30 h-2 rounded-full overflow-hidden shadow-md">
                     <div
-                      className="bg-red-500 h-full transition-all duration-1000 ease-linear"
+                      className="bg-red-500 h-full transition-colors duration-1000 ease-linear"
                       style={{ width: `${((10 - videoCountdown) / 10) * 100}%` }}
                     />
                   </div>
@@ -3549,7 +3549,7 @@ export function ListProductWizard({
                   <button
                     type="button"
                     onClick={stopRecordingEarly}
-                    className="px-6 py-2.5 sm:py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all"
+                    className="px-6 py-2.5 sm:py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg transition-colors"
                   >
                     <div className="h-3.5 w-3.5 bg-white rounded-xs" />
                     Stop & Save
@@ -3559,9 +3559,9 @@ export function ListProductWizard({
                     type="button"
                     onClick={() => start10SecondRecording()}
                     disabled={isUploadingRecordedVideo || readyCountdown !== null}
-                    className="px-7 py-2.5 sm:py-3 rounded-2xl bg-primary hover:opacity-90 text-primary-foreground text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-95 transition-all disabled:opacity-50"
+                    className="px-7 py-2.5 sm:py-3 rounded-2xl bg-primary hover:opacity-90 text-primary-foreground text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md transition-colors disabled:opacity-50"
                   >
-                    <div className="h-3.5 w-3.5 rounded-full bg-red-500 animate-pulse" />
+                    <div className="h-3.5 w-3.5 rounded-full bg-red-500" />
                     {readyCountdown !== null ? `Starting in ${readyCountdown}s...` : "Record 10s Now"}
                   </button>
                 )}

@@ -98,7 +98,7 @@ export function PhotoDetailViewer({
             ? "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1)"
             : "transform 0.1s ease-out, box-shadow 0.1s ease-out",
         }}
-        className="spatial-surface aspect-[4/3] rounded-3xl overflow-hidden relative group will-change-transform bg-card/60 border border-border/80 shadow-xl"
+        className="spatial-surface aspect-[4/3] rounded-2xl overflow-hidden relative group will-change-transform bg-card/60 border border-border/80 shadow-xl"
       >
         {isVideoActive && videoUrl ? (
           <div className="w-full h-full bg-black flex items-center justify-center relative">
@@ -130,7 +130,7 @@ export function PhotoDetailViewer({
                 <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
                 <div className="relative z-10 space-y-3 max-w-sm flex flex-col items-center">
-                  <div className="h-20 w-20 rounded-3xl bg-secondary/80 border border-border flex items-center justify-center shadow-lg text-primary">
+                  <div className="h-20 w-20 rounded-2xl bg-secondary/80 border border-border flex items-center justify-center shadow-lg text-primary">
                     <ImageIcon className="h-10 w-10 stroke-[1.5]" />
                   </div>
                   <div className="space-y-1">
@@ -155,7 +155,7 @@ export function PhotoDetailViewer({
                 width={800}
                 height={600}
                 onError={() => setImageErrorMap(prev => ({ ...prev, [activeSrc]: true }))}
-                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-500 ease-out "
               />
             )}
 
@@ -166,7 +166,7 @@ export function PhotoDetailViewer({
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous image"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-80 hover:opacity-100 transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-80 hover:opacity-100 transition-colors shadow-md cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -174,7 +174,7 @@ export function PhotoDetailViewer({
                   type="button"
                   onClick={handleNext}
                   aria-label="Next image"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-80 hover:opacity-100 transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-80 hover:opacity-100 transition-colors shadow-md cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -203,7 +203,7 @@ export function PhotoDetailViewer({
               type="button"
               onClick={() => setIsVideoActive(!isVideoActive)}
               className={cn(
-                "px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border shadow-md transition-all cursor-pointer backdrop-blur-md",
+                "px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border shadow-md transition-colors cursor-pointer backdrop-blur-md",
                 isVideoActive
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-black/60 text-white hover:bg-black/85 border-white/20"
@@ -228,7 +228,7 @@ export function PhotoDetailViewer({
                 setActiveAngleIndex(idx);
               }}
               className={cn(
-                "relative aspect-square w-16 sm:w-20 rounded-2xl overflow-hidden border-2 transition-all spatial-surface cursor-pointer bg-card shrink-0 flex items-center justify-center",
+                "relative aspect-square w-16 sm:w-20 rounded-2xl overflow-hidden border-2 transition-colors spatial-surface cursor-pointer bg-card shrink-0 flex items-center justify-center",
                 !isVideoActive && activeAngleIndex === idx
                   ? "border-primary ring-2 ring-primary/30 scale-105 opacity-100 shadow-md"
                   : "border-border/40 opacity-75 hover:opacity-100 hover:border-primary/50",
@@ -258,14 +258,14 @@ export function PhotoDetailViewer({
               type="button"
               onClick={() => setIsVideoActive(true)}
               className={cn(
-                "relative aspect-square w-16 sm:w-20 rounded-2xl overflow-hidden border-2 transition-all spatial-surface cursor-pointer bg-neutral-950 flex flex-col items-center justify-center text-white shrink-0",
+                "relative aspect-square w-16 sm:w-20 rounded-2xl overflow-hidden border-2 transition-colors spatial-surface cursor-pointer bg-neutral-950 flex flex-col items-center justify-center text-white shrink-0",
                 isVideoActive
                   ? "border-primary ring-2 ring-primary/30 scale-105 opacity-100 shadow-md"
                   : "border-border/40 opacity-75 hover:opacity-100 hover:border-primary/50",
               )}
             >
               <Video className="h-6 w-6 text-primary mb-1" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wider text-primary">
+              <span className="text-[9px] font-semibold  text-primary">
                 10s Video
               </span>
             </button>

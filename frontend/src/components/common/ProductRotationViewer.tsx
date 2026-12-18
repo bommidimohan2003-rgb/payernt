@@ -156,7 +156,7 @@ export function ProductRotationViewer({
   return (
     <div
       className={cn(
-        "w-full h-[360px] md:h-[440px] relative spatial-surface rounded-3xl overflow-hidden group select-none bg-card/60 border border-border/80",
+        "w-full h-[360px] md:h-[440px] relative spatial-surface rounded-2xl overflow-hidden group select-none bg-card/60 border border-border/80",
         className,
       )}
     >
@@ -185,7 +185,7 @@ export function ProductRotationViewer({
           </div>
           <div className="w-48 h-2 rounded-full bg-secondary overflow-hidden border border-border">
             <div
-              className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-200"
+              className="h-full bg-gradient-to-r from-primary to-accent transition-colors duration-200"
               style={{ width: `${loadPercentage}%` }}
             />
           </div>
@@ -197,7 +197,7 @@ export function ProductRotationViewer({
 
       {/* Brief Initial Render "Drag to Rotate" Hint Badge */}
       {isLoaded && !hasInteracted && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none bg-black/75 backdrop-blur-md text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl border border-white/20 flex items-center gap-2 animate-bounce">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none bg-black/75 backdrop-blur-md text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl border border-white/20 flex items-center gap-2">
           <Hand className="h-4 w-4 text-primary" />
           <span>Drag horizontally to rotate 360°</span>
         </div>

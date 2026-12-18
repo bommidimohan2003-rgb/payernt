@@ -56,7 +56,7 @@ export function Sidebar() {
             aria-label={`Creator Workspace (${user?.role === "lender" ? "Lender" : "Renter"})`}
             className="w-10 h-9 mb-1 border-b border-neutral-200/80 dark:border-neutral-700/80 flex items-center justify-center"
           >
-            <span className="h-6 w-6 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[11px] font-black grid place-items-center">
+            <span className="h-6 w-6 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[11px] font-semibold grid place-items-center">
               {user?.role === "lender" ? "L" : "R"}
             </span>
           </div>

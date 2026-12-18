@@ -88,7 +88,7 @@ function DockItem({
       })}
 
       {badge !== undefined && (
-        <span className="absolute -top-1 -right-1 px-1.5 min-w-[16px] h-4 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md animate-pulse z-20 pointer-events-none">
+        <span className="absolute -top-1 -right-1 px-1.5 min-w-[16px] h-4 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md z-20 pointer-events-none">
           {badge}
         </span>
       )}

@@ -48,7 +48,7 @@ export function SlowConnectionIndicator({
         className,
       )}
     >
-      <Clock className="h-4 w-4 shrink-0 animate-pulse" />
+      <Clock className="h-4 w-4 shrink-0" />
       <span>{message}</span>
     </div>
   );

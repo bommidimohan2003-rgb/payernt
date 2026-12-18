@@ -282,7 +282,7 @@ export function RentalProductCard({
                   setImageLoaded(true);
                 }}
                 className={cn(
-                  "w-full h-full object-cover object-center transition-[opacity,transform] duration-500 ease-out group-hover:scale-105",
+                  "w-full h-full object-cover object-center transition-[opacity,transform] duration-500 ease-out ",
                   imageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-[0.98]",
                 )}
               />
@@ -315,11 +315,11 @@ export function RentalProductCard({
             {/* Bottom Row: PRICE label + value on left, Add to cart button on right */}
             <div className="mt-2.5 pt-0.5 flex items-end justify-between gap-2">
               <div className="min-w-0 tabular-nums">
-                <span className="block text-[8px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                <span className="block text-[8px] font-semibold  text-neutral-400 dark:text-neutral-500">
                   Price
                 </span>
                 <div className="flex items-baseline gap-0.5 mt-0.5">
-                  <span className="text-sm sm:text-[15px] font-extrabold text-neutral-950 dark:text-white tracking-tight leading-none">
+                  <span className="text-sm sm:text-[15px] font-semibold text-neutral-950 dark:text-white tracking-tight leading-none">
                     ₹{price.toLocaleString("en-IN")}
                   </span>
                   <span className="text-[9px] text-neutral-500 dark:text-neutral-400 font-medium">
@@ -512,7 +512,7 @@ export function RentalProductCard({
                     ? `${title} is in your cart - View Cart`
                     : `Add ${title} to rental cart`
                 }
-                className="h-7 w-7 sm:h-7.5 sm:w-7.5 rounded-full sm:rounded-[10px] bg-white hover:bg-neutral-100 active:scale-95 text-neutral-950 flex items-center justify-center transition-all cursor-pointer shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 disabled:opacity-75"
+                className="h-7 w-7 sm:h-7.5 sm:w-7.5 rounded-full sm:rounded-[10px] bg-white hover:bg-neutral-100 text-neutral-950 flex items-center justify-center transition-colors cursor-pointer shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 disabled:opacity-75"
               >
                 {isAddingToCart ? (
                   <Loader2

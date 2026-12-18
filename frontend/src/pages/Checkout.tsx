@@ -1035,7 +1035,7 @@ export default function Checkout() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight font-display text-foreground">
+            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight font-display text-foreground">
               Payrent Order Checkout
             </h1>
           </div>
@@ -1045,7 +1045,7 @@ export default function Checkout() {
             <button
               type="button"
               onClick={() => setActiveStep("address")}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeStep === "address"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -1066,7 +1066,7 @@ export default function Checkout() {
                 }
                 setActiveStep("review");
               }}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeStep === "review"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -1085,7 +1085,7 @@ export default function Checkout() {
             {/* STEP A: ADD / SELECT DELIVERY ADDRESS */}
             {activeStep === "address" && (
               <div
-                className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 space-y-6 text-left"
+                className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 space-y-6 text-left"
                 id="delivery-address-section"
               >
                 <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
@@ -1129,7 +1129,7 @@ export default function Checkout() {
                 {/* Saved addresses selector */}
                 {savedAddresses.length > 0 && !showAddressForm && (
                   <div className="space-y-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <label className="text-xs font-bold  text-muted-foreground">
                       Select From Saved Addresses
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -1139,7 +1139,7 @@ export default function Checkout() {
                           <div
                             key={addr.id}
                             onClick={() => setSelectedAddressId(addr.id)}
-                            className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${
+                            className={`p-4 rounded-2xl border transition-colors cursor-pointer relative ${
                               isSelected
                                 ? "bg-emerald-500/10 border-emerald-500/40 shadow-xs"
                                 : "bg-card border-border hover:border-border/80"
@@ -1421,7 +1421,7 @@ export default function Checkout() {
             {activeStep === "review" && (
               <div className="space-y-6" id="order-review-section">
                 {/* 1. Saved Delivery Address Card */}
-                <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
+                <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
                   <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                     <Truck className="h-3.5 w-3.5 text-primary" />
                     <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -1444,7 +1444,7 @@ export default function Checkout() {
                     <div className="p-4 rounded-2xl bg-secondary/30 border border-border/70 space-y-2 text-xs sm:text-sm">
                       <div className="flex justify-between items-start">
                         <div>
-                          <span className="font-extrabold text-foreground text-sm">
+                          <span className="font-semibold text-foreground text-sm">
                             {selectedAddress.full_name ||
                               selectedAddress.fullName}
                           </span>
@@ -1502,7 +1502,7 @@ export default function Checkout() {
                 </div>
 
                 {/* 2. Product & Rental Schedule Card */}
-                <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
+                <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
                   <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                     <Calendar className="h-3.5 w-3.5 text-primary" />
                     <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -1522,7 +1522,7 @@ export default function Checkout() {
                       className="h-20 w-20 rounded-2xl object-cover border border-border shrink-0 shadow-sm"
                     />
                     <div className="space-y-1 min-w-0 flex-1">
-                      <div className="font-extrabold text-foreground text-sm truncate">
+                      <div className="font-semibold text-foreground text-sm truncate">
                         {product.title}
                       </div>
                       <div className="text-xs text-muted-foreground">
@@ -1571,7 +1571,7 @@ export default function Checkout() {
                 </div>
 
                 {/* 3. Payment Method Card */}
-                <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
+                <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
                   <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                     <CreditCard className="h-3.5 w-3.5 text-primary" />
                     <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -1583,7 +1583,7 @@ export default function Checkout() {
                     <button
                       type="button"
                       onClick={() => setPaymentMethod("card")}
-                      className={`py-2 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                         paymentMethod === "card"
                           ? "bg-card text-foreground shadow-xs font-bold"
                           : "text-muted-foreground hover:text-foreground"
@@ -1595,7 +1595,7 @@ export default function Checkout() {
                     <button
                       type="button"
                       onClick={() => setPaymentMethod("upi")}
-                      className={`py-2 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                         paymentMethod === "upi"
                           ? "bg-card text-foreground shadow-xs font-bold"
                           : "text-muted-foreground hover:text-foreground"
@@ -1715,7 +1715,7 @@ export default function Checkout() {
           </div>
 
           {/* ASIDE: BOOKING SUMMARY, PRICE & CONFIRM ORDER BUTTON */}
-          <aside className="lg:col-span-5 xl:col-span-4 relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-7 h-fit space-y-6 sticky top-24 shadow-sm text-left">
+          <aside className="lg:col-span-5 xl:col-span-4 relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-7 h-fit space-y-6 sticky top-24 shadow-sm text-left">
             <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
               <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
                 Booking Summary
@@ -1812,7 +1812,7 @@ export default function Checkout() {
                 <button
                   type="button"
                   onClick={() => setWithInsurance((prev) => !prev)}
-                  className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0 select-none ${
+                  className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0 select-none ${
                     withInsurance
                       ? "bg-emerald-600 hover:bg-emerald-700 text-white"
                       : "bg-neutral-200 dark:bg-neutral-800 text-foreground hover:bg-neutral-300 dark:hover:bg-neutral-700 border border-border"
@@ -1833,7 +1833,7 @@ export default function Checkout() {
                 </button>
               </div>
 
-              <div className="flex justify-between pt-3 border-t border-border font-black text-base text-foreground">
+              <div className="flex justify-between pt-3 border-t border-border font-semibold text-base text-foreground">
                 <span>Total Amount</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-mono text-xl">
                   ₹{total.toFixed(2)}
@@ -1879,7 +1879,7 @@ export default function Checkout() {
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/kyc" })}
-                  className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all active:scale-95 inline-flex items-center gap-1.5 shadow-xs"
+                  className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-xs"
                 >
                   <Lock className="h-3 w-3 shrink-0" />
                   <span>
@@ -1971,7 +1971,7 @@ export default function Checkout() {
                     isVerifying ||
                     categoryRestriction?.restricted
                   }
-                  className="w-full py-2.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <CreditCard className="h-3.5 w-3.5" />
                   <span>Pay with Razorpay Gateway</span>

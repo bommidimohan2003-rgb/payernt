@@ -547,7 +547,7 @@ export default function Profile() {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-xl p-1.5 z-50">
-                <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 ">
                   Theme Appearance
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-neutral-100 dark:bg-neutral-800" />
@@ -604,7 +604,7 @@ export default function Profile() {
         </div>
 
         {/* Profile Overview Surface (Monochrome — zero overlapping -mt-16 occlusion) */}
-        <div className="rounded-3xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs">
+        <div className="rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs">
           {/* Clean Header Strip */}
           <div className="px-5 py-3 bg-neutral-950 dark:bg-[#1E1E1E] text-white flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800">
             <div className="inline-flex items-center gap-2 text-xs font-semibold">
@@ -791,7 +791,7 @@ export default function Profile() {
           {/* Active Tab Form Container */}
           <div className="space-y-3">
             {activeTab === "details" && (
-              <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-4 sm:pt-5 p-4 sm:p-5 space-y-4 text-left">
+              <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-4 sm:pt-5 p-4 sm:p-5 space-y-4 text-left">
                 <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <UserIcon className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                   <span className="text-xs sm:text-[13px] font-semibold text-neutral-950 dark:text-white">
@@ -870,7 +870,7 @@ export default function Profile() {
             )}
 
             {activeTab === "location" && (
-              <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-700/80 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
+              <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-700/80 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
                 <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <MapPin className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                   <span className="text-xs sm:text-[13px] font-semibold text-neutral-950 dark:text-white">
@@ -974,7 +974,7 @@ export default function Profile() {
             )}
 
             {activeTab === "payout" && (
-              <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
+              <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
                 <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <CreditCard className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                   <span className="text-xs sm:text-[13px] font-semibold text-neutral-950 dark:text-white">
@@ -1066,7 +1066,7 @@ export default function Profile() {
             {activeTab === "security" && (
               <div className="space-y-6">
                 {/* Security & Password Change */}
-                <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
+                <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
                   <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                     <Lock className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                     <span className="text-xs sm:text-[13px] font-semibold text-neutral-950 dark:text-white">
@@ -1125,7 +1125,7 @@ export default function Profile() {
                 </div>
 
                 {/* Active Sessions & Devices */}
-                <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-6 sm:p-8 border border-neutral-200 dark:border-neutral-800 space-y-6">
+                <div className="rounded-2xl bg-white dark:bg-[#1E1E1E] p-6 sm:p-8 border border-neutral-200 dark:border-neutral-800 space-y-6">
                   <div className="flex items-center justify-between pb-2 flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <Laptop className="h-5 w-5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
@@ -1207,7 +1207,7 @@ export default function Profile() {
           {/* Bottom Stack: Verification, Handover, Support & Session */}
           <div className="space-y-3">
             {/* Verification Status Card */}
-            <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-700/80 space-y-3 shadow-xs">
+            <div className="rounded-2xl bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-700/80 space-y-3 shadow-xs">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-700/80 pb-2.5">
                 <h3 className="font-semibold text-base text-neutral-950 dark:text-white flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
@@ -1351,7 +1351,7 @@ export default function Profile() {
             </div>
 
             {/* Handover & Pickup Info */}
-            <div className="rounded-3xl bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 space-y-3 shadow-xs">
+            <div className="rounded-2xl bg-white dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 space-y-3 shadow-xs">
               <h3 className="font-semibold text-base text-neutral-950 dark:text-white flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-2.5">
                 <MapPin className="h-5 w-5 text-neutral-700 dark:text-neutral-300 stroke-[1.75]" aria-hidden="true" />
                 <span>Handover Preferences</span>
@@ -1380,7 +1380,7 @@ export default function Profile() {
             </div>
 
             {/* Support Callout */}
-            <div className="rounded-3xl bg-neutral-100/70 dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 space-y-2 text-center shadow-xs">
+            <div className="rounded-2xl bg-neutral-100/70 dark:bg-[#1E1E1E] p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 space-y-2 text-center shadow-xs">
               <HelpCircle className="h-8 w-8 text-neutral-700 dark:text-neutral-300 mx-auto stroke-[1.75]" aria-hidden="true" />
               <h4 className="text-xs font-semibold text-neutral-950 dark:text-white">
                 Need help updating account credentials?
@@ -1399,7 +1399,7 @@ export default function Profile() {
             </div>
 
             {/* Account Security & Sign Out Section */}
-            <div className="rounded-3xl p-4 sm:p-5 border border-red-500/30 bg-red-500/5 space-y-3">
+            <div className="rounded-2xl p-4 sm:p-5 border border-red-500/30 bg-red-500/5 space-y-3">
               <div>
                 <h3 className="font-semibold text-sm text-red-700 dark:text-red-400 flex items-center gap-2">
                   <LogOut className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />

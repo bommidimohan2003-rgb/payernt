@@ -139,7 +139,7 @@ export function PayerntNavbar({
             <button
               type="button"
               onClick={handleBrandClick}
-              className="flex items-center gap-2.5 text-left cursor-pointer focus:outline-none group select-none transition-transform active:scale-95"
+              className="flex items-center gap-2.5 text-left cursor-pointer focus:outline-none group select-none transition-transform"
               title={isHome ? "Return to Gateway (Choose Experience)" : "Payernt Home"}
               aria-label={isHome ? "Return to Gateway (Choose Experience)" : "Payernt Home"}
             >
@@ -156,7 +156,7 @@ export function PayerntNavbar({
                   fill="#FFFFFF"
                 />
               </svg>
-              <span className="font-extrabold tracking-tight text-xl sm:text-2xl text-foreground font-display">
+              <span className="font-semibold tracking-tight text-xl sm:text-2xl text-foreground font-display">
                 paye₹nt
               </span>
             </button>
@@ -176,7 +176,7 @@ export function PayerntNavbar({
                 {displayText || "\u00A0"}
               </span>
               <span
-                className="inline-block w-[1.5px] h-3 sm:h-3.5 bg-neutral-900 dark:bg-neutral-100 animate-pulse ml-0.5 shrink-0"
+                className="inline-block w-[1.5px] h-3 sm:h-3.5 bg-neutral-900 dark:bg-neutral-100 ml-0.5 shrink-0"
                 aria-hidden="true"
               />
             </button>
@@ -192,7 +192,7 @@ export function PayerntNavbar({
               onClick={() => {
                 if (onTabChange) onTabChange("notifications");
               }}
-              className={`relative flex min-h-[44px] min-w-[44px] h-9 w-9 items-center justify-center rounded-full border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 ${
+              className={`relative flex min-h-[44px] min-w-[44px] h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 ${
                 isNotifActive
                   ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 border-neutral-950 dark:border-white shadow-xs font-bold"
                   : "border-neutral-300 dark:border-neutral-700/80 hover:border-neutral-400 dark:hover:border-neutral-500 bg-transparent hover:bg-neutral-100 dark:hover:bg-white/5 text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"

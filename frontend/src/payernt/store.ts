@@ -1327,6 +1327,11 @@ export function usePayerntStore() {
         });
         lastProductsFetchRef.current = 0;
         lastDashboardFetchRef.current = 0;
+        try {
+          const { api } = await import("@/utils/api");
+          api.invalidateCache("public_custom_products");
+          api.cacheProduct(canonical as any);
+        } catch {}
         window.dispatchEvent(new CustomEvent("payent_products_updated"));
         return { success: true, product: canonical };
       }
@@ -1342,8 +1347,12 @@ export function usePayerntStore() {
     }
   };
 
-  const deleteProduct = (id: string) => {
+  const deleteProduct = async (
+    id: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    let previousList: PayerntProduct[] = [];
     setProducts((prev) => {
+      previousList = prev;
       const nextList = prev.filter((p) => p.id !== id);
       try {
         localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(nextList));
@@ -1352,13 +1361,30 @@ export function usePayerntStore() {
     });
     lastProductsFetchRef.current = 0;
     lastDashboardFetchRef.current = 0;
-    payerntApi
-      .deleteProduct(id)
-      .catch((e) => console.warn("[paye₹nt Backend] deleteProduct sync:", e));
-    window.dispatchEvent(new CustomEvent("payent_products_updated"));
+
+    try {
+      const res = await payerntApi.deleteProduct(id);
+      if (!res.success) {
+        setProducts(previousList);
+        try {
+          localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(previousList));
+        } catch {}
+        return { success: false, error: res.error || "Failed to delete product listing." };
+      }
+      window.dispatchEvent(new CustomEvent("payent_products_updated"));
+      return { success: true };
+    } catch (e: any) {
+      setProducts(previousList);
+      try {
+        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(previousList));
+      } catch {}
+      return { success: false, error: e?.message || "Failed to delete product listing." };
+    }
   };
 
-  const toggleAvailability = (id: string) => {
+  const toggleAvailability = async (
+    id: string
+  ): Promise<{ success: boolean; error?: string }> => {
     let prevStatus: ProductAvailability = "available";
     let nextStatus: ProductAvailability = "available";
     setProducts((prev) => {
@@ -1380,23 +1406,32 @@ export function usePayerntStore() {
     });
     lastProductsFetchRef.current = 0;
     lastDashboardFetchRef.current = 0;
-    payerntApi
-      .updateProductStatus(id, "active", nextStatus)
-      .catch((e) => {
-        console.warn("[paye₹nt Backend] toggleAvailability sync failed, rolling back:", e);
-        // Rollback optimistic state
-        setProducts((prev) => {
-          const rollbackList = prev.map((p) =>
-            p.id === id ? { ...p, availabilityStatus: prevStatus } : p
-          );
-          try {
-            localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(rollbackList));
-          } catch {}
-          return rollbackList;
-        });
-        toast.error("Failed to update listing status on server. Reverted.");
+
+    const rollback = (errMsg?: string) => {
+      setProducts((prev) => {
+        const rollbackList = prev.map((p) =>
+          p.id === id ? { ...p, availabilityStatus: prevStatus } : p
+        );
+        try {
+          localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(rollbackList));
+        } catch {}
+        return rollbackList;
       });
-    window.dispatchEvent(new CustomEvent("payent_products_updated"));
+      toast.error(errMsg || "Failed to update listing status on server. Reverted.");
+    };
+
+    try {
+      const res = await payerntApi.updateProductStatus(id, "active", nextStatus);
+      if (!res.success) {
+        rollback(res.error);
+        return { success: false, error: res.error };
+      }
+      window.dispatchEvent(new CustomEvent("payent_products_updated"));
+      return { success: true };
+    } catch (e: any) {
+      rollback(e?.message);
+      return { success: false, error: e?.message || "Failed to update listing status." };
+    }
   };
 
   // Admin Review / Approval Actions

@@ -71,8 +71,8 @@ export function PrivacyPolicy() {
         </div>
 
         {/* Quick Table of Contents Grid */}
-        <div className="mb-8 sm:mb-10 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-3">
+        <div className="mb-8 sm:mb-10 p-4 sm:p-5 rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs">
+          <h2 className="text-xs font-bold  text-neutral-500 dark:text-neutral-400 mb-3">
             Table of Contents
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -91,7 +91,7 @@ export function PrivacyPolicy() {
         {/* Main Content Card */}
         <div
           id="privacy-policy"
-          className="scroll-mt-24 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 sm:space-y-10"
+          className="scroll-mt-24 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-2xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 sm:space-y-10"
         >
           {/* Section 1 */}
           <section id="entity-model" className="scroll-mt-24 space-y-3">
@@ -476,7 +476,7 @@ export function PrivacyPolicy() {
         {/* Legacy Anchor for Terms of Service (Redirect / Deep-link preservation) */}
         <section
           id="terms-of-service"
-          className="scroll-mt-24 mt-8 bg-card border border-border rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm space-y-4 text-foreground"
+          className="scroll-mt-24 mt-8 bg-card border border-border rounded-2xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm space-y-4 text-foreground"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 text-base md:text-lg font-bold">

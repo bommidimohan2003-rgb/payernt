@@ -42,7 +42,7 @@ export function AuthLayout({
             <div className="lg:col-span-6 xl:col-span-6 flex justify-center lg:justify-end">
               <div
                 className={cn(
-                  "relative w-full p-4.5 sm:p-5.5 shadow-xl border border-neutral-300/80 bg-card/95 dark:bg-[#1E1E1E] dark:border-neutral-700/80 backdrop-blur-2xl rounded-2xl space-y-3 transition-all duration-300 pt-4.5 sm:pt-5",
+                  "relative w-full p-4.5 sm:p-5.5 shadow-xl border border-neutral-300/80 bg-card/95 dark:bg-[#1E1E1E] dark:border-neutral-700/80 backdrop-blur-2xl rounded-2xl space-y-3 transition-colors duration-300 pt-4.5 sm:pt-5",
                   mode === "register" ? "max-w-lg" : "max-w-[420px]",
                 )}
               >

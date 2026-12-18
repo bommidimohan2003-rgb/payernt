@@ -28,6 +28,7 @@ import { usePayernt } from "../context";
 import type { PayerntProduct, VerificationStatus } from "../types";
 import { resolveProductImageUrl, resolveProductDailyRate } from "../productUtils";
 import { uploadImageToCloudinary } from "@/utils/cloudinary";
+import { CATEGORIES as WIZARD_CATEGORIES } from "./ListProductWizard";
 import { CameraCaptureModal } from "@/components/lender/CameraCaptureModal";
 import payerntApi from "../payerntApiService";
 
@@ -65,6 +66,10 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [techSpecs, setTechSpecs] = useState<Record<string, string>>({});
+  const [additionalSpecs, setAdditionalSpecs] = useState<{ label: string; value: string }[]>([]);
+  const [newSpecLabel, setNewSpecLabel] = useState("");
+  const [newSpecValue, setNewSpecValue] = useState("");
 
   // Form State
   const [editFormData, setEditFormData] = useState<{
@@ -158,6 +163,57 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
       images: existingImgs,
       availabilityStatus: p.availabilityStatus === "paused" ? "paused" : "available",
     });
+
+    const knownSpecKeys = new Set([
+      "lensMount",
+      "sensorResolution",
+      "processor",
+      "ram",
+      "storage",
+      "flightTime",
+      "batteryCapacity",
+      "engineCc",
+      "mileage",
+      "powerWattage",
+      "connectivity",
+    ]);
+    const parsedSpecsObj: Record<string, string> = {};
+    const extraSpecs: { label: string; value: string }[] = [];
+
+    const mergeSpecSource = (src: unknown) => {
+      if (!src || typeof src !== "object" || Array.isArray(src)) return;
+      for (const [k, v] of Object.entries(src as Record<string, unknown>)) {
+        if (v === null || v === undefined || v === "" || typeof v === "object" || typeof v === "boolean") continue;
+        const valStr = String(v).trim();
+        if (!valStr) continue;
+        if (knownSpecKeys.has(k)) {
+          parsedSpecsObj[k] = valStr;
+        } else if (!["brand", "model", "year", "serialNumber", "weightKg", "dimensions"].includes(k)) {
+          if (!extraSpecs.some((e) => e.label.toLowerCase() === k.toLowerCase())) {
+            extraSpecs.push({ label: k, value: valStr });
+          }
+        }
+      }
+    };
+
+    mergeSpecSource(p.specs);
+    if (typeof (p as any).specifications === "string" && (p as any).specifications.trim().startsWith("{")) {
+      try {
+        mergeSpecSource(JSON.parse((p as any).specifications));
+      } catch {}
+    } else {
+      mergeSpecSource((p as any).specifications);
+    }
+    if (Array.isArray((p as any).customSpecs)) {
+      for (const item of (p as any).customSpecs) {
+        if (item?.label && item?.value && !extraSpecs.some((e) => e.label.toLowerCase() === String(item.label).toLowerCase())) {
+          extraSpecs.push({ label: String(item.label), value: String(item.value) });
+        }
+      }
+    }
+
+    setTechSpecs(parsedSpecsObj);
+    setAdditionalSpecs(extraSpecs);
   };
 
   // Load product on mount / parameter change
@@ -409,6 +465,18 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
 
     setIsSavingEdit(true);
     try {
+      const specsPayload: Record<string, string> = {};
+      for (const [k, v] of Object.entries(techSpecs)) {
+        if (v && v.trim()) specsPayload[k] = v.trim();
+      }
+      for (const item of additionalSpecs) {
+        if (item.label.trim() && item.value.trim()) {
+          specsPayload[item.label.trim()] = item.value.trim();
+        }
+      }
+      if (editFormData.brand.trim()) specsPayload.brand = editFormData.brand.trim();
+      if (editFormData.model.trim()) specsPayload.model = editFormData.model.trim();
+
       const updates: Partial<PayerntProduct> = {
         title: trimmedTitle,
         name: trimmedTitle,
@@ -416,6 +484,12 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
         brand: editFormData.brand.trim() || undefined,
         model: editFormData.model.trim() || undefined,
         description: editFormData.description.trim(),
+        specifications: Object.keys(specsPayload).length > 0 ? JSON.stringify(specsPayload) : undefined,
+        specs: {
+          ...(product.specs || {}),
+          ...specsPayload,
+        },
+        ...(additionalSpecs.length > 0 ? { customSpecs: additionalSpecs } : {}),
         primaryImage: editFormData.primaryImage.trim() || product.primaryImage,
         primary_image: editFormData.primaryImage.trim() || product.primaryImage,
         image: editFormData.primaryImage.trim() || product.primaryImage,
@@ -517,7 +591,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
   if (isLoadingProduct) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-8 space-y-4 max-w-4xl mx-auto">
-        <div className="w-12 h-12 rounded-2xl bg-secondary/80 border border-border flex items-center justify-center animate-pulse">
+        <div className="w-12 h-12 rounded-2xl bg-secondary/80 border border-border flex items-center justify-center">
           <RefreshCw className="w-6 h-6 text-muted-foreground animate-spin" />
         </div>
         <p className="text-sm font-semibold text-muted-foreground">Loading product details for editing...</p>
@@ -539,7 +613,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
         </div>
         <button
           onClick={() => navigate({ to: "/payernt/products" })}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background text-xs font-bold shadow-sm hover:opacity-90 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background text-xs font-bold shadow-sm hover:opacity-90 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to My Products
@@ -549,7 +623,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-16">
+    <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* Hidden File Input for fallback upload */}
       <input
         ref={primaryFileInputRef}
@@ -571,27 +645,29 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
         />
       )}
 
-      {/* Top Breadcrumb & Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border/80">
-        <div className="flex items-center gap-3">
+      {/* Sticky Frosted Header & Action Bar */}
+      <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl py-3 -mx-3 px-3 sm:mx-0 sm:px-0 border-b border-border/60 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <BackButton
             fallback={`/payernt/products/${product.id}`}
-            label="Cancel & Back"
+            label="Back"
           />
-          <div className="h-4 w-px bg-border" />
-          <div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-foreground tracking-tight flex items-center gap-2">
-              <span>Edit Equipment Listing</span>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-bold text-foreground tracking-tight truncate">
+              Edit Equipment Listing
             </h1>
+            <p className="text-xs text-muted-foreground truncate">
+              {product.title || product.name}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           {getStatusBadge(product.verificationStatus, product.status)}
           <button
             type="button"
             onClick={() => navigate({ to: "/payernt/products/$id", params: { id: product.id } })}
-            className="px-3.5 py-2 rounded-xl border border-border hover:bg-secondary text-xs font-semibold text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-border hover:bg-secondary text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -599,44 +675,45 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
             type="button"
             onClick={handleSaveEdit}
             disabled={isSavingEdit || isUploadingMedia}
-            className="px-5 py-2 rounded-xl bg-accent-primary hover:bg-accent-hover text-white text-xs font-bold active:scale-[0.98] cursor-pointer shadow-xs transition-all flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 text-xs font-medium transition-[transform,opacity] active:scale-[0.98] cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
           >
             {isUploadingMedia ? (
               <>
                 <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                <span>Uploading Media...</span>
+                <span>Uploading...</span>
               </>
             ) : isSavingEdit ? (
               <>
                 <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                <span>Saving Changes...</span>
+                <span>Saving...</span>
               </>
             ) : (
               <>
-                <Check className="h-4 w-4" />
-                <span>Save Changes</span>
+                <Check className="h-3.5 w-3.5 stroke-[2]" />
+                <span>Save changes</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Main Edit Form */}
-      <form onSubmit={handleSaveEdit} className="space-y-6">
+      {/* Main 2-Column Editorial Edit Form */}
+      <form onSubmit={handleSaveEdit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 space-y-5 min-w-0">
         {/* SECTION 1: BASIC PRODUCT IDENTITY */}
-        <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-foreground">1. Equipment Identification</h2>
-              <p className="text-xs text-muted-foreground">General equipment title, classification, brand, and rental description.</p>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">Equipment identification</h2>
+              <p className="text-xs text-muted-foreground">Title, category, technical specs, and description</p>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border">
-              Core Specs
+            <span className="text-xs font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg border border-border">
+              Core specs
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-foreground mb-1">
+            <label className="block text-xs font-medium text-foreground mb-1">
               Product Title <span className="text-destructive">*</span>
             </label>
             <input
@@ -691,6 +768,107 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
             </div>
           </div>
 
+          {/* DYNAMIC CATEGORY TECHNICAL SPECIFICATIONS */}
+          {(() => {
+            const catLower = (editFormData.category || "").toLowerCase();
+            const matchedCat =
+              WIZARD_CATEGORIES.find(
+                (c) =>
+                  c.id.toLowerCase() === catLower ||
+                  c.label.toLowerCase() === catLower ||
+                  catLower.includes(c.id.toLowerCase()) ||
+                  (c.id === "computers" && (catLower.includes("laptop") || catLower.includes("computer"))) ||
+                  (c.id === "cameras" && catLower.includes("camera"))
+              ) || WIZARD_CATEGORIES[0];
+
+            if (!matchedCat?.specFields?.length) return null;
+            return (
+              <div className="space-y-2 pt-3 border-t border-border/60">
+                <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <span>{matchedCat.label} Technical Specifications</span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {matchedCat.specFields.map((field) => (
+                    <div key={field.id} className={field.span || ""}>
+                      <span className="text-[10px] font-semibold text-foreground">{field.label}</span>
+                      <input
+                        type="text"
+                        value={techSpecs[field.id] || ""}
+                        onChange={(e) =>
+                          setTechSpecs((prev) => ({ ...prev, [field.id]: e.target.value }))
+                        }
+                        placeholder={field.placeholder}
+                        className="w-full mt-0.5 px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs focus:ring-2 focus:ring-primary outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* OPTIONAL ADDITIONAL SPECIFICATIONS */}
+          <div className="space-y-2 pt-3 border-t border-border/60">
+            <label className="text-xs font-bold text-foreground">
+              Additional Specifications (Optional)
+            </label>
+            {additionalSpecs.length > 0 && (
+              <div className="space-y-1.5">
+                {additionalSpecs.map((s, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-2 rounded-xl bg-secondary/40 border border-border text-xs"
+                  >
+                    <span className="font-semibold text-foreground">
+                      {s.label}: <span className="font-normal text-muted-foreground">{s.value}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAdditionalSpecs((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-muted-foreground hover:text-destructive cursor-pointer"
+                      aria-label={`Remove ${s.label}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
+              <input
+                type="text"
+                value={newSpecLabel}
+                onChange={(e) => setNewSpecLabel(e.target.value)}
+                placeholder="e.g. Battery Capacity"
+                className="sm:col-span-2 px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs focus:ring-2 focus:ring-primary outline-none"
+              />
+              <input
+                type="text"
+                value={newSpecValue}
+                onChange={(e) => setNewSpecValue(e.target.value)}
+                placeholder="e.g. 5000 mAh"
+                className="sm:col-span-2 px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs focus:ring-2 focus:ring-primary outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newSpecLabel.trim() || !newSpecValue.trim()) return;
+                  setAdditionalSpecs((prev) => [
+                    ...prev,
+                    { label: newSpecLabel.trim(), value: newSpecValue.trim() },
+                  ]);
+                  setNewSpecLabel("");
+                  setNewSpecValue("");
+                }}
+                className="px-3 py-2 rounded-xl border border-border bg-secondary hover:bg-secondary/80 text-foreground text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-bold text-foreground mb-1">
               Product Description <span className="text-destructive">*</span>
@@ -707,13 +885,13 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
         </div>
 
         {/* SECTION 2: PRICING & AVAILABILITY */}
-        <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-foreground">2. Rental Rates & Availability</h2>
-              <p className="text-xs text-muted-foreground">Rental fee per day, security deposit, and live listing status.</p>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">Rental rates and availability</h2>
+              <p className="text-xs text-muted-foreground">Daily fee, refundable deposit, and listing status</p>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border">
+            <span className="text-xs font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg border border-border">
               Pricing
             </span>
           </div>
@@ -783,16 +961,18 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
             </div>
           </div>
         </div>
+        </div>
 
+        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 self-start min-w-0">
         {/* SECTION 3: PRODUCT PHOTOS & CAMERA CAPTURE */}
-        <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-foreground">3. Product Photography</h2>
-              <p className="text-xs text-muted-foreground">Capture your primary product photo using your real phone camera.</p>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">Product photography</h2>
+              <p className="text-xs text-muted-foreground">Cover photo and additional gallery angles</p>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border">
-              Phone Camera
+            <span className="text-xs font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg border border-border">
+              Media
             </span>
           </div>
 
@@ -811,7 +991,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
                 type="button"
                 onClick={() => setIsCameraModalOpen(true)}
                 disabled={isUploadingMedia}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <Camera className="h-4 w-4" />
                 <span>Take Photo</span>
@@ -855,7 +1035,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
                   {uploadProgress !== null && (
                     <div className="w-48 bg-white/20 rounded-full h-1.5 mt-2 overflow-hidden">
                       <div
-                        className="bg-primary h-full transition-all duration-300 rounded-full"
+                        className="bg-primary h-full transition-colors duration-300 rounded-full"
                         style={{ width: `${uploadProgress}%` }}
                       />
                     </div>
@@ -891,7 +1071,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
                 </p>
               </div>
               <label
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border bg-background hover:bg-secondary text-foreground text-xs font-bold transition-all shadow-xs ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border bg-background hover:bg-secondary text-foreground text-xs font-bold transition-colors shadow-xs ${
                   isUploadingMedia ? "opacity-50 pointer-events-none" : "cursor-pointer"
                 }`}
               >
@@ -993,13 +1173,13 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
         </div>
 
         {/* SECTION 4: CONDITION & DAMAGE DISCLOSURE */}
-        <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-foreground">4. Condition & Wear Disclosures</h2>
-              <p className="text-xs text-muted-foreground">Transparent disclosure protects your equipment during renter handovers.</p>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">Condition and disclosures</h2>
+              <p className="text-xs text-muted-foreground">Accurate condition notes protect your gear at handover</p>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border">
+            <span className="text-xs font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg border border-border">
               Inspection
             </span>
           </div>
@@ -1063,13 +1243,13 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
         </div>
 
         {/* SECTION 5: PICKUP LOCATION & INSTRUCTIONS */}
-        <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-foreground">5. Handover Location & Instructions</h2>
-              <p className="text-xs text-muted-foreground">Accurate handover location and specific instructions for verified renters.</p>
+              <h2 className="text-sm sm:text-base font-semibold text-foreground">Handover location</h2>
+              <p className="text-xs text-muted-foreground">City, area, and pickup instructions for renters</p>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border">
+            <span className="text-xs font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-lg border border-border">
               Pickup
             </span>
           </div>
@@ -1108,51 +1288,18 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-foreground mb-1">
-              Pickup Instructions & Landmarks
+            <label className="block text-xs font-medium text-foreground mb-1">
+              Pickup instructions &amp; landmarks
             </label>
             <input
               type="text"
               value={editFormData.pickupInstructions}
               onChange={(e) => setEditFormData({ ...editFormData, pickupInstructions: e.target.value })}
-              placeholder="e.g. Gate 2, near HDFC Bank ATM, please bring original Govt ID for physical verification"
-              className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs focus:outline-hidden focus:ring-1 focus:ring-foreground"
+              placeholder="e.g. Gate 2, near HDFC Bank ATM"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-hidden focus:ring-1 focus:ring-foreground"
             />
           </div>
         </div>
-
-        {/* BOTTOM STICKY ACTION BAR */}
-        <div className="sticky bottom-4 z-30 p-4 rounded-2xl bg-background/95 backdrop-blur-md border border-border shadow-elevation-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/payernt/products/$id", params: { id: product.id } })}
-            className="px-4 py-2 rounded-xl border border-border hover:bg-secondary text-xs font-semibold text-muted-foreground hover:text-foreground transition-all cursor-pointer"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            disabled={isSavingEdit || isUploadingMedia}
-            className="px-6 py-2.5 rounded-xl bg-accent-primary hover:bg-accent-hover text-white text-xs sm:text-sm font-bold active:scale-[0.98] cursor-pointer shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
-          >
-            {isUploadingMedia ? (
-              <>
-                <RefreshCw className="h-4 w-4 animate-spin" />
-                <span>Uploading Media...</span>
-              </>
-            ) : isSavingEdit ? (
-              <>
-                <RefreshCw className="h-4 w-4 animate-spin" />
-                <span>Saving Changes...</span>
-              </>
-            ) : (
-              <>
-                <Check className="h-4 w-4" />
-                <span>Save Changes</span>
-              </>
-            )}
-          </button>
         </div>
       </form>
     </div>

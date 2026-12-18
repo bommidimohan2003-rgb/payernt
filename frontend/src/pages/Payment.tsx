@@ -457,7 +457,7 @@ export default function Payment() {
                 <Clock className="h-3 w-3" />
                 Escrow Gateway Verification
               </span>
-              <h2 className="text-xl font-extrabold text-neutral-900 dark:text-white">
+              <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">
                 Processing your payment...
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -498,7 +498,7 @@ export default function Payment() {
                 <ShieldCheck className="h-3 w-3" />
                 Booking Confirmed & Escrow Secured
               </span>
-              <h2 className="text-2xl font-extrabold text-neutral-900 dark:text-white">
+              <h2 className="text-2xl font-semibold text-neutral-900 dark:text-white">
                 Payment Successful!
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -542,7 +542,7 @@ export default function Payment() {
                 </div>
                 <div>
                   <span className="text-[10px] text-neutral-400 uppercase font-semibold">Amount Paid</span>
-                  <p className="font-mono font-extrabold text-base text-emerald-600 dark:text-emerald-400">
+                  <p className="font-mono font-semibold text-base text-emerald-600 dark:text-emerald-400">
                     ₹{effectiveTotal.toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -612,7 +612,7 @@ export default function Payment() {
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20">
                 Payment Unsuccessful
               </span>
-              <h2 className="text-xl font-extrabold text-neutral-900 dark:text-white">
+              <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">
                 Payment Could Not Be Completed
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -674,7 +674,7 @@ export default function Payment() {
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                 Payment Verification Pending
               </span>
-              <h2 className="text-xl font-extrabold text-neutral-900 dark:text-white">
+              <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">
                 Payment Verification in Progress
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -736,7 +736,7 @@ export default function Payment() {
               <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 hidden sm:block" />
 
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-sm sm:text-base tracking-tight text-neutral-900 dark:text-white">
+                <span className="font-semibold text-sm sm:text-base tracking-tight text-neutral-900 dark:text-white">
                   paYent <span className="font-normal text-xs text-neutral-400">Checkout</span>
                 </span>
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
@@ -798,7 +798,7 @@ export default function Payment() {
                         type="button"
                         onClick={() => setSelectedMethod(m.id)}
                         className={cn(
-                          "flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer select-none",
+                          "flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none",
                           isSelected
                             ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
                             : "bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
@@ -828,7 +828,7 @@ export default function Payment() {
                           key={app.id}
                           onClick={() => setSelectedUpiApp(app.id)}
                           className={cn(
-                            "flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all",
+                            "flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors",
                             selectedUpiApp === app.id
                               ? "border-neutral-900 dark:border-white bg-neutral-50 dark:bg-white/[0.04]"
                               : "border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-700"
@@ -912,7 +912,7 @@ export default function Payment() {
                           type="button"
                           onClick={() => setSelectedBank(bank)}
                           className={cn(
-                            "py-2 px-3 rounded-xl border text-xs font-semibold text-center transition-all cursor-pointer",
+                            "py-2 px-3 rounded-xl border text-xs font-semibold text-center transition-colors cursor-pointer",
                             selectedBank === bank
                               ? "border-neutral-900 dark:border-white bg-neutral-50 dark:bg-white/[0.04] text-neutral-900 dark:text-white font-bold"
                               : "border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
@@ -941,7 +941,7 @@ export default function Payment() {
                           type="button"
                           onClick={() => setSelectedWallet(wallet)}
                           className={cn(
-                            "py-2 px-3 rounded-xl border text-xs font-semibold text-center transition-all cursor-pointer",
+                            "py-2 px-3 rounded-xl border text-xs font-semibold text-center transition-colors cursor-pointer",
                             selectedWallet === wallet
                               ? "border-neutral-900 dark:border-white bg-neutral-50 dark:bg-white/[0.04] text-neutral-900 dark:text-white font-bold"
                               : "border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
@@ -978,7 +978,7 @@ export default function Payment() {
               {/* Product & Rental Overview */}
               <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
-                  <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                  <span className="text-xs font-bold  text-neutral-400">
                     Order Summary
                   </span>
                   <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
@@ -1054,12 +1054,12 @@ export default function Payment() {
 
                   <div className="flex justify-between items-center pt-3 border-t border-neutral-200 dark:border-neutral-800">
                     <div>
-                      <span className="text-sm font-extrabold text-neutral-900 dark:text-white">
+                      <span className="text-sm font-semibold text-neutral-900 dark:text-white">
                         Total Amount Payable
                       </span>
                       <p className="text-[10px] text-neutral-400">Authoritative backend calculation</p>
                     </div>
-                    <span className="text-xl font-mono font-black text-neutral-900 dark:text-white">
+                    <span className="text-xl font-mono font-semibold text-neutral-900 dark:text-white">
                       ₹{effectiveTotal.toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -1130,7 +1130,7 @@ function ReceiptModal({ receipt, onClose }: { receipt: any; onClose: () => void 
         <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-neutral-700 dark:text-neutral-300" />
-            <h3 className="text-base font-extrabold text-neutral-900 dark:text-white">
+            <h3 className="text-base font-semibold text-neutral-900 dark:text-white">
               Official Rental Receipt
             </h3>
           </div>
@@ -1181,7 +1181,7 @@ function ReceiptModal({ receipt, onClose }: { receipt: any; onClose: () => void 
 
           <div className="flex justify-between items-center pt-2 border-t border-neutral-200 dark:border-neutral-800">
             <span className="font-bold text-neutral-900 dark:text-white">Total Amount:</span>
-            <span className="font-mono font-extrabold text-base text-neutral-900 dark:text-white">
+            <span className="font-mono font-semibold text-base text-neutral-900 dark:text-white">
               ₹{Number(receipt?.total_amount || 0).toLocaleString("en-IN")}
             </span>
           </div>

@@ -18,7 +18,7 @@ export function CallToAction() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-14 text-center overflow-hidden border border-border bg-card shadow-sm space-y-5 sm:space-y-6"
+          className="relative rounded-2xl sm:rounded-2xl p-6 sm:p-14 text-center overflow-hidden border border-border bg-card shadow-sm space-y-5 sm:space-y-6"
         >
           {/* Headline */}
           <h2 className="text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground font-display leading-tight max-w-3xl mx-auto">

@@ -356,7 +356,7 @@ export function HelpChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-auto sm:bottom-24 sm:right-6 z-50 w-auto sm:w-[410px] sm:max-w-[calc(100vw-2rem)] h-[min(70dvh,540px)] sm:h-[600px] sm:max-h-[calc(100vh-7rem)] rounded-3xl bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-[0_24px_64px_-12px_rgba(15,17,21,0.28),0_2px_8px_rgba(15,17,21,0.06)] flex flex-col overflow-hidden"
+            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-auto sm:bottom-24 sm:right-6 z-50 w-auto sm:w-[410px] sm:max-w-[calc(100vw-2rem)] h-[min(70dvh,540px)] sm:h-[600px] sm:max-h-[calc(100vh-7rem)] rounded-2xl bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-2xl border border-neutral-200/80 dark:border-white/10 shadow-[0_24px_64px_-12px_rgba(15,17,21,0.28),0_2px_8px_rgba(15,17,21,0.06)] flex flex-col overflow-hidden"
           >
             {/* Header: Frosted Editorial Header */}
             <div className="px-4 py-3 bg-white/80 dark:bg-[#16181D]/85 backdrop-blur-xl text-neutral-950 dark:text-white flex items-center justify-between border-b border-neutral-200/70 dark:border-white/10 shrink-0 h-[58px]">
@@ -376,7 +376,7 @@ export function HelpChatbot() {
                     )}
                   </div>
                   <div className="flex items-center gap-1.5 text-[10.5px] text-neutral-500 dark:text-neutral-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     <span>{isPayerntRoute ? "Online • Lender Assistant" : "Online • Renter Assistant"}</span>
                   </div>
                 </div>

@@ -69,13 +69,13 @@ function ChoiceTitle({
   symbolClassName?: string;
 }) {
   return (
-    <span className={`inline-flex items-center tracking-tight font-extrabold ${className}`}>
+    <span className={`inline-flex items-center tracking-tight font-semibold ${className}`}>
       {name.split("").map((char, i) => (
         <span
           key={i}
           className={
             char === "₹"
-              ? `font-serif font-black mx-[0.02em] text-[0.94em] ${symbolClassName}`
+              ? `font-serif font-semibold mx-[0.02em] text-[0.94em] ${symbolClassName}`
               : ""
           }
         >
@@ -91,12 +91,12 @@ function ChoiceTitle({
 
 /** Wordmark for paYent */
 function BrandTitle({
-  className = "text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight",
+  className = "text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight",
 }: {
   className?: string;
 }) {
   return (
-    <span className={`inline-flex items-center tracking-tight font-extrabold font-display ${className}`}>
+    <span className={`inline-flex items-center tracking-tight font-semibold font-display ${className}`}>
       paYent
       <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground/70 ml-1 self-start -mt-0.5">
         ™
@@ -152,7 +152,7 @@ export function ProductSelection() {
 
       {/* TOP-LEFT CORNER BRAND MARK (MOBILE ONLY) */}
       <div className="fixed top-5 left-5 sm:top-6 sm:left-8 z-40 md:hidden select-none">
-        <BrandTitle className="text-sm sm:text-base font-extrabold tracking-tight text-foreground" />
+        <BrandTitle className="text-sm sm:text-base font-semibold tracking-tight text-foreground" />
       </div>
 
       {/* ================================================================== */}
@@ -167,7 +167,7 @@ export function ProductSelection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: smoothEase }}
           >
-            <BrandTitle className="text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-foreground" />
+            <BrandTitle className="text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight text-foreground" />
           </motion.div>
 
           {/* Tagline 1 */}
@@ -380,7 +380,7 @@ export function ProductSelection() {
               <div className="my-3">
                 <ChoiceTitle
                   name="paye₹nt"
-                  className="text-5xl lg:text-7xl xl:text-8xl font-extrabold text-foreground tracking-tight"
+                  className="text-5xl lg:text-7xl xl:text-8xl font-semibold text-foreground tracking-tight"
                 />
               </div>
 
@@ -483,7 +483,7 @@ export function ProductSelection() {
               <div className="my-3">
                 <ChoiceTitle
                   name="pay₹ent"
-                  className="text-5xl lg:text-7xl xl:text-8xl font-extrabold text-foreground tracking-tight"
+                  className="text-5xl lg:text-7xl xl:text-8xl font-semibold text-foreground tracking-tight"
                 />
               </div>
 
@@ -557,7 +557,7 @@ export function ProductSelection() {
                 aria-label="paYent — Tap to choose between Lender and Renter pathways"
                 className="cursor-pointer outline-none select-none py-4 px-8 border border-border/80 hover:border-foreground/60 rounded-2xl bg-card/60 transition-colors focus-visible:ring-2 focus-visible:ring-foreground/50 backdrop-blur-md shadow-sm"
               >
-                <BrandTitle className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground" />
+                <BrandTitle className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground" />
               </button>
 
               <span className="text-xs font-medium text-muted-foreground/80 mt-3">
@@ -591,7 +591,7 @@ export function ProductSelection() {
                   transition={{ duration: 0.35, ease: smoothEase }}
                   className="shrink-0 flex-none self-center my-auto z-20 cursor-pointer outline-none select-none text-left p-2 sm:p-2.5 border border-border/80 hover:border-foreground/60 rounded-2xl bg-card/80 transition-colors backdrop-blur-md focus-visible:ring-2 focus-visible:ring-foreground/50 shadow-xs group -mr-[1px]"
                 >
-                  <BrandTitle className="text-base xs:text-lg font-extrabold tracking-tight text-foreground" />
+                  <BrandTitle className="text-base xs:text-lg font-semibold tracking-tight text-foreground" />
                   <div className="text-[10px] font-medium text-muted-foreground/80 group-hover:text-foreground/90 transition-colors mt-0.5">
                     Tap to close
                   </div>
@@ -666,7 +666,7 @@ export function ProductSelection() {
                       <div className="mt-0.5">
                         <ChoiceTitle
                           name="paye₹nt"
-                          className="text-sm xs:text-[15px] font-extrabold text-foreground"
+                          className="text-sm xs:text-[15px] font-semibold text-foreground"
                         />
                       </div>
                     </div>
@@ -714,7 +714,7 @@ export function ProductSelection() {
                       <div className="mt-0.5">
                         <ChoiceTitle
                           name="pay₹ent"
-                          className="text-sm xs:text-[15px] font-extrabold text-foreground"
+                          className="text-sm xs:text-[15px] font-semibold text-foreground"
                         />
                       </div>
                     </div>
@@ -729,7 +729,7 @@ export function ProductSelection() {
                         title="Add Product to Rental Bag"
                       >
                         <ShoppingBag className="w-3 h-3" />
-                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-foreground text-background rounded-full flex items-center justify-center text-[6px] font-black leading-none">
+                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-foreground text-background rounded-full flex items-center justify-center text-[6px] font-semibold leading-none">
                           +
                         </span>
                       </div>

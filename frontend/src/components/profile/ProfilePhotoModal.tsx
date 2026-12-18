@@ -197,7 +197,7 @@ export function ProfilePhotoModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-md p-6 rounded-3xl bg-card border border-border shadow-2xl space-y-5 relative overflow-hidden text-center">
+      <div className="w-full max-w-md p-6 rounded-2xl bg-card border border-border shadow-2xl space-y-5 relative overflow-hidden text-center">
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2 text-left">
@@ -205,7 +205,7 @@ export function ProfilePhotoModal({
               <Camera className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-base text-foreground font-display">
+              <h3 className="font-semibold text-base text-foreground font-display">
                 Profile Photo
               </h3>
               <p className="text-[11px] text-muted-foreground font-medium">
@@ -248,9 +248,9 @@ export function ProfilePhotoModal({
                   setStep("camera");
                   startCameraStream();
                 }}
-                className="w-full flex items-center justify-center gap-3.5 p-4 rounded-2xl border border-primary/30 bg-primary/10 hover:bg-primary/20 hover:border-primary/50 text-foreground transition-all cursor-pointer group shadow-xs"
+                className="w-full flex items-center justify-center gap-3.5 p-4 rounded-2xl border border-primary/30 bg-primary/10 hover:bg-primary/20 hover:border-primary/50 text-foreground transition-colors cursor-pointer group shadow-xs"
               >
-                <div className="p-3 rounded-full bg-primary text-primary-foreground group-hover:scale-105 transition-transform shadow-md">
+                <div className="p-3 rounded-full bg-primary text-primary-foreground  transition-transform shadow-md">
                   <Camera className="h-6 w-6" />
                 </div>
                 <div className="text-left">
@@ -348,7 +348,7 @@ export function ProfilePhotoModal({
                 type="button"
                 onClick={handleCaptureSelfie}
                 disabled={isStartingCamera || !!cameraError}
-                className="font-extrabold text-xs py-3 rounded-xl bg-primary text-primary-foreground cursor-pointer shadow-md flex items-center justify-center gap-1.5"
+                className="font-semibold text-xs py-3 rounded-xl bg-primary text-primary-foreground cursor-pointer shadow-md flex items-center justify-center gap-1.5"
               >
                 <Camera className="h-4 w-4" />
                 <span>Capture Selfie</span>
@@ -393,7 +393,7 @@ export function ProfilePhotoModal({
                 onClick={handleConfirmSave}
                 loading={isSaving}
                 disabled={isSaving}
-                className="font-extrabold text-xs py-3 rounded-xl bg-primary text-primary-foreground cursor-pointer shadow-lg flex items-center justify-center gap-1.5"
+                className="font-semibold text-xs py-3 rounded-xl bg-primary text-primary-foreground cursor-pointer shadow-lg flex items-center justify-center gap-1.5"
               >
                 <Check className="h-4 w-4" />
                 <span>Save Photo</span>

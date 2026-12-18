@@ -725,7 +725,7 @@ export function LiveRentalQueue({
 
   return (
     <div
-      className={`w-full rounded-2xl border p-4 sm:p-5 shadow-sm space-y-5 transition-all text-left backdrop-blur-md ${
+      className={`w-full rounded-2xl border p-4 sm:p-5 shadow-sm space-y-5 transition-colors text-left backdrop-blur-md ${
         isCancelled
           ? "border-red-500/30 bg-red-500/[0.03] dark:bg-red-950/[0.08]"
           : "border-black/10 dark:border-[#A1A1AA]/20 bg-white/95 dark:bg-[#1E1E1E]/95"
@@ -745,7 +745,7 @@ export function LiveRentalQueue({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-extrabold text-sm sm:text-base text-neutral-950 dark:text-[#F5F5F5] font-display whitespace-nowrap">
+              <h4 className="font-semibold text-sm sm:text-base text-neutral-950 dark:text-[#F5F5F5] font-display whitespace-nowrap">
                 Live Rental Queue
               </h4>
               {isCancelled ? (
@@ -805,7 +805,7 @@ export function LiveRentalQueue({
             aria-expanded={isExpanded}
             aria-controls={`rental-queue-details-${orderId}`}
             aria-label={isExpanded ? "Collapse Live Rental Queue" : "Expand Live Rental Queue"}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border border-black/10 dark:border-white/10 bg-neutral-100 dark:bg-white/10 hover:bg-neutral-200 dark:hover:bg-white/15 text-neutral-800 dark:text-[#F5F5F5] whitespace-nowrap shrink-0 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer border border-black/10 dark:border-white/10 bg-neutral-100 dark:bg-white/10 hover:bg-neutral-200 dark:hover:bg-white/15 text-neutral-800 dark:text-[#F5F5F5] whitespace-nowrap shrink-0 shadow-2xs"
           >
             <span>{isExpanded ? "Collapse" : "Expand"}</span>
             <ChevronDown
@@ -821,7 +821,7 @@ export function LiveRentalQueue({
       {isExpanded && (
         <div
           id={`rental-queue-details-${orderId}`}
-          className="space-y-4 pt-3 border-t border-black/5 dark:border-white/5 transition-all"
+          className="space-y-4 pt-3 border-t border-black/5 dark:border-white/5 transition-colors"
         >
           {/* Prominent Cancellation Status Banner */}
           {isCancelled && (
@@ -934,7 +934,7 @@ export function LiveRentalQueue({
       <div className="rounded-xl border border-black/5 dark:border-white/10 bg-neutral-50 dark:bg-[#1E1E1E]/80 p-4 sm:p-5 relative overflow-hidden">
         {/* Subtle accent glow */}
         <div
-          className={`absolute -right-10 -top-10 h-32 w-32 rounded-full blur-3xl pointer-events-none transition-all ${
+          className={`absolute -right-10 -top-10 h-32 w-32 rounded-full blur-3xl pointer-events-none transition-colors ${
             isCancelled
               ? "bg-red-500/10"
               : timer.state === "RUNNING"
@@ -948,7 +948,7 @@ export function LiveRentalQueue({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-center">
           {/* Box A: Elapsed Duration */}
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-500 dark:text-[#A1A1AA] ">
               {isCancelled ? (
                 <>
                   <XCircle className="h-3.5 w-3.5 text-red-500 shrink-0" />
@@ -956,7 +956,7 @@ export function LiveRentalQueue({
                 </>
               ) : timer.state === "RUNNING" ? (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
                   <span>Live Rental Elapsed Time</span>
                 </>
               ) : timer.state === "STOPPED" ? (
@@ -972,7 +972,7 @@ export function LiveRentalQueue({
               )}
             </div>
 
-            <div className="text-xl sm:text-2xl font-black font-mono tracking-tight text-neutral-950 dark:text-[#F5F5F5]">
+            <div className="text-xl sm:text-2xl font-semibold font-mono tracking-tight text-neutral-950 dark:text-[#F5F5F5]">
               {isCancelled ? (
                 timer.state === "CANCELLED" ? (
                   <div className="space-y-0.5">
@@ -1020,7 +1020,7 @@ export function LiveRentalQueue({
 
           {/* Box B: Time Remaining / Target */}
           <div className="space-y-1 sm:border-l border-black/5 dark:border-white/10 sm:pl-4">
-            <div className="text-[11px] font-bold text-neutral-500 dark:text-[#A1A1AA] uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-neutral-500 dark:text-[#A1A1AA] ">
               {isCancelled
                 ? "Rental Period Status"
                 : timer.state === "STOPPED"
@@ -1032,7 +1032,7 @@ export function LiveRentalQueue({
                 isCancelled
                   ? "text-red-600 dark:text-red-400"
                   : timer.isOverdue
-                  ? "text-red-500 dark:text-red-400 animate-pulse"
+                  ? "text-red-500 dark:text-red-400"
                   : timer.state === "RUNNING"
                   ? "text-neutral-900 dark:text-[#F5F5F5]"
                   : "text-neutral-500 dark:text-[#A1A1AA]"
@@ -1062,7 +1062,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("return_initiated", "Return Initiated")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Updating..." : "Initiate Return to Owner"}</span>
@@ -1074,7 +1074,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("handed_back", "Return Handover Received")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Pause className="h-3.5 w-3.5 fill-current" />
                         <span>{isAdvancing ? "Updating..." : "Confirm Return Handover"}</span>
@@ -1086,7 +1086,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("awaiting_inspection", "Gear Inspection Started")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <SearchCheck className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Updating..." : "Inspect Equipment Condition"}</span>
@@ -1098,7 +1098,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("completed", "Rental Finalized")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Award className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Finalizing..." : "Finalize Equipment Return"}</span>
@@ -1122,7 +1122,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("ready_for_pickup", "Gear Packed & Ready")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Package className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Updating..." : "Mark Ready for Pickup"}</span>
@@ -1132,7 +1132,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("picked_up", "Pickup Verified (Timer Started)")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Play className="h-3.5 w-3.5 fill-current" />
                         <span>{isAdvancing ? "Starting Timer..." : "Confirm Pickup Handover"}</span>
@@ -1142,7 +1142,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("handed_back", "Return Verified (Timer Stopped)")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Pause className="h-3.5 w-3.5 fill-current" />
                         <span>{isAdvancing ? "Stopping Timer..." : "Confirm Return Received"}</span>
@@ -1152,7 +1152,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("awaiting_inspection", "Equipment Inspection Begun")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <SearchCheck className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Updating..." : "Start Gear Inspection"}</span>
@@ -1162,7 +1162,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("completed", "Rental Completed & Wallet Credited")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Award className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Finalizing..." : "Approve & Complete Rental"}</span>
@@ -1183,7 +1183,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("picked_up", "Pickup Confirmed (Timer Started)")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Play className="h-3.5 w-3.5 fill-current" />
                         <span>{isAdvancing ? "Starting Timer..." : "Confirm Gear Pickup"}</span>
@@ -1193,7 +1193,7 @@ export function LiveRentalQueue({
                       <button
                         onClick={() => handleAdvanceMilestone("return_initiated", "Return Initiated")}
                         disabled={isAdvancing}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>{isAdvancing ? "Updating..." : "Initiate Gear Return"}</span>
@@ -1237,7 +1237,7 @@ export function LiveRentalQueue({
               return (
                 <div
                   key={m.key}
-                  className={`flex flex-col items-center text-center p-2.5 rounded-xl border transition-all ${
+                  className={`flex flex-col items-center text-center p-2.5 rounded-xl border transition-colors ${
                     isCurrent
                       ? "border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-500/10 shadow-xs ring-1 ring-emerald-500/20"
                       : isCompleted
@@ -1250,7 +1250,7 @@ export function LiveRentalQueue({
                       isCompleted
                         ? "bg-emerald-500 text-white"
                         : isCurrent
-                        ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 animate-pulse"
+                        ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900"
                         : "bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-[#A1A1AA]"
                     }`}
                   >
@@ -1260,7 +1260,7 @@ export function LiveRentalQueue({
                   <span
                     className={`text-[11px] font-bold line-clamp-1 ${
                       isCurrent
-                        ? "text-neutral-950 dark:text-[#F5F5F5] font-extrabold"
+                        ? "text-neutral-950 dark:text-[#F5F5F5] font-semibold"
                         : isCompleted
                         ? "text-neutral-800 dark:text-neutral-300"
                         : "text-neutral-400 dark:text-[#A1A1AA]/60"
@@ -1297,7 +1297,7 @@ export function LiveRentalQueue({
               return (
                 <div
                   key={m.key}
-                  className={`flex items-start justify-between gap-3 p-3 rounded-xl border text-xs transition-all ${
+                  className={`flex items-start justify-between gap-3 p-3 rounded-xl border text-xs transition-colors ${
                     isCurrent
                       ? "border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-500/10 shadow-xs"
                       : isCompleted

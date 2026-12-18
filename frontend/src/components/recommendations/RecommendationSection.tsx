@@ -99,7 +99,7 @@ export function RecommendationSection({
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-primary/10">{getIcon()}</div>
             <div>
-              <h3 className="text-base font-extrabold tracking-tight text-foreground font-display">
+              <h3 className="text-base font-semibold tracking-tight text-foreground font-display">
                 {title}
               </h3>
               {subtitle && (
@@ -119,7 +119,7 @@ export function RecommendationSection({
             <div
               key={product.id}
               onClick={() => handleProductClick(product.id)}
-              className="group flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/80 hover:border-primary/50 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer"
+              className="group flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/80 hover:border-primary/50 transition-colors duration-200 shadow-sm hover:shadow-md cursor-pointer"
             >
               <img
                 src={product.image}
@@ -130,7 +130,7 @@ export function RecommendationSection({
                 <h4 className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">
                   {product.title}
                 </h4>
-                <p className="text-[11px] font-extrabold text-foreground mt-0.5">
+                <p className="text-[11px] font-semibold text-foreground mt-0.5">
                   ₹{product.price.toLocaleString("en-IN")}
                   <span className="text-[10px] text-muted-foreground font-normal">
                     /day
@@ -150,11 +150,11 @@ export function RecommendationSection({
         <div>
           <div className="flex items-center gap-2">
             {getIcon()}
-            <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+            <span className="text-xs font-semibold  text-primary">
               Curated Selection
             </span>
           </div>
-          <h3 className="text-2xl font-extrabold text-foreground font-display mt-1">
+          <h3 className="text-2xl font-semibold text-foreground font-display mt-1">
             {title}
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -178,13 +178,13 @@ export function RecommendationSection({
             <div
               key={product.id}
               onClick={() => handleProductClick(product.id)}
-              className="group rounded-3xl p-3.5 bg-card border border-border hover:border-primary/40 transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
+              className="group rounded-2xl p-3.5 bg-card border border-border hover:border-primary/40 transition-colors duration-300 shadow-md hover:shadow-xl hover:-translate-y-1 cursor-pointer flex flex-col justify-between"
             >
               <div className="relative aspect-4/3 rounded-2xl overflow-hidden bg-secondary/30 mb-3">
                 <img
                   src={product.image}
                   alt={product.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover  transition-transform duration-500"
                 />
 
                 <button
@@ -192,7 +192,7 @@ export function RecommendationSection({
                   onClick={(e) => handleWishlistToggle(e, product.id)}
                   aria-label="Wishlist item"
                   className={cn(
-                    "absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer shadow-md",
+                    "absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-colors duration-200 cursor-pointer shadow-md",
                     isWishlisted
                       ? "bg-rose-500 text-white"
                       : "bg-black/40 text-white hover:bg-black/60",
@@ -203,7 +203,7 @@ export function RecommendationSection({
                   />
                 </button>
 
-                <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-wider">
+                <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-white ">
                   {product.category}
                 </div>
               </div>
@@ -221,7 +221,7 @@ export function RecommendationSection({
                   </div>
 
                   <div className="block group-hover:text-primary transition-colors">
-                    <h3 className="font-extrabold text-sm md:text-base text-foreground line-clamp-1">
+                    <h3 className="font-semibold text-sm md:text-base text-foreground line-clamp-1">
                       {product.title}
                     </h3>
                   </div>
@@ -237,7 +237,7 @@ export function RecommendationSection({
                     <span className="text-xs text-muted-foreground font-medium block">
                       Daily Rental
                     </span>
-                    <span className="text-base md:text-lg font-black text-foreground">
+                    <span className="text-base md:text-lg font-semibold text-foreground">
                       ₹{product.price.toLocaleString("en-IN")}
                       <span className="text-xs font-normal text-muted-foreground">
                         /day

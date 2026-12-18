@@ -75,7 +75,7 @@ export const OwnershipTransferTab: React.FC<OwnershipTransferTabProps> = ({ onRe
         <div className="space-y-6">
           {/* Incoming Transfers */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+            <h4 className="text-xs font-bold  text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
               <span>Incoming Transfers</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold">
                 {transfers.incoming.length}
@@ -129,7 +129,7 @@ export const OwnershipTransferTab: React.FC<OwnershipTransferTabProps> = ({ onRe
 
           {/* Outgoing Transfers */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+            <h4 className="text-xs font-bold  text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
               <span>Outgoing Requests</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-bold">
                 {transfers.outgoing.length}

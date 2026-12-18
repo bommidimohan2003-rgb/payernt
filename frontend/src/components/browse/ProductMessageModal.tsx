@@ -186,7 +186,7 @@ export function ProductMessageModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-lg rounded-3xl border border-border/80 bg-card shadow-2xl overflow-hidden flex flex-col max-h-[85vh] z-10 text-left"
+          className="relative w-full max-w-lg rounded-2xl border border-border/80 bg-card shadow-2xl overflow-hidden flex flex-col max-h-[85vh] z-10 text-left"
         >
           {/* Header Bar */}
           <div className="p-4 sm:p-5 border-b border-border/70 flex items-center justify-between bg-secondary/30">
@@ -203,7 +203,7 @@ export function ProductMessageModal({
               <div>
                 <div className="flex items-center gap-1.5">
                   <h3 className="font-bold text-sm text-foreground">{ownerName}</h3>
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">
                     ★ {product.owner?.rating?.toFixed(1) || "5.0"}
                   </span>
                 </div>
@@ -230,7 +230,7 @@ export function ProductMessageModal({
               className="h-12 w-12 rounded-xl object-cover border border-border bg-card shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-wider text-muted-foreground">
+              <span className="text-[9px] font-semibold  text-muted-foreground">
                 Inquiry for {product.category}
               </span>
               <h4 className="font-bold text-xs sm:text-sm text-foreground truncate">
@@ -285,7 +285,7 @@ export function ProductMessageModal({
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(prompt)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-card hover:bg-secondary text-muted-foreground hover:text-foreground border border-border whitespace-nowrap cursor-pointer transition-all shrink-0 active:scale-95"
+                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-card hover:bg-secondary text-muted-foreground hover:text-foreground border border-border whitespace-nowrap cursor-pointer transition-colors shrink-0"
               >
                 {prompt}
               </button>
@@ -311,7 +311,7 @@ export function ProductMessageModal({
               type="button"
               disabled={!messageText.trim()}
               onClick={() => handleSendMessage()}
-              className="p-2.5 rounded-2xl bg-foreground text-background font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0 active:scale-95 shadow-xs"
+              className="p-2.5 rounded-2xl bg-foreground text-background font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 shadow-xs"
               title="Send Message"
             >
               <Send className="h-4 w-4" />

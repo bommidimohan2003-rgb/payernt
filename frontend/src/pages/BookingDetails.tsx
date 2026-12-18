@@ -395,13 +395,13 @@ export function BookingDetails() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-            <div className="md:col-span-2 h-64 bg-muted/40 rounded-3xl" />
+            <div className="md:col-span-2 h-64 bg-muted/40 rounded-2xl" />
 
-            <div className="h-64 bg-muted/40 rounded-3xl" />
+            <div className="h-64 bg-muted/40 rounded-2xl" />
 
           </div>
 
-          <div className="h-48 bg-muted/30 rounded-3xl" />
+          <div className="h-48 bg-muted/30 rounded-2xl" />
 
         </div>
 
@@ -425,7 +425,7 @@ export function BookingDetails() {
 
         </div>
 
-        <h1 className="text-2xl font-black text-foreground">
+        <h1 className="text-2xl font-semibold text-foreground">
 
           Booking Not Found
 
@@ -445,7 +445,7 @@ export function BookingDetails() {
 
             onClick={() => fetchBooking(true)}
 
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-bold hover:bg-secondary transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-bold hover:bg-secondary transition-colors cursor-pointer"
 
           >
 
@@ -459,7 +459,7 @@ export function BookingDetails() {
 
             onClick={() => navigate({ to: "/payent/bookings" })}
 
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-90 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background text-xs font-bold shadow-md hover:opacity-90 transition-colors cursor-pointer"
 
           >
 
@@ -536,7 +536,7 @@ export function BookingDetails() {
 
             <div className="flex items-center gap-2.5 flex-wrap">
 
-              <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
 
                 Booking Details
 
@@ -597,7 +597,7 @@ export function BookingDetails() {
 
               onClick={() => fetchBooking(false)}
 
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-secondary transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
 
             >
 
@@ -613,7 +613,7 @@ export function BookingDetails() {
 
               params={{ id: booking.productId }}
 
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-foreground text-background text-xs font-bold shadow-sm hover:opacity-90 transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-foreground text-background text-xs font-bold shadow-sm hover:opacity-90 transition-colors"
 
             >
 
@@ -649,7 +649,7 @@ export function BookingDetails() {
 
           <div className="space-y-1 text-xs sm:text-sm">
 
-            <h2 className="font-black text-emerald-900 dark:text-emerald-200">
+            <h2 className="font-semibold text-emerald-900 dark:text-emerald-200">
 
               Booking Confirmed & Under Protection
 
@@ -675,7 +675,7 @@ export function BookingDetails() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Product Details Card */}
-          <div className="relative md:col-span-2 rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 space-y-6 shadow-sm text-left">
+          <div className="relative md:col-span-2 rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 space-y-6 shadow-sm text-left">
             <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
               <Package className="h-3.5 w-3.5 text-primary" />
               <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -709,13 +709,13 @@ export function BookingDetails() {
 
               <div className="space-y-2 flex-1">
 
-                <div className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-secondary text-muted-foreground border border-border">
+                <div className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold  bg-secondary text-muted-foreground border border-border">
 
                   {booking.category || "Tech Equipment"}
 
                 </div>
 
-                <h3 className="text-xl font-black text-foreground tracking-tight">
+                <h3 className="text-xl font-semibold text-foreground tracking-tight">
 
                   {booking.productTitle}
 
@@ -741,7 +741,7 @@ export function BookingDetails() {
 
                     Daily Rate:{" "}
 
-                    <span className="text-foreground font-extrabold text-sm">
+                    <span className="text-foreground font-semibold text-sm">
 
                       ₹{booking.dailyRate.toLocaleString("en-IN")}
 
@@ -773,13 +773,13 @@ export function BookingDetails() {
 
                 <div>
 
-                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                  <div className="text-[10px] font-bold text-muted-foreground ">
 
                     Rental Start
 
                   </div>
 
-                  <div className="font-black text-foreground text-sm">
+                  <div className="font-semibold text-foreground text-sm">
 
                     {formatBookingDateTime(booking.startDate)}
 
@@ -801,13 +801,13 @@ export function BookingDetails() {
 
                 <div>
 
-                  <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                  <div className="text-[10px] font-bold text-muted-foreground ">
 
                     Rental Return
 
                   </div>
 
-                  <div className="font-black text-foreground text-sm">
+                  <div className="font-semibold text-foreground text-sm">
 
                     {formatBookingDateTime(booking.endDate)}
 
@@ -827,7 +827,7 @@ export function BookingDetails() {
 
               <div className="flex items-center justify-between">
 
-                <span className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <span className="text-xs font-semibold  text-muted-foreground flex items-center gap-1.5">
 
                   <MapPin className="w-3.5 h-3.5 text-primary" />
 
@@ -835,7 +835,7 @@ export function BookingDetails() {
 
                 </span>
 
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-primary/10 text-primary border border-primary/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-primary/10 text-primary border border-primary/20">
 
                   {booking.deliveryMethod === "pickup"
 
@@ -912,7 +912,7 @@ export function BookingDetails() {
           {/* Right Column: Pricing & Authorized Vendor Card */}
           <div className="space-y-6">
             {/* Authorized Vendor Card */}
-            <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 space-y-4 shadow-sm text-left">
+            <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 space-y-4 shadow-sm text-left">
               <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                 <User className="w-3.5 h-3.5 text-primary" />
                 <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -922,7 +922,7 @@ export function BookingDetails() {
 
               <div className="flex items-center gap-3">
 
-                <div className="w-11 h-11 rounded-2xl bg-secondary border border-border flex items-center justify-center font-black text-foreground text-sm">
+                <div className="w-11 h-11 rounded-2xl bg-secondary border border-border flex items-center justify-center font-semibold text-foreground text-sm">
 
                   {vendorName.slice(0, 2).toUpperCase()}
 
@@ -930,7 +930,7 @@ export function BookingDetails() {
 
                 <div className="space-y-0.5">
 
-                  <div className="flex items-center gap-1.5 font-black text-foreground text-sm">
+                  <div className="flex items-center gap-1.5 font-semibold text-foreground text-sm">
 
                     <span>{vendorName}</span>
 
@@ -993,7 +993,7 @@ export function BookingDetails() {
 
 
             {/* Financial Summary Card */}
-            <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 space-y-4 shadow-sm text-left">
+            <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 space-y-4 shadow-sm text-left">
               <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                 <CreditCard className="w-3.5 h-3.5 text-primary" />
                 <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -1041,7 +1041,7 @@ export function BookingDetails() {
 
                 </div>
 
-                <div className="pt-2 border-t border-border flex items-center justify-between font-black text-sm text-foreground">
+                <div className="pt-2 border-t border-border flex items-center justify-between font-semibold text-sm text-foreground">
 
                   <span>Total Paid / Escrow</span>
 
@@ -1072,7 +1072,7 @@ export function BookingDetails() {
 
 
             {/* Quick Links Card */}
-            <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 space-y-3 shadow-sm text-left">
+            <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 space-y-3 shadow-sm text-left">
               <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                 <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
                   Helpful Navigation
@@ -1087,7 +1087,7 @@ export function BookingDetails() {
 
                   params={{ id: booking.id }}
 
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border bg-secondary/40 text-xs font-bold text-foreground hover:bg-secondary transition-all"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border bg-secondary/40 text-xs font-bold text-foreground hover:bg-secondary transition-colors"
 
                 >
 
@@ -1109,7 +1109,7 @@ export function BookingDetails() {
 
                   to="/payent/bookings"
 
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border bg-secondary/40 text-xs font-bold text-foreground hover:bg-secondary transition-all"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border bg-secondary/40 text-xs font-bold text-foreground hover:bg-secondary transition-colors"
 
                 >
 
@@ -1129,7 +1129,7 @@ export function BookingDetails() {
 
                   to="/orders"
 
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 transition-all"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 transition-colors"
 
                 >
 
@@ -1156,7 +1156,7 @@ export function BookingDetails() {
 
 
         {/* Next Steps for Renter */}
-        <div className="relative rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 space-y-4 shadow-sm text-left">
+        <div className="relative rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-5 sm:p-6 space-y-4 shadow-sm text-left">
           <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
             <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -1170,7 +1170,7 @@ export function BookingDetails() {
 
             <div className="p-4 rounded-2xl bg-secondary/30 border border-border/80 space-y-1.5">
 
-              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-black text-xs flex items-center justify-center">
+              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center">
 
                 1
 
@@ -1196,7 +1196,7 @@ export function BookingDetails() {
 
             <div className="p-4 rounded-2xl bg-secondary/30 border border-border/80 space-y-1.5">
 
-              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-black text-xs flex items-center justify-center">
+              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center">
 
                 2
 
@@ -1222,7 +1222,7 @@ export function BookingDetails() {
 
             <div className="p-4 rounded-2xl bg-secondary/30 border border-border/80 space-y-1.5">
 
-              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-black text-xs flex items-center justify-center">
+              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center">
 
                 3
 

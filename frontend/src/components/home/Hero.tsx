@@ -104,7 +104,7 @@ export function Hero() {
               <span className="sr-only">Rent Anything You Need</span>
               <span
                 aria-hidden="true"
-                className="block font-extrabold leading-[1.2] pb-0.5 text-transparent bg-clip-text bg-[radial-gradient(circle,#171717_0.95px,transparent_1.05px)] sm:bg-[radial-gradient(circle,#171717_1.05px,transparent_1.15px)] dark:bg-[radial-gradient(circle,#f5f5f5_0.95px,transparent_1.05px)] dark:sm:bg-[radial-gradient(circle,#f5f5f5_1.05px,transparent_1.15px)] [background-size:2.5px_2.5px] sm:[background-size:3px_3px]"
+                className="block font-semibold leading-[1.2] pb-0.5 text-transparent bg-clip-text bg-[radial-gradient(circle,#171717_0.95px,transparent_1.05px)] sm:bg-[radial-gradient(circle,#171717_1.05px,transparent_1.15px)] dark:bg-[radial-gradient(circle,#f5f5f5_0.95px,transparent_1.05px)] dark:sm:bg-[radial-gradient(circle,#f5f5f5_1.05px,transparent_1.15px)] [background-size:2.5px_2.5px] sm:[background-size:3px_3px]"
               >
                 <span className="block">Rent</span>
                 <span className="block pb-1">Anything</span>

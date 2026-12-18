@@ -306,7 +306,7 @@ export function PayrentKycPage() {
         <div className="flex items-center justify-between pb-2">
           <BackButton fallback="/profile" label="Back to Renter Profile" />
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold ">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>pay₹ent Customer Verification</span>
           </span>
@@ -314,7 +314,7 @@ export function PayrentKycPage() {
 
         {/* Heading */}
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground font-display">
             PAN Card Verification
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 leading-relaxed">
@@ -326,7 +326,7 @@ export function PayrentKycPage() {
 
         {/* Loading */}
         {loading ? (
-          <div className="p-12 rounded-3xl border border-border/80 bg-card flex flex-col items-center justify-center gap-3">
+          <div className="p-12 rounded-2xl border border-border/80 bg-card flex flex-col items-center justify-center gap-3">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
             <p className="text-xs font-semibold text-muted-foreground">
               Checking PAN KYC verification status...
@@ -336,7 +336,7 @@ export function PayrentKycPage() {
           <>
             {/* Status: APPROVED */}
             {kycStatus === "APPROVED" && (
-              <div className="p-6 rounded-3xl border border-emerald-500/30 bg-emerald-500/10 space-y-3">
+              <div className="p-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 font-bold text-base">
                     <CheckCircle2 className="h-6 w-6 shrink-0" />
@@ -383,7 +383,7 @@ export function PayrentKycPage() {
 
             {/* Status: PENDING */}
             {kycStatus === "PENDING" && (
-              <div className="p-6 rounded-3xl border border-amber-500/30 bg-amber-500/10 space-y-3">
+              <div className="p-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400 font-bold text-base">
                     <Clock className="h-6 w-6 shrink-0" />
@@ -474,7 +474,7 @@ export function PayrentKycPage() {
 
             {/* Status: REJECTED */}
             {kycStatus === "REJECTED" && (
-              <div className="p-6 rounded-3xl border border-rose-500/30 bg-rose-500/10 space-y-3">
+              <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 space-y-3">
                 <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400 font-bold text-base">
                   <AlertTriangle className="h-6 w-6 shrink-0" />
                   <span>PAN Card Verification Rejected</span>
@@ -497,7 +497,7 @@ export function PayrentKycPage() {
                     <button
                       type="button"
                       onClick={handleStartResubmission}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-foreground text-background font-bold text-xs hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-foreground text-background font-bold text-xs hover:opacity-90 transition-colors cursor-pointer shadow-sm"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       <span>Submit New PAN Document</span>
@@ -513,7 +513,7 @@ export function PayrentKycPage() {
               (kycStatus === "REJECTED" && !rejectionReason)) && (
               <form
                 onSubmit={handleSubmit}
-                className="relative rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-sm overflow-hidden kyc-secure-container select-none"
+                className="relative rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-sm overflow-hidden kyc-secure-container select-none"
                 data-kyc-form="true"
                 onContextMenu={protectProps.onContextMenu}
               >
@@ -571,7 +571,7 @@ export function PayrentKycPage() {
                       onCopy={protectProps.onCopy}
                       onCut={protectProps.onCut}
                       placeholder="ABCDE1234F"
-                      className="flex-1 bg-transparent outline-none text-sm font-mono uppercase tracking-wider text-foreground placeholder:text-muted-foreground select-none"
+                      className="flex-1 bg-transparent outline-none text-sm font-mono  text-foreground placeholder:text-muted-foreground select-none"
                       autoComplete="off"
                     />
                     <button
@@ -637,7 +637,7 @@ export function PayrentKycPage() {
                         setFileDialogOpen(true);
                         fileInputRef.current?.click();
                       }}
-                      className={`border-2 border-dashed rounded-3xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all hover:bg-secondary/40 text-center ${
+                      className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:bg-secondary/40 text-center ${
                         fileError
                           ? "border-destructive/80 bg-destructive/5"
                           : "border-border bg-secondary/15"
@@ -668,7 +668,7 @@ export function PayrentKycPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="p-4 sm:p-5 rounded-3xl border border-border bg-secondary/20 space-y-4">
+                    <div className="p-4 sm:p-5 rounded-2xl border border-border bg-secondary/20 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
@@ -757,7 +757,7 @@ export function PayrentKycPage() {
                     <button
                       type="button"
                       onClick={handleCancelEdit}
-                      className="px-5 py-3 rounded-2xl border border-border bg-card hover:bg-secondary font-bold text-xs uppercase tracking-wider text-foreground cursor-pointer transition-colors"
+                      className="px-5 py-3 rounded-2xl border border-border bg-card hover:bg-secondary font-bold text-xs  text-foreground cursor-pointer transition-colors"
                     >
                       Cancel
                     </button>
@@ -765,7 +765,7 @@ export function PayrentKycPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-foreground text-background font-bold text-xs uppercase tracking-wider hover:opacity-90 active:scale-98 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-sm min-w-44"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-foreground text-background font-bold text-xs  hover:opacity-90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-sm min-w-44"
                   >
                     {submitting ? (
                       <>

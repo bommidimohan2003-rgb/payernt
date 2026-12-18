@@ -5,7 +5,7 @@ export function CreatorCommunity() {
   return (
     <section className="relative overflow-hidden bg-white dark:bg-[#1E1E1E] py-12 sm:py-16 text-neutral-900 dark:text-white transition-colors duration-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#071017] shadow-2xl">
+        <div className="relative rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#071017] shadow-2xl">
           {/* Background Cinematic Photo & Overlays */}
           <div className="absolute inset-0 z-0">
             <img

@@ -63,7 +63,7 @@ function getStatusBadgeClass(status: string): string {
   switch (status) {
     case "OUT_FOR_DELIVERY":
     case "NEAR_DESTINATION":
-      return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 animate-pulse";
+      return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30";
     case "DELIVERED":
       return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40";
     case "PREPARING":
@@ -786,11 +786,11 @@ export default function DeliveryTracking() {
                     return (
                       <div key={step.key} className="flex flex-col items-center text-center gap-1.5 min-w-0">
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                             isDone
                               ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
                               : isCurrent
-                                ? "bg-primary text-primary-foreground border-2 border-primary animate-pulse"
+                                ? "bg-primary text-primary-foreground border-2 border-primary"
                                 : "bg-secondary text-muted-foreground border border-border"
                           }`}
                         >
@@ -812,7 +812,7 @@ export default function DeliveryTracking() {
             {/* ETA Card */}
             <div className="card-premium p-5 space-y-3 bg-gradient-to-br from-card to-secondary/30">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
+                <span className="text-[10px]  font-semibold text-muted-foreground block">
                   Estimated Arrival (OSRM)
                 </span>
                 {etaMinutes != null && etaMinutes > 0 && !isDelivered && (
@@ -825,7 +825,7 @@ export default function DeliveryTracking() {
                 )}
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold tracking-tight text-foreground font-display">
+                <span className="text-3xl font-semibold tracking-tight text-foreground font-display">
                   {isDelivered
                     ? "Delivered"
                     : delivery.status === "NEAR_DESTINATION" && (etaMinutes == null || etaMinutes <= 1)
@@ -859,7 +859,7 @@ export default function DeliveryTracking() {
             {/* Live Bike Tracking Details Card */}
             <div className="card-premium p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5">
+                <span className="text-[10px]  font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Bike className="h-3.5 w-3.5 text-emerald-500" />
                   Live Tracking Details
                 </span>
@@ -905,7 +905,7 @@ export default function DeliveryTracking() {
               {(delivery.delivery_boy_name || delivery.delivery_boy_phone) && (
                 <div className="pt-2 border-t border-border flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+                    <span className="text-[10px]  text-muted-foreground block">
                       Assigned Delivery Partner
                     </span>
                     <span className="font-semibold text-foreground truncate block">
@@ -944,7 +944,7 @@ export default function DeliveryTracking() {
 
             {/* Counterparty Contact Card */}
             <div className="card-premium p-4 space-y-2.5">
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block">
+              <span className="text-[10px]  font-semibold text-muted-foreground block">
                 {isCustomer ? "Lender & Support Contact" : "Renter Information"}
               </span>
               <div className="flex items-center gap-2.5 text-sm font-medium">
@@ -983,7 +983,7 @@ export default function DeliveryTracking() {
                     <div className="p-4 rounded-2xl bg-card border border-border space-y-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-bold text-emerald-500 uppercase tracking-wider block">
+                          <span className="text-[11px] font-bold text-emerald-500  block">
                             Stage 8 • Handover Complete
                           </span>
                           <h4 className="text-base font-bold text-foreground mt-0.5">Inspect Your Product</h4>
@@ -1058,7 +1058,7 @@ export default function DeliveryTracking() {
                       {/* Action Button: Confirm & Generate PIN */}
                       {!inspectionConfirmed && !renterPinRevealed ? (
                         <Button
-                          className="w-full font-bold bg-[#F5F5F5] hover:bg-white text-[#050709] py-3 rounded-2xl shadow-md transition-all cursor-pointer"
+                          className="w-full font-bold bg-[#F5F5F5] hover:bg-white text-[#050709] py-3 rounded-2xl shadow-md transition-colors cursor-pointer"
                           disabled={
                             !inspectionChecklist.received ||
                             !inspectionChecklist.matchesBooking ||
@@ -1125,7 +1125,7 @@ export default function DeliveryTracking() {
                 <h4 className="font-semibold text-sm flex items-center justify-between">
                   <span>Courier &amp; Delivery Operations</span>
                   {isSharingLocation && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 font-bold animate-pulse">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 font-bold">
                       GPS Active
                     </span>
                   )}
@@ -1254,14 +1254,14 @@ export default function DeliveryTracking() {
       {/* COURIER VENDOR PICKUP OTP MODAL */}
       {showVendorOtpModal && (
         <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-background/80 backdrop-blur-md">
-          <div className="w-full max-w-md bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center">
                   <ShieldCheck className="h-6 w-6" />
                 </div>
                 {typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                  <span className="text-[10px] font-bold  px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
                     MOCK OTP — DEV
                   </span>
                 )}
@@ -1294,7 +1294,7 @@ export default function DeliveryTracking() {
                     setVendorOtpError(null);
                   }}
                   placeholder="Enter 6-Digit OTP"
-                  className="w-full text-center font-mono text-2xl font-black py-3 rounded-2xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  className="w-full text-center font-mono text-2xl font-semibold py-3 rounded-2xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
                 />
                 {vendorOtpError && (
                   <p className="text-xs text-destructive font-medium">{vendorOtpError}</p>
@@ -1322,14 +1322,14 @@ export default function DeliveryTracking() {
       {/* RENTER HANDOVER OTP MODAL */}
       {showRenterOtpModal && (
         <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-background/80 backdrop-blur-md">
-          <div className="w-full max-w-md bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 {typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                  <span className="text-[10px] font-bold  px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
                     MOCK OTP — DEV
                   </span>
                 )}
@@ -1362,7 +1362,7 @@ export default function DeliveryTracking() {
                     setRenterOtpError(null);
                   }}
                   placeholder="Enter 6-Digit OTP"
-                  className="w-full text-center font-mono text-2xl font-black py-3 rounded-2xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  className="w-full text-center font-mono text-2xl font-semibold py-3 rounded-2xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
                 />
                 {renterOtpError && (
                   <p className="text-xs text-destructive font-medium">{renterOtpError}</p>

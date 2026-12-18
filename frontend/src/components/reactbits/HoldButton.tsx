@@ -119,7 +119,7 @@ export function HoldButton({
           </>
         ) : isHolding ? (
           <>
-            <AlertTriangle className="h-4 w-4 animate-bounce" />
+            <AlertTriangle className="h-4 w-4" />
             <span>{holdText}</span>
           </>
         ) : (

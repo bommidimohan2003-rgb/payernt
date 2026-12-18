@@ -230,7 +230,7 @@ export function PayerntGlobalSearch({
               {matchingProducts.length > 0 && (
                 <>
                   <div className="px-2 pt-2 pb-1 flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                    <span className="text-[10px] font-mono  text-muted-foreground font-semibold">
                       MY LISTED GEAR
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono">
@@ -246,7 +246,7 @@ export function PayerntGlobalSearch({
                         type="button"
                         onClick={() => handleSelectProductItem(prod.id)}
                         onMouseEnter={() => setSelectedIndex(pIdx)}
-                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-primary text-primary-foreground shadow-xs"
                             : "text-foreground hover:bg-muted"
@@ -292,7 +292,7 @@ export function PayerntGlobalSearch({
               {matchingRequests.length > 0 && (
                 <>
                   <div className="px-2 pt-3 pb-1 border-t border-border mt-2 flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                    <span className="text-[10px] font-mono  text-muted-foreground font-semibold">
                       RENTAL BOOKINGS & HANDOVER
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono">
@@ -309,7 +309,7 @@ export function PayerntGlobalSearch({
                         type="button"
                         onClick={() => handleSelectRequestItem(req.id)}
                         onMouseEnter={() => setSelectedIndex(itemIndex)}
-                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-primary text-primary-foreground shadow-xs"
                             : "text-foreground hover:bg-muted"

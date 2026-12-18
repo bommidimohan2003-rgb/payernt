@@ -96,7 +96,7 @@ export function AgentMessage({
             return (
               <h5
                 key={lIdx}
-                className="font-semibold text-neutral-950 dark:text-white text-xs uppercase tracking-wider pt-2.5 pb-1 border-b border-neutral-200/80 dark:border-white/10"
+                className="font-semibold text-neutral-950 dark:text-white text-xs  pt-2.5 pb-1 border-b border-neutral-200/80 dark:border-white/10"
               >
                 {headingText}
               </h5>
@@ -192,7 +192,7 @@ export function AgentMessage({
         </div>
 
         {/* Message Surface */}
-        <div className="rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-[#1D2026] border border-neutral-200/80 dark:border-white/10 text-neutral-800 dark:text-neutral-100 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-all">
+        <div className="rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-[#1D2026] border border-neutral-200/80 dark:border-white/10 text-neutral-800 dark:text-neutral-100 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-colors">
           {renderFormattedContent(text)}
 
           {/* Unknown Question Fallback: Interactive Human Support Confirmation Actions */}
@@ -208,7 +208,7 @@ export function AgentMessage({
                     onSelectAction("Yes, connect me", "confirm_escalation");
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 active:scale-[0.97] text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 active:scale-[0.97] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Connect with human support"
               >
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -224,7 +224,7 @@ export function AgentMessage({
                     onSelectAction("No, I'll rephrase", "cancel_escalation");
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-50 dark:bg-white/5 border border-neutral-200/80 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/10 active:scale-[0.97] text-xs font-medium transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-50 dark:bg-white/5 border border-neutral-200/80 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/10 active:scale-[0.97] text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Decline human support and rephrase question"
               >
                 No, I'll rephrase
@@ -322,7 +322,7 @@ export function AgentMessage({
               </span>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 active:scale-97 transition-all shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 active:scale-97 transition-colors shrink-0"
                 onClick={onCloseChat}
               >
                 <LogIn className="h-3.5 w-3.5" />

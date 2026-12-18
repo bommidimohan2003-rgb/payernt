@@ -1,17 +1,12 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Calendar as CalendarIcon,
   CalendarOff,
   Check,
   RotateCcw,
   Plus,
-  Trash2,
   AlertCircle,
-  Lock,
-  Sparkles,
-  Info,
   CalendarDays,
   X,
 } from "lucide-react";
@@ -22,7 +17,6 @@ export interface VendorAvailabilityCalendarProps {
   initialBlockedDates?: string[];
   bookedDates?: string[];
   onDatesChange?: (blockedDates: string[]) => void;
-  // If in standalone product edit mode (e.g. LenderProductDetails)
   standalone?: boolean;
   onSave?: (blockedDates: string[]) => Promise<boolean | void>;
   onCancel?: () => void;
@@ -32,7 +26,6 @@ export interface VendorAvailabilityCalendarProps {
   subtitle?: string;
 }
 
-// Format Date object to YYYY-MM-DD safely
 export function formatDateKey(year: number, month: number, day: number): string {
   const m = String(month).padStart(2, "0");
   const d = String(day).padStart(2, "0");
@@ -47,19 +40,16 @@ export function parseDateKey(dateStr: string): { year: number; month: number; da
 }
 
 export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProps> = ({
-  productId,
   initialBlockedDates = [],
   bookedDates = [],
   onDatesChange,
   standalone = false,
   onSave,
-  onCancel,
   isSaving = false,
   className = "",
-  title = "Manage Availability",
-  subtitle = "Block specific dates or continuous date ranges when your equipment is unavailable due to personal use, servicing, or maintenance. Renters cannot book blocked dates.",
+  title = "Manage availability",
+  subtitle = "Block dates or ranges when equipment is unavailable for rent",
 }) => {
-  // Normalize saved blocked dates (YYYY-MM-DD, sorted, unique)
   const savedDatesSet = useMemo(() => {
     const s = new Set<string>();
     initialBlockedDates.forEach((d) => {
@@ -68,17 +58,14 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
     return s;
   }, [initialBlockedDates]);
 
-  // Current blocked dates state (draft before save, or live in wizard)
   const [currentBlockedDates, setCurrentBlockedDates] = useState<string[]>(() =>
     Array.from(savedDatesSet).sort()
   );
 
-  // Sync state if initialBlockedDates changes externally
   React.useEffect(() => {
     setCurrentBlockedDates(Array.from(savedDatesSet).sort());
   }, [savedDatesSet]);
 
-  // Booked dates set (from active renter reservations)
   const bookedDatesSet = useMemo(() => {
     const s = new Set<string>();
     bookedDates.forEach((d) => {
@@ -87,24 +74,17 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
     return s;
   }, [bookedDates]);
 
-  // Calendar Viewport Navigation (Year & Month)
   const today = useMemo(() => new Date(), []);
   const todayKey = useMemo(() => {
     return formatDateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
   }, [today]);
 
   const [viewYear, setViewYear] = useState<number>(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState<number>(today.getMonth() + 1); // 1-12
-
-  // Selection Mode: "single" or "range"
+  const [viewMonth, setViewMonth] = useState<number>(today.getMonth() + 1);
   const [selectionMode, setSelectionMode] = useState<"single" | "range">("single");
   const [rangeStart, setRangeStart] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
 
-  // Quick custom input
-  const [manualDateInput, setManualDateInput] = useState("");
-
-  // Track if there are unsaved modifications
   const hasUnsavedChanges = useMemo(() => {
     if (!standalone) return false;
     const currentSet = new Set(currentBlockedDates);
@@ -115,12 +95,8 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
     return false;
   }, [standalone, currentBlockedDates, savedDatesSet]);
 
-  // Month navigation handlers
   const handlePrevMonth = () => {
-    if (viewYear === today.getFullYear() && viewMonth <= today.getMonth() + 1) {
-      // Don't navigate to past months
-      return;
-    }
+    if (viewYear === today.getFullYear() && viewMonth <= today.getMonth() + 1) return;
     if (viewMonth === 1) {
       setViewYear((y) => y - 1);
       setViewMonth(12);
@@ -147,75 +123,55 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
     return viewYear === today.getFullYear() && viewMonth <= today.getMonth() + 1;
   }, [viewYear, viewMonth, today]);
 
-  // Generate days in the active month grid
-  const daysInMonth = useMemo(() => {
-    return new Date(viewYear, viewMonth, 0).getDate();
-  }, [viewYear, viewMonth]);
+  const daysInMonth = useMemo(() => new Date(viewYear, viewMonth, 0).getDate(), [viewYear, viewMonth]);
+  const firstDayOfWeek = useMemo(
+    () => new Date(viewYear, viewMonth - 1, 1).getDay(),
+    [viewYear, viewMonth]
+  );
+  const monthName = useMemo(
+    () => new Date(viewYear, viewMonth - 1, 1).toLocaleString("default", { month: "long" }),
+    [viewYear, viewMonth]
+  );
 
-  const firstDayOfWeek = useMemo(() => {
-    // 0 = Sunday, 1 = Monday, etc.
-    return new Date(viewYear, viewMonth - 1, 1).getDay();
-  }, [viewYear, viewMonth]);
-
-  const monthName = useMemo(() => {
-    return new Date(viewYear, viewMonth - 1, 1).toLocaleString("default", { month: "long" });
-  }, [viewYear, viewMonth]);
-
-  // Notify parent component of changes
   const updateBlockedList = (newList: string[]) => {
     const sorted = Array.from(new Set(newList)).sort();
     setCurrentBlockedDates(sorted);
-    if (onDatesChange) {
-      onDatesChange(sorted);
-    }
+    if (onDatesChange) onDatesChange(sorted);
   };
 
-  // Toggle single date
   const handleDateClick = (dateKey: string) => {
-    // Don't allow past dates
     if (dateKey < todayKey) {
-      toast.info("Past dates cannot be blocked.");
+      toast.info("Past dates cannot be blocked");
       return;
     }
 
-    // Don't allow blocking dates already booked by renters
     if (bookedDatesSet.has(dateKey)) {
-      toast.error(`Date ${dateKey} is already booked by a renter and cannot be blocked.`);
+      toast.error(`Date ${dateKey} is already booked by a renter`);
       return;
     }
 
     if (selectionMode === "single") {
       if (currentBlockedDates.includes(dateKey)) {
-        // Unblock
-        const updated = currentBlockedDates.filter((d) => d !== dateKey);
-        updateBlockedList(updated);
+        updateBlockedList(currentBlockedDates.filter((d) => d !== dateKey));
         toast.info(`Unblocked ${dateKey}`);
       } else {
-        // Block
-        const updated = [...currentBlockedDates, dateKey];
-        updateBlockedList(updated);
+        updateBlockedList([...currentBlockedDates, dateKey]);
         toast.success(`Blocked ${dateKey}`);
       }
     } else {
-      // Range mode
       if (!rangeStart) {
         setRangeStart(dateKey);
-        toast.info(`Range start set to ${dateKey}. Click an end date.`);
+        toast.info(`Range start: ${dateKey}. Select an end date`);
       } else {
         const [start, end] = [rangeStart, dateKey].sort();
-        // Generate all dates in [start, end]
         const startDateObj = new Date(start);
         const endDateObj = new Date(end);
         const datesToBlock: string[] = [];
-        let curr = new Date(startDateObj);
+        const curr = new Date(startDateObj);
         let conflictFound = false;
 
         while (curr <= endDateObj) {
-          const y = curr.getFullYear();
-          const m = curr.getMonth() + 1;
-          const d = curr.getDate();
-          const k = formatDateKey(y, m, d);
-
+          const k = formatDateKey(curr.getFullYear(), curr.getMonth() + 1, curr.getDate());
           if (bookedDatesSet.has(k)) {
             conflictFound = true;
           } else {
@@ -225,47 +181,23 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
         }
 
         if (conflictFound) {
-          toast.warning("Some dates in this range are already booked by renters and were skipped.");
+          toast.warning("Booked dates inside range were skipped");
         }
 
         const combined = Array.from(new Set([...currentBlockedDates, ...datesToBlock])).sort();
         updateBlockedList(combined);
         setRangeStart(null);
         setHoverDate(null);
-        toast.success(`Blocked ${datesToBlock.length} dates from ${start} to ${end}.`);
+        toast.success(`Blocked ${datesToBlock.length} dates (${start} to ${end})`);
       }
     }
   };
 
-  // Remove single date
   const handleRemoveDate = (dateKey: string) => {
-    const updated = currentBlockedDates.filter((d) => d !== dateKey);
-    updateBlockedList(updated);
-    toast.info(`Removed ${dateKey} from blocked dates.`);
+    updateBlockedList(currentBlockedDates.filter((d) => d !== dateKey));
+    toast.info(`Unblocked ${dateKey}`);
   };
 
-  // Quick manual date add
-  const handleAddManualDate = () => {
-    if (!manualDateInput) return;
-    if (manualDateInput < todayKey) {
-      toast.error("Cannot block dates in the past.");
-      return;
-    }
-    if (bookedDatesSet.has(manualDateInput)) {
-      toast.error("This date is already booked by a renter.");
-      return;
-    }
-    if (currentBlockedDates.includes(manualDateInput)) {
-      toast.info("Date is already blocked.");
-      return;
-    }
-    const updated = [...currentBlockedDates, manualDateInput].sort();
-    updateBlockedList(updated);
-    setManualDateInput("");
-    toast.success(`Added ${manualDateInput} to blocked list.`);
-  };
-
-  // Block upcoming weekend helper
   const handleBlockUpcomingWeekend = () => {
     const nextSaturday = new Date();
     const daysUntilSaturday = (6 - nextSaturday.getDay() + 7) % 7 || 7;
@@ -287,35 +219,31 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
 
     const toAdd = [satKey, sunKey].filter((k) => !bookedDatesSet.has(k));
     if (toAdd.length === 0) {
-      toast.error("Upcoming weekend is already booked by renters.");
+      toast.error("Upcoming weekend is already booked");
       return;
     }
-    const combined = Array.from(new Set([...currentBlockedDates, ...toAdd])).sort();
-    updateBlockedList(combined);
-    toast.success(`Blocked upcoming weekend (${satKey} – ${sunKey}).`);
+    updateBlockedList([...currentBlockedDates, ...toAdd]);
+    toast.success(`Blocked weekend (${satKey} – ${sunKey})`);
   };
 
-  // Reset to saved state
   const handleReset = () => {
     const original = Array.from(savedDatesSet).sort();
     setCurrentBlockedDates(original);
     setRangeStart(null);
     setHoverDate(null);
     if (onDatesChange) onDatesChange(original);
-    toast.info("Reset to saved availability settings.");
+    toast.info("Reset to saved availability");
   };
 
-  // Save changes (standalone mode)
   const handleSaveClick = async () => {
     if (!onSave) return;
     try {
       await onSave(currentBlockedDates);
     } catch (e: any) {
-      toast.error(e?.message || "Failed to save availability changes.");
+      toast.error(e?.message || "Failed to save availability");
     }
   };
 
-  // Helper to determine if a date is inside the currently previewed range
   const isDateInPreviewRange = (dateKey: string) => {
     if (!rangeStart || !hoverDate) return false;
     const [start, end] = [rangeStart, hoverDate].sort();
@@ -323,39 +251,34 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
   };
 
   return (
-    <div
-      className={`rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-6 shadow-sm ${className}`}
-    >
-      {/* 1. Header & Explanation */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-border/80">
+    <div className={`rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-5 ${className}`}>
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
-              <CalendarOff className="w-4 h-4" />
-            </span>
-            <h3 className="text-base font-bold text-foreground">{title}</h3>
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">
-              {currentBlockedDates.length} Blocked
+            <CalendarOff className="w-4 h-4 text-muted-foreground" />
+            <h3 className="text-sm font-medium text-foreground">{title}</h3>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-secondary text-foreground border border-border tabular-nums">
+              {currentBlockedDates.length} blocked
             </span>
           </div>
           {subtitle && <p className="text-xs text-muted-foreground mt-1 max-w-xl">{subtitle}</p>}
         </div>
 
-        {/* Selection Mode Toggle */}
-        <div className="flex items-center gap-1 p-1 bg-secondary/60 rounded-xl border border-border">
+        <div className="flex items-center gap-1 p-1 bg-secondary/60 rounded-lg border border-border">
           <button
             type="button"
             onClick={() => {
               setSelectionMode("single");
               setRangeStart(null);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               selectionMode === "single"
-                ? "bg-background text-foreground shadow-xs font-bold"
+                ? "bg-background text-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Single Dates
+            Single dates
           </button>
           <button
             type="button"
@@ -363,29 +286,29 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
               setSelectionMode("range");
               setRangeStart(null);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               selectionMode === "range"
-                ? "bg-background text-foreground shadow-xs font-bold"
+                ? "bg-background text-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Date Range
+            Date range
           </button>
         </div>
       </div>
 
-      {/* 2. Calendar Month Viewport Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Month Toolbar */}
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h4 className="text-sm sm:text-base font-extrabold text-foreground tracking-tight">
+          <h4 className="text-sm font-semibold text-foreground">
             {monthName} {viewYear}
           </h4>
           <button
             type="button"
             onClick={handleJumpToToday}
-            className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+            className="text-xs font-medium text-muted-foreground hover:text-foreground underline cursor-pointer"
           >
-            Jump to Today
+            Today
           </button>
         </div>
 
@@ -395,7 +318,7 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
             onClick={handlePrevMonth}
             disabled={isCurrentOrPastMonth}
             aria-label="Previous Month"
-            className="p-2 rounded-xl border border-border bg-background hover:bg-secondary text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+            className="p-1.5 rounded-lg border border-border bg-background hover:bg-secondary text-foreground disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -403,37 +326,36 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
             type="button"
             onClick={handleNextMonth}
             aria-label="Next Month"
-            className="p-2 rounded-xl border border-border bg-background hover:bg-secondary text-foreground transition-all cursor-pointer"
+            className="p-1.5 rounded-lg border border-border bg-background hover:bg-secondary text-foreground transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Range Selection In-Progress Banner */}
+      {/* Range Banner */}
       {selectionMode === "range" && rangeStart && (
-        <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-between text-xs font-medium text-foreground">
+        <div className="p-2.5 rounded-xl bg-secondary border border-border flex items-center justify-between text-xs text-foreground">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-foreground" />
             <span>
-              Range Start: <strong className="font-mono">{rangeStart}</strong>. Click an end date to
-              block the full period.
+              Start: <strong className="font-mono font-medium">{rangeStart}</strong> — click an end
+              date
             </span>
           </div>
           <button
             type="button"
             onClick={() => setRangeStart(null)}
-            className="text-[11px] text-muted-foreground hover:text-destructive font-bold underline cursor-pointer"
+            className="text-xs text-muted-foreground hover:text-destructive font-medium underline cursor-pointer"
           >
-            Cancel Range
+            Cancel
           </button>
         </div>
       )}
 
-      {/* 3. Modern Monthly Calendar Grid */}
-      <div className="space-y-1">
-        {/* Weekday Labels */}
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-muted-foreground pb-1">
+      {/* Calendar Grid */}
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted-foreground pb-1">
           <span>Sun</span>
           <span>Mon</span>
           <span>Tue</span>
@@ -443,14 +365,11 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
           <span>Sat</span>
         </div>
 
-        {/* Day Cells Grid */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-          {/* Empty cells before month start */}
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 tabular-nums">
           {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
-            <div key={`empty-${idx}`} className="aspect-square rounded-xl bg-transparent" />
+            <div key={`empty-${idx}`} className="aspect-square rounded-xl" />
           ))}
 
-          {/* Month Day Cells */}
           {Array.from({ length: daysInMonth }).map((_, idx) => {
             const dayNum = idx + 1;
             const dateKey = formatDateKey(viewYear, viewMonth, dayNum);
@@ -473,22 +392,22 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
                 onMouseEnter={() => {
                   if (rangeStart) setHoverDate(dateKey);
                 }}
-                className={`relative aspect-square rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-all cursor-pointer select-none group ${
+                className={`relative aspect-square rounded-xl text-xs font-medium flex flex-col items-center justify-center transition-colors cursor-pointer select-none ${
                   isPast
                     ? "opacity-25 bg-muted/20 text-muted-foreground cursor-not-allowed border border-transparent"
                     : isBooked
-                    ? "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/40 line-through cursor-not-allowed"
+                    ? "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 line-through cursor-not-allowed"
                     : isRangeSelected
-                    ? "bg-primary text-primary-foreground shadow-md ring-2 ring-primary scale-105 z-10"
+                    ? "bg-foreground text-background border border-foreground"
                     : isBlocked
                     ? isUnsavedBlock
-                      ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-2 border-dashed border-amber-500 shadow-xs"
-                      : "bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/25"
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-dashed border-amber-500"
+                      : "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20"
                     : isInPreview
-                    ? "bg-primary/20 text-primary border border-primary/40 ring-1 ring-primary/30"
+                    ? "bg-secondary text-foreground border border-foreground/30"
                     : isUnsavedUnblock
-                    ? "bg-secondary/40 text-muted-foreground border-2 border-dashed border-destructive/40"
-                    : "bg-background hover:bg-secondary/70 text-foreground border border-border/80 hover:border-primary/40 hover:shadow-xs active:scale-95"
+                    ? "bg-secondary/40 text-muted-foreground border border-dashed border-destructive/40"
+                    : "bg-background hover:bg-secondary/70 text-foreground border border-border"
                 }`}
                 title={
                   isBooked
@@ -496,39 +415,16 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
                     : isBlocked
                     ? isUnsavedBlock
                       ? "Unsaved blocked date"
-                      : "Blocked for personal use / maintenance"
+                      : "Blocked for personal use"
                     : isPast
                     ? "Past date"
                     : "Available — click to block"
                 }
               >
-                {/* Date Number */}
-                <span
-                  className={`relative z-10 leading-none ${
-                    isBooked || isBlocked
-                      ? "line-through decoration-red-600 dark:decoration-red-400 decoration-2 font-medium text-red-600 dark:text-red-400"
-                      : ""
-                  }`}
-                >
-                  {dayNum}
-                </span>
+                <span className={isBooked || isBlocked ? "line-through" : ""}>{dayNum}</span>
 
-                {/* Sub-icons & Badges */}
-                <div className="absolute bottom-1 flex items-center justify-center">
-                  {isBlocked && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 dark:bg-red-400" />
-                  )}
-                  {isBooked && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50" />
-                  )}
-                  {isToday && !isBlocked && !isBooked && (
-                    <span className="w-1 h-1 rounded-full bg-primary" />
-                  )}
-                </div>
-
-                {/* Today Indicator Ring */}
                 {isToday && !isRangeSelected && (
-                  <span className="absolute inset-0 rounded-xl border border-primary pointer-events-none" />
+                  <span className="absolute inset-0 rounded-xl border border-foreground pointer-events-none" />
                 )}
               </button>
             );
@@ -536,65 +432,62 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
         </div>
       </div>
 
-      {/* 4. Compact Calendar Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/70 text-[11px] font-medium text-muted-foreground">
+      {/* Legend + Quick Weekend */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border text-[11px] text-muted-foreground">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-md bg-background border border-border" />
+            <span className="w-3 h-3 rounded bg-background border border-border" />
             <span>Available</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-md bg-red-500/20 border border-red-500/40 text-red-600 font-bold flex items-center justify-center text-[9px]">
-              •
-            </span>
-            <span className="text-foreground font-semibold">Blocked for Personal Use</span>
+            <span className="w-3 h-3 rounded bg-red-500/15 border border-red-500/30" />
+            <span className="text-foreground">Blocked</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-md bg-muted/80 border border-border/40 line-through" />
-            <span>Renter Reservation</span>
+            <span className="w-3 h-3 rounded bg-muted border border-border line-through" />
+            <span>Reserved</span>
           </div>
           {hasUnsavedChanges && (
-            <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
-              <span className="w-3 h-3 rounded-md border-2 border-dashed border-amber-500 bg-amber-500/20" />
-              <span>Unsaved Modification</span>
+            <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+              <span className="w-3 h-3 rounded border border-dashed border-amber-500 bg-amber-500/15" />
+              <span>Unsaved</span>
             </div>
           )}
         </div>
 
-        {/* Quick Weekend Block Shortcut */}
         <button
           type="button"
           onClick={handleBlockUpcomingWeekend}
-          className="text-xs font-bold text-primary hover:underline cursor-pointer inline-flex items-center gap-1"
+          className="text-xs font-medium text-foreground hover:underline cursor-pointer inline-flex items-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" />
-          Block Upcoming Weekend
+          <span>Block weekend</span>
         </button>
       </div>
 
-      {/* 5. Blocked Dates Pills & Summary List */}
-      <div className="space-y-2 pt-2 border-t border-border/70">
+      {/* Blocked Dates List */}
+      <div className="space-y-2 pt-2 border-t border-border">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-foreground">
-            Currently Blocked Dates ({currentBlockedDates.length})
+          <span className="text-xs font-medium text-foreground tabular-nums">
+            Blocked dates ({currentBlockedDates.length})
           </span>
           {currentBlockedDates.length > 0 && (
             <button
               type="button"
               onClick={() => updateBlockedList([])}
-              className="text-[11px] text-destructive hover:underline font-bold cursor-pointer"
+              className="text-[11px] text-destructive hover:underline font-medium cursor-pointer"
             >
-              Clear All Blocked Dates
+              Clear all
             </button>
           )}
         </div>
 
         {currentBlockedDates.length === 0 ? (
           <div className="p-4 rounded-xl border border-dashed border-border bg-secondary/20 text-center">
-            <CalendarDays className="w-6 h-6 text-muted-foreground/60 mx-auto mb-1.5" />
-            <p className="text-xs font-semibold text-foreground">No dates blocked</p>
+            <CalendarDays className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
+            <p className="text-xs font-medium text-foreground">No dates blocked</p>
             <p className="text-[11px] text-muted-foreground mt-0.5">
-              Your equipment is currently open for booking on all scheduled available days.
+              Equipment is open on all scheduled days
             </p>
           </div>
         ) : (
@@ -604,19 +497,13 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
               return (
                 <span
                   key={dateKey}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-medium tabular-nums ${
                     isUnsaved
-                      ? "bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/20"
+                      ? "bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300"
                       : "bg-destructive/10 border border-destructive/20 text-destructive"
                   }`}
                 >
-                  <CalendarOff className="w-3 h-3 opacity-80" />
                   <span>{dateKey}</span>
-                  {isUnsaved && (
-                    <span className="text-[9px] uppercase tracking-wider font-sans px-1 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">
-                      New
-                    </span>
-                  )}
                   <button
                     type="button"
                     onClick={() => handleRemoveDate(dateKey)}
@@ -632,19 +519,19 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
         )}
       </div>
 
-      {/* 6. Standalone Save & Revert Action Controls */}
+      {/* Standalone Save Controls */}
       {standalone && (
         <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {hasUnsavedChanges ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                <AlertCircle className="w-4 h-4" />
-                Unsaved availability changes pending
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>Unsaved changes</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Check className="w-4 h-4 text-emerald-500" />
-                Availability synced with database
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Synced</span>
               </span>
             )}
           </div>
@@ -654,10 +541,10 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold border border-border bg-background hover:bg-secondary text-foreground transition-all cursor-pointer inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-background hover:bg-secondary text-foreground transition-colors cursor-pointer inline-flex items-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Reset
+                <span>Reset</span>
               </button>
             )}
 
@@ -665,17 +552,14 @@ export const VendorAvailabilityCalendar: React.FC<VendorAvailabilityCalendarProp
               type="button"
               disabled={isSaving || !hasUnsavedChanges}
               onClick={handleSaveClick}
-              className="px-5 py-2 rounded-xl bg-foreground text-background text-xs font-bold hover:opacity-90 disabled:opacity-40 transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs"
+              className="px-4 py-1.5 rounded-lg bg-foreground text-background text-xs font-medium hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer inline-flex items-center gap-1.5"
             >
               {isSaving ? (
-                <>
-                  <span className="w-3.5 h-3.5 border-2 border-background border-t-transparent rounded-full animate-spin" />
-                  <span>Saving to Database...</span>
-                </>
+                <span>Saving…</span>
               ) : (
                 <>
-                  <Check className="w-4 h-4" />
-                  <span>Save Availability</span>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Save dates</span>
                 </>
               )}
             </button>

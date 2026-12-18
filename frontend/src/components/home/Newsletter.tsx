@@ -24,7 +24,7 @@ export function Newsletter() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rounded-3xl p-8 md:p-14 text-center overflow-hidden border border-border bg-card shadow-sm space-y-6"
+          className="relative rounded-2xl p-8 md:p-14 text-center overflow-hidden border border-border bg-card shadow-sm space-y-6"
         >
           {/* Badge */}
           <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 bg-secondary border border-border text-foreground text-xs font-medium">

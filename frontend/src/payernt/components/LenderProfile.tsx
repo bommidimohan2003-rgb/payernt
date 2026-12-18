@@ -146,7 +146,7 @@ export function LenderProfileView({
         <div>
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border/80 bg-card hover:bg-secondary text-xs font-semibold text-foreground transition-all cursor-pointer shadow-2xs group"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border/80 bg-card hover:bg-secondary text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-2xs group"
           >
             <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>Back to Home</span>
@@ -155,21 +155,20 @@ export function LenderProfileView({
       )}
 
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/80 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold uppercase tracking-wider mb-2">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>paye₹nt Host Account</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
-            Lender Profile & Verification
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Lender profile and verification
           </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Manage host details, Aadhaar verification, and protection status
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card text-foreground hover:bg-secondary text-xs font-bold cursor-pointer shrink-0 shadow-xs active:scale-98 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card text-foreground hover:bg-secondary text-xs font-bold cursor-pointer shrink-0 shadow-xs transition-colors"
           >
             <Edit3 className="h-3.5 w-3.5" />
             <span>{isEditing ? "Cancel Editing" : "Edit Profile"}</span>
@@ -178,7 +177,7 @@ export function LenderProfileView({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 text-xs font-bold cursor-pointer shrink-0 shadow-xs active:scale-98 transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 text-xs font-bold cursor-pointer shrink-0 shadow-xs transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Log Out</span>
@@ -188,7 +187,7 @@ export function LenderProfileView({
       </div>
 
       {/* Main Profile Info Card */}
-      <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-sm">
+      <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
           <div className="relative shrink-0 flex flex-col items-center gap-2">
             <ProfilePhoto
@@ -217,7 +216,7 @@ export function LenderProfileView({
               <h2 className="text-xl sm:text-2xl font-bold text-foreground font-display">
                 {name}
               </h2>
-              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold  px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Verified Host
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-secondary text-foreground border border-border">
@@ -319,7 +318,7 @@ export function LenderProfileView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-foreground text-background font-bold cursor-pointer text-xs shadow-sm hover:opacity-90 active:scale-98"
+                  className="px-5 py-2 rounded-xl bg-foreground text-background font-bold cursor-pointer text-xs shadow-sm hover:opacity-90"
                 >
                   Save Profile
                 </button>
@@ -331,37 +330,37 @@ export function LenderProfileView({
         {/* Host Trust & Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-4 border-t border-border/60">
           <div className="p-4 rounded-2xl border border-border bg-secondary/30 space-y-1.5">
-            <span className="text-[10px] text-muted-foreground uppercase font-extrabold tracking-wider block">
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider block">
               Host Trust Score
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="text-2xl font-black text-foreground font-display">{profile.trustScore}</span>
+              <span className="text-2xl font-semibold text-foreground font-display">{profile.trustScore}</span>
               <span className="text-amber-500 font-bold text-lg">★</span>
             </div>
             <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Top 5% verified host</p>
           </div>
 
           <div className="p-4 rounded-2xl border border-border bg-secondary/30 space-y-1.5">
-            <span className="text-[10px] text-muted-foreground uppercase font-extrabold tracking-wider block">
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider block">
               Gear Hosted
             </span>
-            <div className="text-2xl font-black text-foreground font-display">{profile.totalGearListed} Items</div>
+            <div className="text-2xl font-semibold text-foreground font-display">{profile.totalGearListed} Items</div>
             <p className="text-[10px] text-muted-foreground">Active in marketplace</p>
           </div>
 
           <div className="p-4 rounded-2xl border border-border bg-secondary/30 space-y-1.5">
-            <span className="text-[10px] text-muted-foreground uppercase font-extrabold tracking-wider block">
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider block">
               Active Rentals
             </span>
-            <div className="text-2xl font-black text-foreground font-display">{profile.activeRentalsCount} Ongoing</div>
+            <div className="text-2xl font-semibold text-foreground font-display">{profile.activeRentalsCount} Ongoing</div>
             <p className="text-[10px] text-muted-foreground">Currently with borrowers</p>
           </div>
 
           <div className="p-4 rounded-2xl border border-border bg-secondary/30 space-y-1.5">
-            <span className="text-[10px] text-muted-foreground uppercase font-extrabold tracking-wider block">
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider block">
               Lifetime Yield
             </span>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-display">
+            <div className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 font-display">
               ₹{profile.lifetimeEarnings.toLocaleString("en-IN")}
             </div>
             <p className="text-[10px] text-muted-foreground">Total earned to date</p>
@@ -370,7 +369,7 @@ export function LenderProfileView({
       </div>
 
       {/* Aadhaar KYC Verification Section */}
-      <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-sm text-xs">
+      <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-sm text-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 font-bold text-foreground text-sm">
             <ShieldCheck className="h-5 w-5 text-primary" />
@@ -379,7 +378,7 @@ export function LenderProfileView({
           <button
             type="button"
             onClick={() => navigate({ to: "/payernt/kyc" })}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-foreground text-background font-bold text-xs hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-sm self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-foreground text-background font-bold text-xs hover:opacity-90 transition-colors cursor-pointer shadow-sm self-start sm:self-auto"
           >
             <span>Manage Aadhaar KYC</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -399,13 +398,13 @@ export function LenderProfileView({
       </div>
 
       {/* Lender Insurance Coverage Section */}
-      <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-7 space-y-4 text-xs">
+      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-7 space-y-4 text-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
             <ShieldCheck className="h-5 w-5" />
             <span>Payent Comprehensive Protection Guarantee</span>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase">
+          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold uppercase">
             Active Coverage
           </span>
         </div>
@@ -448,7 +447,7 @@ export function LenderProfileView({
       </div>
 
       {/* Appearance & Theme Section */}
-      <div className="p-6 sm:p-7 rounded-3xl border border-border/80 bg-card space-y-4">
+      <div className="p-6 sm:p-7 rounded-2xl border border-border/80 bg-card space-y-4">
         <div>
           <h4 className="text-sm font-bold text-foreground">Theme & Interface Appearance</h4>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -462,7 +461,7 @@ export function LenderProfileView({
             onClick={() => {
               if (theme !== "light") toggleTheme();
             }}
-            className={`p-4 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
+            className={`p-4 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
               theme === "light"
                 ? "border-foreground bg-secondary/80 font-bold shadow-xs text-foreground"
                 : "border-border bg-card hover:bg-secondary/40 text-muted-foreground"
@@ -480,7 +479,7 @@ export function LenderProfileView({
             onClick={() => {
               if (theme !== "dark") toggleTheme();
             }}
-            className={`p-4 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
+            className={`p-4 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
               theme === "dark"
                 ? "border-foreground bg-secondary/80 font-bold shadow-xs text-foreground"
                 : "border-border bg-card hover:bg-secondary/40 text-muted-foreground"
@@ -496,7 +495,7 @@ export function LenderProfileView({
       </div>
 
       {/* Account Session & Log Out Section */}
-      <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-bold text-foreground font-display flex items-center gap-2">
@@ -511,7 +510,7 @@ export function LenderProfileView({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-destructive text-white hover:bg-destructive/90 text-xs font-bold cursor-pointer shrink-0 shadow-xs active:scale-98 transition-all"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-destructive text-white hover:bg-destructive/90 text-xs font-bold cursor-pointer shrink-0 shadow-xs transition-colors"
             >
               <LogOut className="h-4 w-4" />
               <span>Log Out of Host Account</span>

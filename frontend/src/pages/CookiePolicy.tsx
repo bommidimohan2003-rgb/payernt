@@ -119,7 +119,7 @@ export function CookiePolicy() {
         </div>
 
         {/* Preference Action Banner */}
-        <div className="mb-8 sm:mb-10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mb-8 sm:mb-10 p-4 sm:p-6 rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-sm sm:text-base font-bold text-neutral-950 dark:text-white">
               Want to adjust your active cookie choices?
@@ -139,7 +139,7 @@ export function CookiePolicy() {
         </div>
 
         {/* Content Body */}
-        <div className="bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 text-xs md:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal">
+        <div className="bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-2xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 text-xs md:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal">
           <section className="space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">
               1. What Are Cookies and Local Storage?

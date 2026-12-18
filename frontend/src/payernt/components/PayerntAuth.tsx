@@ -770,13 +770,13 @@ export function PayerntAuth({
           {/* Left: Brand Identity (Payernt) in Top-Left Corner */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 focus:outline-none select-none cursor-pointer group transition-transform active:scale-98"
+            className="flex items-center gap-2.5 focus:outline-none select-none cursor-pointer group transition-transform"
             aria-label="Payernt Home"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-black text-sm tracking-tight shadow-xs font-display">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-semibold text-sm tracking-tight shadow-xs font-display">
               P
             </div>
-            <span className="font-sans font-black tracking-tight text-xl text-neutral-950 dark:text-white leading-none">
+            <span className="font-sans font-semibold tracking-tight text-xl text-neutral-950 dark:text-white leading-none">
               Payernt
             </span>
           </Link>
@@ -785,7 +785,7 @@ export function PayerntAuth({
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border/80 bg-card hover:bg-secondary text-foreground transition-all cursor-pointer shadow-2xs"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border/80 bg-card hover:bg-secondary text-foreground transition-colors cursor-pointer shadow-2xs"
             aria-label={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
             title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
           >
@@ -820,7 +820,7 @@ export function PayerntAuth({
           <div className="lg:col-span-6 xl:col-span-6 flex justify-center lg:justify-end">
             <div
               className={cn(
-                "relative w-full shadow-xl border border-neutral-300/80 bg-card/95 dark:bg-[#1E1E1E] dark:border-neutral-700/80 backdrop-blur-2xl rounded-2xl pt-4.5 sm:pt-5 p-4.5 sm:p-5.5 space-y-3 transition-all duration-300 text-left",
+                "relative w-full shadow-xl border border-neutral-300/80 bg-card/95 dark:bg-[#1E1E1E] dark:border-neutral-700/80 backdrop-blur-2xl rounded-2xl pt-4.5 sm:pt-5 p-4.5 sm:p-5.5 space-y-3 transition-colors duration-300 text-left",
                 mode === "register" ? "max-w-lg" : "max-w-[420px]"
               )}
             >
@@ -963,7 +963,7 @@ export function PayerntAuth({
                         <button
                           type="submit"
                           disabled={isLoggingIn}
-                          className="w-full font-extrabold h-10.5 sm:h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer mt-2 disabled:opacity-50"
+                          className="w-full font-semibold h-10.5 sm:h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer mt-2 disabled:opacity-50"
                         >
                           {isLoggingIn ? (
                             <div className="flex items-center gap-2">
@@ -1000,7 +1000,7 @@ export function PayerntAuth({
                             setLoginErrors({});
                             setLoginOtpError(null);
                           }}
-                          className="w-full font-bold h-10.5 sm:h-11 rounded-xl border border-border/80 dark:border-neutral-700/80 bg-secondary/50 hover:bg-secondary dark:bg-[#252525] dark:hover:bg-[#2A2A2A] text-foreground transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-98 text-xs sm:text-sm"
+                          className="w-full font-bold h-10.5 sm:h-11 rounded-xl border border-border/80 dark:border-neutral-700/80 bg-secondary/50 hover:bg-secondary dark:bg-[#252525] dark:hover:bg-[#2A2A2A] text-foreground transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs text-xs sm:text-sm"
                         >
                           <Mail className="h-4 w-4 text-primary shrink-0 stroke-[1.8]" />
                           <span>Sign in with Email OTP</span>
@@ -1052,7 +1052,7 @@ export function PayerntAuth({
                           <button
                             type="submit"
                             disabled={isSendingLoginOtp}
-                            className="w-full font-extrabold h-10.5 sm:h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer mt-2 disabled:opacity-50"
+                            className="w-full font-semibold h-10.5 sm:h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer mt-2 disabled:opacity-50"
                           >
                             {isSendingLoginOtp ? (
                               <div className="flex items-center gap-2">
@@ -1088,7 +1088,7 @@ export function PayerntAuth({
                               setLoginErrors({});
                               setLoginOtpError(null);
                             }}
-                            className="w-full font-bold h-10.5 sm:h-11 rounded-xl border border-border/80 dark:border-neutral-700/80 bg-secondary/50 hover:bg-secondary dark:bg-[#252525] dark:hover:bg-[#2A2A2A] text-foreground transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-98 text-xs sm:text-sm"
+                            className="w-full font-bold h-10.5 sm:h-11 rounded-xl border border-border/80 dark:border-neutral-700/80 bg-secondary/50 hover:bg-secondary dark:bg-[#252525] dark:hover:bg-[#2A2A2A] text-foreground transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs text-xs sm:text-sm"
                           >
                             <Lock className="h-4 w-4 text-primary shrink-0 stroke-[1.8]" />
                             <span>Sign in with password</span>
@@ -1102,7 +1102,7 @@ export function PayerntAuth({
                             <div className="flex items-center gap-2.5 min-w-0">
                               <Mail className="h-4 w-4 text-primary shrink-0" />
                               <div className="min-w-0 text-left">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Code sent to</p>
+                                <p className="text-[10px] text-muted-foreground  font-semibold">Code sent to</p>
                                 <p className="text-xs font-bold text-foreground truncate">{loginOtpEmail}</p>
                               </div>
                             </div>
@@ -1150,7 +1150,7 @@ export function PayerntAuth({
                                   onKeyDown={(e) => handleLoginKeyDown(i, e)}
                                   disabled={isVerifyingLoginOtp}
                                   aria-label={`Digit ${i + 1} of login code`}
-                                  className={`h-12 w-11 sm:h-14 sm:w-12 text-center text-xl sm:text-2xl font-mono font-extrabold rounded-xl border bg-card text-foreground transition-all focus:outline-none focus:ring-2 disabled:opacity-50 ${
+                                  className={`h-12 w-11 sm:h-14 sm:w-12 text-center text-xl sm:text-2xl font-mono font-semibold rounded-xl border bg-card text-foreground transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 ${
                                     loginOtpError
                                       ? "border-destructive/60 focus:border-destructive focus:ring-destructive/20"
                                       : "border-border/80 focus:border-primary focus:ring-primary/20"
@@ -1171,7 +1171,7 @@ export function PayerntAuth({
                             type="button"
                             onClick={() => handleVerifyLoginOtp()}
                             disabled={isVerifyingLoginOtp || loginOtpDigits.join("").length < 6}
-                            className="w-full font-extrabold h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                            className="w-full font-semibold h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                           >
                             {isVerifyingLoginOtp ? (
                               <div className="flex items-center gap-2">
@@ -1239,7 +1239,7 @@ export function PayerntAuth({
                               setLoginErrors({});
                               setLoginOtpError(null);
                             }}
-                            className="w-full font-bold h-10.5 sm:h-11 rounded-xl border border-border/80 dark:border-neutral-700/80 bg-secondary/50 hover:bg-secondary dark:bg-[#252525] dark:hover:bg-[#2A2A2A] text-foreground transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-98 text-xs sm:text-sm"
+                            className="w-full font-bold h-10.5 sm:h-11 rounded-xl border border-border/80 dark:border-neutral-700/80 bg-secondary/50 hover:bg-secondary dark:bg-[#252525] dark:hover:bg-[#2A2A2A] text-foreground transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs text-xs sm:text-sm"
                           >
                             <Lock className="h-4 w-4 text-primary shrink-0 stroke-[1.8]" />
                             <span>Sign in with password</span>
@@ -1533,7 +1533,7 @@ export function PayerntAuth({
                         <button
                           type="submit"
                           disabled={isRegistering}
-                          className="w-full font-extrabold h-10 sm:h-10.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer mt-1.5 disabled:opacity-50"
+                          className="w-full font-semibold h-10 sm:h-10.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer mt-1.5 disabled:opacity-50"
                         >
                           {isRegistering ? (
                             <div className="flex items-center gap-2">
@@ -1556,7 +1556,7 @@ export function PayerntAuth({
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Mail className="h-4 w-4 text-primary shrink-0" />
                             <div className="min-w-0 text-left">
-                              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Code sent to</p>
+                              <p className="text-[10px] text-muted-foreground  font-semibold">Code sent to</p>
                               <p className="text-xs font-bold text-foreground truncate">{email}</p>
                             </div>
                           </div>
@@ -1604,7 +1604,7 @@ export function PayerntAuth({
                                 onKeyDown={(e) => handleRegisterKeyDown(i, e)}
                                 disabled={isVerifyingRegisterOtp}
                                 aria-label={`Digit ${i + 1} of verification code`}
-                                className={`h-12 w-11 sm:h-14 sm:w-12 text-center text-xl sm:text-2xl font-mono font-extrabold rounded-xl border bg-card text-foreground transition-all focus:outline-none focus:ring-2 disabled:opacity-50 ${
+                                className={`h-12 w-11 sm:h-14 sm:w-12 text-center text-xl sm:text-2xl font-mono font-semibold rounded-xl border bg-card text-foreground transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 ${
                                   registerOtpError
                                     ? "border-destructive/60 focus:border-destructive focus:ring-destructive/20"
                                     : "border-border/80 focus:border-primary focus:ring-primary/20"
@@ -1625,7 +1625,7 @@ export function PayerntAuth({
                           type="button"
                           onClick={() => handleVerifyRegisterOtp()}
                           disabled={isVerifyingRegisterOtp || registerOtpDigits.join("").length < 6}
-                          className="w-full font-extrabold h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                          className="w-full font-semibold h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           {isVerifyingRegisterOtp ? (
                             <div className="flex items-center gap-2">

@@ -26,7 +26,7 @@ export function PrimaryActions({
         onClick={onExplore}
         disabled={disabled}
         aria-label="Explore rental gear catalog"
-        className="group relative inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#0d2a1f] hover:bg-[#143a2b] active:bg-[#081b13] text-white font-medium text-xs sm:text-sm tracking-wide shadow-sm hover:shadow-md transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d2a1f] focus-visible:ring-offset-2 select-none"
+        className="group relative inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#0d2a1f] hover:bg-[#143a2b] active:bg-[#081b13] text-white font-medium text-xs sm:text-sm tracking-wide shadow-sm hover:shadow-md transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d2a1f] focus-visible:ring-offset-2 select-none"
       >
         <span>Explore</span>
         <ArrowRight
@@ -42,7 +42,7 @@ export function PrimaryActions({
         onClick={onHowItWorks}
         disabled={disabled}
         aria-label="Learn how Paye₹nt peer-to-peer gear rentals work"
-        className="group relative inline-flex items-center justify-center gap-2 px-4.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-900 font-medium text-xs sm:text-sm tracking-wide border border-[#1b3d2b]/30 hover:border-[#1b3d2b]/60 shadow-2xs transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3d2b] focus-visible:ring-offset-2 select-none"
+        className="group relative inline-flex items-center justify-center gap-2 px-4.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-900 font-medium text-xs sm:text-sm tracking-wide border border-[#1b3d2b]/30 hover:border-[#1b3d2b]/60 shadow-2xs transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3d2b] focus-visible:ring-offset-2 select-none"
       >
         <span>How It Works</span>
         <span

@@ -185,7 +185,7 @@ export default function Notifications() {
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+                <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
                   Notifications
                 </h1>
                 {unreadCount > 0 && (
@@ -218,7 +218,7 @@ export default function Notifications() {
           <button
             type="button"
             onClick={() => setActiveTab("all")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "all"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -235,7 +235,7 @@ export default function Notifications() {
           <button
             type="button"
             onClick={() => setActiveTab("unread")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "unread"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -254,7 +254,7 @@ export default function Notifications() {
           <button
             type="button"
             onClick={() => setActiveTab("bookings")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "bookings"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -321,7 +321,7 @@ export default function Notifications() {
                 <SwipeRow key={n.id} actions={swipeActions} className="rounded-2xl">
                   <div
                     onClick={() => handleNotificationClick(n)}
-                    className={`card-premium p-4 sm:p-5 rounded-2xl border transition-all select-none ${
+                    className={`card-premium p-4 sm:p-5 rounded-2xl border transition-colors select-none ${
                       hasAction ? "cursor-pointer hover:border-primary/50 hover:shadow-md" : ""
                     } ${
                       isUnread

@@ -77,11 +77,11 @@ export function NoInternetState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center p-8 md:p-12 text-center rounded-2xl border border-amber-500/30 bg-amber-500/5 backdrop-blur-sm transition-all",
+        "flex flex-col items-center justify-center p-8 md:p-12 text-center rounded-2xl border border-amber-500/30 bg-amber-500/5 backdrop-blur-sm transition-colors",
         className,
       )}
     >
-      <div className="flex items-center justify-center h-16 w-16 rounded-2xl bg-amber-500/15 text-amber-500 mb-4 shadow-sm animate-bounce">
+      <div className="flex items-center justify-center h-16 w-16 rounded-2xl bg-amber-500/15 text-amber-500 mb-4 shadow-sm">
         <WifiOff className="h-8 w-8" />
       </div>
       <h3 className="text-base md:text-xl font-bold text-foreground mb-1 tracking-tight">
@@ -94,7 +94,7 @@ export function NoInternetState({
         <button
           type="button"
           onClick={handleManualRetry}
-          className="inline-flex items-center gap-2 bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs md:text-sm px-5 py-2.5 rounded-xl font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+          className="inline-flex items-center gap-2 bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs md:text-sm px-5 py-2.5 rounded-xl font-bold transition-colors shadow-md cursor-pointer"
         >
           <RefreshCw className={cn("h-4 w-4", retrying && "animate-spin")} />
           <span>{retrying ? "Verifying network..." : "Retry connection"}</span>

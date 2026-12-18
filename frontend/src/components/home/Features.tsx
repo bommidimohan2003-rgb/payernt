@@ -91,10 +91,10 @@ export function Features() {
           transition={{ duration: 0.7 }}
           className="text-center mb-8 space-y-2"
         >
-          <div className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary/10 border border-primary/20 text-primary text-[11px] font-extrabold tracking-widest uppercase">
+          <div className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold tracking-widest uppercase">
             WHY PAYENT
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground font-display">
             Everything you need to{" "}
             <span className="text-primary font-bold">rent smarter</span>
           </h2>
@@ -117,7 +117,7 @@ export function Features() {
               variants={cardVariants}
               whileHover={{ y: -6, scale: 1.01 }}
               transition={{ type: "spring", stiffness: 300, damping: 24 }}
-              className="group relative rounded-2xl p-7 cursor-default overflow-hidden bg-card border border-border hover:border-primary/40 transition-all duration-300 shadow-xl"
+              className="group relative rounded-2xl p-7 cursor-default overflow-hidden bg-card border border-border hover:border-primary/40 transition-colors duration-300 shadow-xl"
             >
               {/* Hover glow border */}
               <div

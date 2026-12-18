@@ -31,12 +31,12 @@ export function PermissionDenied({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center p-8 md:p-16 text-center rounded-3xl border border-destructive/30 bg-card/60 backdrop-blur-md max-w-lg mx-auto my-8 shadow-xl",
+        "flex flex-col items-center justify-center p-8 md:p-16 text-center rounded-2xl border border-destructive/30 bg-card/60 backdrop-blur-md max-w-lg mx-auto my-8 shadow-xl",
         className,
       )}
     >
       <div className="relative mb-6">
-        <div className="flex items-center justify-center h-20 w-20 rounded-3xl bg-destructive/10 text-destructive shadow-inner">
+        <div className="flex items-center justify-center h-20 w-20 rounded-2xl bg-destructive/10 text-destructive shadow-inner">
           <ShieldBan className="h-10 w-10" />
         </div>
         <div className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-background border-2 border-border flex items-center justify-center text-muted-foreground">
@@ -44,7 +44,7 @@ export function PermissionDenied({
         </div>
       </div>
 
-      <span className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-destructive/10 text-destructive border border-destructive/20 mb-3">
+      <span className="px-3 py-1 text-[11px] font-semibold  rounded-full bg-destructive/10 text-destructive border border-destructive/20 mb-3">
         Role Restriction
       </span>
 
@@ -71,7 +71,7 @@ export function PermissionDenied({
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-secondary/80 text-foreground text-xs md:text-sm px-6 py-2.5 rounded-xl font-bold transition-all border border-border/50 w-full sm:w-auto active:scale-95"
+          className="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-secondary/80 text-foreground text-xs md:text-sm px-6 py-2.5 rounded-xl font-bold transition-colors border border-border/50 w-full sm:w-auto"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Return to Homepage</span>

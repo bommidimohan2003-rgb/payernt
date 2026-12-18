@@ -118,7 +118,7 @@ export default function Cart() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 mb-6">
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-950 dark:text-white">
+                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-white">
                   Your Rental Cart
                 </h1>
                 {cartCount > 0 && (
@@ -135,7 +135,7 @@ export default function Cart() {
             <div className="flex items-center gap-3">
               <Link
                 to="/explore"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/20 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/20 transition-colors cursor-pointer"
               >
                 <span>Continue Shopping</span>
               </Link>
@@ -145,7 +145,7 @@ export default function Cart() {
                   type="button"
                   onClick={handleClearCart}
                   disabled={isClearing}
-                  className="inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-red-500 dark:text-[#8D98A3] dark:hover:text-red-400 font-semibold px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-white/10 hover:border-red-500/30 transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-red-500 dark:text-[#8D98A3] dark:hover:text-red-400 font-semibold px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-white/10 hover:border-red-500/30 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isClearing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -160,7 +160,7 @@ export default function Cart() {
 
           {/* Main Grid: Left Items + Right Summary */}
           {isLoading && cartItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-16 text-center">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-16 text-center">
               <Loader2 className="h-8 w-8 animate-spin text-neutral-400" />
               <p className="mt-4 text-sm text-neutral-500 dark:text-[#8D98A3]">
                 Loading your rental cart...
@@ -170,7 +170,7 @@ export default function Cart() {
             /* Empty Cart State */
             <div
               data-testid="cart-empty-state"
-              className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-12 sm:p-20 text-center shadow-xs"
+              className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 dark:border-white/10 bg-white dark:bg-[#1E1E1E] p-12 sm:p-20 text-center shadow-xs"
             >
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-neutral-500 mb-5">
                 <ShoppingCart className="h-10 w-10 stroke-[1.75]" />
@@ -183,7 +183,7 @@ export default function Cart() {
               </p>
               <Link
                 to="/explore"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#161616] text-[#F2F0EA] dark:bg-[#F2F0EA] dark:text-[#161616] px-6 py-3 text-xs sm:text-sm font-bold shadow-md hover:opacity-90 active:scale-95 transition-all"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#161616] text-[#F2F0EA] dark:bg-[#F2F0EA] dark:text-[#161616] px-6 py-3 text-xs sm:text-sm font-bold shadow-md hover:opacity-90 transition-colors"
               >
                 <span>Explore Rentals</span>
                 <ArrowRight className="h-4 w-4" />
@@ -202,7 +202,7 @@ export default function Cart() {
                     <article
                       key={item.id}
                       data-testid={`cart-item-${item.product_id}`}
-                      className="group relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#1E1E1E] shadow-xs hover:border-neutral-300 dark:hover:border-white/20 transition-all"
+                      className="group relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#1E1E1E] shadow-xs hover:border-neutral-300 dark:hover:border-white/20 transition-colors"
                     >
                       <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
                         {/* Thumbnail Container */}
@@ -294,7 +294,7 @@ export default function Cart() {
                       {/* Right Column: Pricing & Removal Actions */}
                       <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-neutral-100 dark:border-white/5 gap-3">
                         <div className="text-left sm:text-right">
-                          <div className="text-base sm:text-lg font-black font-mono text-neutral-950 dark:text-white">
+                          <div className="text-base sm:text-lg font-semibold font-mono text-neutral-950 dark:text-white">
                             ₹{dailyPrice.toLocaleString("en-IN")}
                             <span className="text-xs font-normal text-neutral-500 dark:text-[#8D98A3]">
                               /day
@@ -339,7 +339,7 @@ export default function Cart() {
 
               {/* Right Column: Order Summary Panel */}
               <div className="lg:col-span-4 sticky top-[100px] space-y-4">
-                <div className="relative rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-white dark:bg-[#1E1E1E] p-6 shadow-sm">
+                <div className="relative rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-white dark:bg-[#1E1E1E] p-6 shadow-sm">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-white/5">
                     <h2 className="text-base font-bold tracking-tight text-neutral-950 dark:text-white">
                       Rental Summary
@@ -397,7 +397,7 @@ export default function Cart() {
                     type="button"
                     onClick={handleProceedToBooking}
                     id="cart-proceed-booking-btn"
-                    className="mt-6 w-full flex items-center justify-center gap-2 rounded-full py-3.5 px-5 text-xs sm:text-sm font-bold shadow-md transition-all bg-[#161616] text-[#F2F0EA] hover:bg-[#262626] dark:bg-[#F2F0EA] dark:text-[#161616] dark:hover:bg-white cursor-pointer active:scale-98"
+                    className="mt-6 w-full flex items-center justify-center gap-2 rounded-full py-3.5 px-5 text-xs sm:text-sm font-bold shadow-md transition-colors bg-[#161616] text-[#F2F0EA] hover:bg-[#262626] dark:bg-[#F2F0EA] dark:text-[#161616] dark:hover:bg-white cursor-pointer"
                   >
                     <span>Proceed to Booking</span>
                     <ArrowRight className="h-4 w-4" />

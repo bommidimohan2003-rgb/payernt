@@ -97,7 +97,7 @@ export function LenderSettingsView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:bg-neutral-50 dark:hover:bg-white/[0.04] text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition-all cursor-pointer shadow-xs group"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#1E1E1E] hover:bg-neutral-50 dark:hover:bg-white/[0.04] text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer shadow-xs group"
           >
             <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>Back to Home</span>
@@ -112,7 +112,7 @@ export function LenderSettingsView({
             <Settings className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white tracking-tight font-display">
+            <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 dark:text-white tracking-tight font-display">
               {tPayernt.lenderSettings}
             </h1>
           </div>
@@ -129,7 +129,7 @@ export function LenderSettingsView({
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-neutral-900 dark:text-white font-display tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-white font-display tracking-tight">
                 Security & Device Identity
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -147,7 +147,7 @@ export function LenderSettingsView({
           <button
             type="button"
             onClick={() => setSecurityTab("qr")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               securityTab === "qr"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -160,7 +160,7 @@ export function LenderSettingsView({
           <button
             type="button"
             onClick={() => setSecurityTab("devices")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               securityTab === "devices"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -178,7 +178,7 @@ export function LenderSettingsView({
           <button
             type="button"
             onClick={() => setSecurityTab("status")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               securityTab === "status"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -191,7 +191,7 @@ export function LenderSettingsView({
           <button
             type="button"
             onClick={() => setSecurityTab("history")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               securityTab === "history"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -204,7 +204,7 @@ export function LenderSettingsView({
           <button
             type="button"
             onClick={() => setSecurityTab("transfers")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               securityTab === "transfers"
                 ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -248,10 +248,10 @@ export function LenderSettingsView({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <div className="text-[10px] font-bold  text-emerald-600 dark:text-emerald-400">
                   Active & Verified
                 </div>
-                <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 font-mono">
+                <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 font-mono">
                   {activeCount}
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -260,10 +260,10 @@ export function LenderSettingsView({
               </div>
 
               <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <div className="text-[10px] font-bold  text-amber-600 dark:text-amber-400">
                   Reported Lost
                 </div>
-                <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-300 font-mono">
+                <div className="text-2xl font-semibold text-amber-700 dark:text-amber-300 font-mono">
                   {lostCount}
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -272,10 +272,10 @@ export function LenderSettingsView({
               </div>
 
               <div className="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                <div className="text-[10px] font-bold  text-rose-600 dark:text-rose-400">
                   Reported Stolen
                 </div>
-                <div className="text-2xl font-extrabold text-rose-700 dark:text-rose-300 font-mono">
+                <div className="text-2xl font-semibold text-rose-700 dark:text-rose-300 font-mono">
                   {stolenCount}
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -317,7 +317,7 @@ export function LenderSettingsView({
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-white/[0.05] hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-semibold text-neutral-900 dark:text-white transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-white/[0.05] hover:bg-neutral-100 dark:hover:bg-white/10 text-xs font-semibold text-neutral-900 dark:text-white transition-colors cursor-pointer"
             >
               {theme === "dark" ? (
                 <>
@@ -347,10 +347,10 @@ export function LenderSettingsView({
       </div>
 
       {/* 3. Languages Selection Card */}
-      <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-4 sm:p-5 shadow-xs space-y-4 text-left">
-        <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
-          <Globe className="h-3.5 w-3.5 text-primary" />
-          <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
+      <div className="rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] p-4 sm:p-5 space-y-3 text-left">
+        <div className="flex items-center gap-2">
+          <Globe className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">
             {tCommon.languages}
           </span>
         </div>
@@ -359,10 +359,10 @@ export function LenderSettingsView({
       </div>
 
       {/* 4. Notification Preferences */}
-      <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-4 sm:p-5 shadow-xs space-y-4 text-left">
-        <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
-          <Bell className="h-3.5 w-3.5 text-primary" />
-          <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
+      <div className="rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] p-4 sm:p-5 space-y-3 text-left">
+        <div className="flex items-center gap-2">
+          <Bell className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">
             {tCommon.notificationPreferences}
           </span>
         </div>
@@ -413,10 +413,10 @@ export function LenderSettingsView({
       </div>
 
       {/* 5. Rental & Handover Preferences */}
-      <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-4 sm:p-5 shadow-xs space-y-4 text-left">
-        <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
-          <Sliders className="h-3.5 w-3.5 text-primary" />
-          <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
+      <div className="rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200/90 dark:border-white/[0.08] p-4 sm:p-5 space-y-3 text-left">
+        <div className="flex items-center gap-2">
+          <Sliders className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">
             {tPayernt.lendingPreferences}
           </span>
         </div>
@@ -469,7 +469,7 @@ export function LenderSettingsView({
         <button
           type="button"
           onClick={handleSave}
-          className="px-5 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-bold text-xs shadow-sm hover:opacity-90 active:scale-98 transition-all cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-bold text-xs shadow-sm hover:opacity-90 transition-colors cursor-pointer"
         >
           {tCommon.saveChanges}
         </button>
@@ -487,7 +487,7 @@ export function LenderSettingsView({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-xs font-bold text-destructive transition-all cursor-pointer shadow-xs active:scale-98"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-xs font-bold text-destructive transition-colors cursor-pointer shadow-xs"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>{tPayernt.logoutPayernt}</span>

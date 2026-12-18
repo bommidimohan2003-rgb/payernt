@@ -62,7 +62,7 @@ export function BookingFinishedModal({
           exit={{ scale: 0.9, y: 16, opacity: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 24 }}
           onClick={onClose}
-          className="relative w-full max-w-[360px] rounded-3xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 shadow-2xl p-7 sm:p-8 text-center overflow-hidden z-10 cursor-pointer select-none"
+          className="relative w-full max-w-[360px] rounded-2xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 shadow-2xl p-7 sm:p-8 text-center overflow-hidden z-10 cursor-pointer select-none"
         >
           {/* Subtle Top Ambient Glow */}
           <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-32 bg-emerald-500/20 dark:bg-emerald-500/25 blur-3xl pointer-events-none rounded-full" />
@@ -138,12 +138,12 @@ export function BookingFinishedModal({
             transition={{ delay: 0.32 }}
             className="space-y-2 mt-2"
           >
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-[#00D492] border border-emerald-500/25 text-[11px] font-black uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-[#00D492] border border-emerald-500/25 text-[11px] font-semibold ">
               <Sparkles className="h-3 w-3" />
               <span>Booking Finished</span>
             </div>
 
-            <h3 className="text-xl font-black text-neutral-900 dark:text-white tracking-tight">
+            <h3 className="text-xl font-semibold text-neutral-900 dark:text-white tracking-tight">
               Order Confirmed!
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed px-2">

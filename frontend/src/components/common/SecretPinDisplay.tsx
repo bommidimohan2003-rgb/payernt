@@ -138,7 +138,7 @@ export function SecretPinDisplay({
               type="button"
               onClick={onGenerate}
               disabled={isGenerating}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#050709] text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#050709] text-xs font-bold transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isGenerating ? "animate-spin" : ""}`} />
               <span className="text-[11px]">Generate PIN</span>
@@ -167,7 +167,7 @@ export function SecretPinDisplay({
         {digits.map((digit, idx) => (
           <div
             key={idx}
-            className="w-10 h-12 sm:w-12 sm:h-14 rounded-xl bg-[#050709] border border-[#A1A1AA]/30 flex items-center justify-center font-mono text-xl sm:text-2xl font-black text-[#F5F5F5] shadow-inner select-all transition-all"
+            className="w-10 h-12 sm:w-12 sm:h-14 rounded-xl bg-[#050709] border border-[#A1A1AA]/30 flex items-center justify-center font-mono text-xl sm:text-2xl font-semibold text-[#F5F5F5] shadow-inner select-all transition-colors"
             aria-label={`Digit ${idx + 1}`}
           >
             {isMasked ? "•" : digit}
@@ -252,7 +252,7 @@ export function SecretPinInput({
             onKeyDown={(e) => handleKeyDown(idx, e)}
             autoComplete="one-time-code"
             aria-label={`Digit ${idx + 1}`}
-            className="w-11 h-13 sm:w-13 sm:h-15 text-center font-mono text-2xl sm:text-3xl font-black rounded-xl border border-[#A1A1AA]/30 bg-[#050709] text-[#F5F5F5] focus:outline-none focus:border-[#F5F5F5] focus:ring-1 focus:ring-[#F5F5F5] transition-all shadow-inner disabled:opacity-50"
+            className="w-11 h-13 sm:w-13 sm:h-15 text-center font-mono text-2xl sm:text-3xl font-semibold rounded-xl border border-[#A1A1AA]/30 bg-[#050709] text-[#F5F5F5] focus:outline-none focus:border-[#F5F5F5] focus:ring-1 focus:ring-[#F5F5F5] transition-colors shadow-inner disabled:opacity-50"
           />
         ))}
       </div>

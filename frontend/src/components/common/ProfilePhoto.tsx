@@ -96,7 +96,7 @@ export function ProfilePhoto({
   return (
     <div
       className={cn(
-        "relative inline-flex items-center justify-center shrink-0 select-none overflow-hidden border border-border/80 bg-secondary/80 text-muted-foreground transition-all",
+        "relative inline-flex items-center justify-center shrink-0 select-none overflow-hidden border border-border/80 bg-secondary/80 text-muted-foreground transition-colors",
         sizeConfig?.container,
         shapeClass,
         editable && "cursor-pointer group hover:ring-2 hover:ring-primary/40",
@@ -114,7 +114,7 @@ export function ProfilePhoto({
           onError={() => setImgError(true)}
           className={cn(
             "h-full w-full object-cover transition-transform duration-300",
-            editable && "group-hover:scale-105",
+            editable && "",
             imageClassName
           )}
           loading="lazy"

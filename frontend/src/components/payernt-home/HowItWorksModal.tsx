@@ -37,7 +37,7 @@ export function HowItWorksModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[540px] bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-neutral-200 select-none"
+        className="relative w-full max-w-[540px] bg-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-neutral-200 select-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -133,7 +133,7 @@ export function HowItWorksModal({
               onClose();
               onExplore();
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0d2a1f] hover:bg-[#143a2b] text-white font-medium text-xs sm:text-sm tracking-wide transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0d2a1f] hover:bg-[#143a2b] text-white font-medium text-xs sm:text-sm tracking-wide transition-colors cursor-pointer shadow-xs"
           >
             <span>Explore Gear Catalog</span>
             <ArrowRight className="w-4 h-4" />

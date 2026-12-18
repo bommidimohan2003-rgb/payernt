@@ -98,7 +98,7 @@ export function PayerntApp() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary selection:text-primary-foreground">
       {/* Main Container without top navbar */}
-      <main className={`flex-1 w-full ${activeTab === "home" ? "max-w-none p-0" : "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8"}`}>
+      <main className={`flex-1 w-full ${activeTab === "home" ? "max-w-none p-0" : "mx-auto max-w-7xl px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8"}`}>
         <AnimatePresence mode="wait">
           {activeTab === "home" && (
             <div key="home" className="w-full min-h-[65vh] flex flex-col items-center justify-center p-6 text-center">

@@ -48,8 +48,8 @@ export default function Payant() {
           <BackButton fallback="/payent" label="Product Selection" />
           <div className="h-4 w-px bg-white/20" />
           <div className="flex items-center gap-2">
-            <span className="font-sans font-black tracking-tight text-xl text-white">
-              pay<span className="font-serif font-extrabold text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]">₹</span>ent
+            <span className="font-sans font-semibold tracking-tight text-xl text-white">
+              pay<span className="font-serif font-semibold text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]">₹</span>ent
             </span>
             <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/20">
               Protocol v2
@@ -153,7 +153,7 @@ export default function Payant() {
 
             {/* Category selection tabs */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-neutral-300 ">
                 Select Asset Category
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -170,7 +170,7 @@ export default function Payant() {
                       key={item.id}
                       type="button"
                       onClick={() => setGearCategory(item.id)}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-2 ${
+                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col gap-2 ${
                         isSelected
                           ? "bg-white/10 border-white text-white shadow-md"
                           : "bg-white/5 border-white/5 text-neutral-400 hover:bg-white/10 hover:text-white"
@@ -222,10 +222,10 @@ export default function Payant() {
           {/* Result Card */}
           <div className="lg:col-span-5 bg-white/5 border border-white/15 rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
-              <span className="text-[11px] uppercase tracking-wider text-amber-300 font-mono font-bold">
+              <span className="text-[11px]  text-amber-300 font-mono font-bold">
                 Projected Creator Earnings
               </span>
-              <div className="text-4xl sm:text-5xl font-sans font-black text-white font-mono mt-2 tracking-tight">
+              <div className="text-4xl sm:text-5xl font-sans font-semibold text-white font-mono mt-2 tracking-tight">
                 ₹{estimatedMonthlyYield.toLocaleString("en-IN")}
                 <span className="text-xs font-normal text-neutral-400 font-sans tracking-normal ml-1">/ month</span>
               </div>
@@ -253,7 +253,7 @@ export default function Payant() {
             </div>
 
             <Button
-              className="w-full bg-white text-black hover:bg-neutral-200 font-extrabold h-12 rounded-xl text-sm shadow-xl flex items-center justify-center gap-2"
+              className="w-full bg-white text-black hover:bg-neutral-200 font-semibold h-12 rounded-xl text-sm shadow-xl flex items-center justify-center gap-2"
               onClick={() => toast.success("Yield listing initialized for your gear.")}
             >
               <span>Deposit Asset to Pool</span>

@@ -277,7 +277,7 @@ export function ForgotPassword() {
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="text-lg font-black text-foreground">
+          <h3 className="text-lg font-semibold text-foreground">
             Password updated successfully.
           </h3>
           <p className="text-xs text-muted-foreground max-w-xs mx-auto">

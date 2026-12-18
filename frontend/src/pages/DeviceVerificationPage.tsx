@@ -61,7 +61,7 @@ export const DeviceVerificationPage: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="card-premium p-10 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl text-center space-y-4 shadow-xl">
+            <div className="card-premium p-10 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl text-center space-y-4 shadow-xl">
               <div className="h-14 w-14 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center mx-auto">
                 <ShieldCheck className="h-7 w-7" />
               </div>
@@ -76,17 +76,17 @@ export const DeviceVerificationPage: React.FC = () => {
             </div>
           ) : data?.verified && data.deviceStatus === "ACTIVE" ? (
             /* 1. ACTIVE & VERIFIED DEVICE RESULT */
-            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-emerald-500/30 dark:border-emerald-500/20 rounded-3xl shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-200">
+            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-emerald-500/30 dark:border-emerald-500/20 rounded-2xl shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-200">
               {/* Status Header */}
               <div className="flex items-center gap-3.5 pb-4 border-b border-neutral-100 dark:border-white/5">
                 <div className="h-12 w-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <div className="inline-flex items-center gap-1 text-[11px] font-semibold  text-emerald-600 dark:text-emerald-400">
                     ✓ Verified Device
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white font-display tracking-tight">
+                  <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 dark:text-white font-display tracking-tight">
                     This device is registered with paYent.
                   </h1>
                 </div>
@@ -101,14 +101,14 @@ export const DeviceVerificationPage: React.FC = () => {
                       {data.deviceName}
                     </span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold  bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     Status: ACTIVE
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs font-mono">
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-neutral-400 block font-sans">
+                    <span className="text-[9px]  text-neutral-400 block font-sans">
                       Device ID
                     </span>
                     <span className="font-bold text-neutral-800 dark:text-neutral-200 block mt-0.5">
@@ -116,15 +116,15 @@ export const DeviceVerificationPage: React.FC = () => {
                     </span>
                   </div>
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-neutral-400 block font-sans">
+                    <span className="text-[9px]  text-neutral-400 block font-sans">
                       Security ID
                     </span>
-                    <span className="font-extrabold text-sky-600 dark:text-sky-400 block mt-0.5">
+                    <span className="font-semibold text-sky-600 dark:text-sky-400 block mt-0.5">
                       {data.securityId}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-neutral-400 block font-sans">
+                    <span className="text-[9px]  text-neutral-400 block font-sans">
                       Device Type
                     </span>
                     <span className="font-bold text-neutral-800 dark:text-neutral-200 block mt-0.5">
@@ -132,7 +132,7 @@ export const DeviceVerificationPage: React.FC = () => {
                     </span>
                   </div>
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-neutral-400 block font-sans">
+                    <span className="text-[9px]  text-neutral-400 block font-sans">
                       Registration Date
                     </span>
                     <span className="font-semibold text-neutral-700 dark:text-neutral-300 block mt-0.5">
@@ -158,16 +158,16 @@ export const DeviceVerificationPage: React.FC = () => {
             </div>
           ) : data?.deviceStatus === "REPORTED_LOST" ? (
             /* 2. REPORTED LOST RESULT */
-            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-amber-500/40 dark:border-amber-500/30 rounded-3xl shadow-2xl space-y-6 animate-in fade-in duration-200">
+            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-amber-500/40 dark:border-amber-500/30 rounded-2xl shadow-2xl space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center gap-3.5 pb-4 border-b border-neutral-100 dark:border-white/5">
                 <div className="h-12 w-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
                   <AlertTriangle className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  <div className="inline-flex items-center gap-1 text-[11px] font-semibold  text-amber-600 dark:text-amber-400">
                     ⚠ Security Alert
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white font-display tracking-tight">
+                  <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 dark:text-white font-display tracking-tight">
                     This device has been reported lost.
                   </h1>
                 </div>
@@ -189,7 +189,7 @@ export const DeviceVerificationPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400 font-sans">Security ID:</span>
-                  <span className="font-extrabold text-amber-600 dark:text-amber-400">{data.securityId}</span>
+                  <span className="font-semibold text-amber-600 dark:text-amber-400">{data.securityId}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400 font-sans">Status:</span>
@@ -211,16 +211,16 @@ export const DeviceVerificationPage: React.FC = () => {
             </div>
           ) : data?.deviceStatus === "REPORTED_STOLEN" ? (
             /* 3. REPORTED STOLEN RESULT */
-            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-rose-500/40 dark:border-rose-500/30 rounded-3xl shadow-2xl space-y-6 animate-in fade-in duration-200">
+            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-rose-500/40 dark:border-rose-500/30 rounded-2xl shadow-2xl space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center gap-3.5 pb-4 border-b border-neutral-100 dark:border-white/5">
                 <div className="h-12 w-12 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
                   <ShieldAlert className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                  <div className="inline-flex items-center gap-1 text-[11px] font-semibold  text-rose-600 dark:text-rose-400">
                     ⚠ Critical Security Alert
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white font-display tracking-tight text-rose-600 dark:text-rose-400">
+                  <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 dark:text-white font-display tracking-tight text-rose-600 dark:text-rose-400">
                     This device has been reported stolen.
                   </h1>
                 </div>
@@ -242,7 +242,7 @@ export const DeviceVerificationPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400 font-sans">Security ID:</span>
-                  <span className="font-extrabold text-rose-600 dark:text-rose-400">{data.securityId}</span>
+                  <span className="font-semibold text-rose-600 dark:text-rose-400">{data.securityId}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400 font-sans">Status:</span>
@@ -264,12 +264,12 @@ export const DeviceVerificationPage: React.FC = () => {
             </div>
           ) : (
             /* 4. INVALID / FAKE QR RESULT */
-            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl shadow-xl space-y-5 text-center">
+            <div className="card-premium p-7 sm:p-9 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl shadow-xl space-y-5 text-center">
               <div className="h-14 w-14 rounded-2xl bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center mx-auto">
                 <ShieldX className="h-7 w-7" />
               </div>
               <div className="space-y-1.5">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-500">
+                <div className="text-[11px] font-semibold  text-rose-500">
                   ✕ Device Not Verified
                 </div>
                 <h1 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white font-display">

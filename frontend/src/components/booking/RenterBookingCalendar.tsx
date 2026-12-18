@@ -660,7 +660,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               }
             }}
             className={cn(
-              "py-1.5 px-2.5 rounded-xl text-center transition-all cursor-pointer flex items-center justify-center gap-1.5",
+              "py-1.5 px-2.5 rounded-xl text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5",
               durationMode !== "custom"
                 ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
                 : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
@@ -676,7 +676,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setActiveTarget(selectedStartDate ? "end" : "start");
             }}
             className={cn(
-              "py-1.5 px-2.5 rounded-xl text-center transition-all cursor-pointer flex items-center justify-center gap-1.5",
+              "py-1.5 px-2.5 rounded-xl text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5",
               durationMode === "custom"
                 ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
                 : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
@@ -698,13 +698,13 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setConflictMessage(null);
             }}
             className={cn(
-              "p-2 rounded-xl text-left transition-all cursor-pointer flex flex-col min-w-0",
+              "p-2 rounded-xl text-left transition-colors cursor-pointer flex flex-col min-w-0",
               activeTarget === "start"
                 ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
             )}
           >
-            <span className="text-[9px] uppercase tracking-wider font-semibold opacity-70 truncate">
+            <span className="text-[9px]  font-semibold opacity-70 truncate">
               Start Date {activeTarget === "start" && "· Picking"}
             </span>
             <span className="font-semibold text-xs tabular-nums truncate">
@@ -719,13 +719,13 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
               setConflictMessage(null);
             }}
             className={cn(
-              "p-2 rounded-xl text-left transition-all cursor-pointer flex flex-col min-w-0",
+              "p-2 rounded-xl text-left transition-colors cursor-pointer flex flex-col min-w-0",
               activeTarget === "end"
                 ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white"
             )}
           >
-            <span className="text-[9px] uppercase tracking-wider font-semibold opacity-70 truncate">
+            <span className="text-[9px]  font-semibold opacity-70 truncate">
               Return Date {activeTarget === "end" && "· Picking"}
             </span>
             <span className="font-semibold text-xs tabular-nums truncate">
@@ -863,7 +863,7 @@ export const RenterBookingCalendar: React.FC<RenterBookingCalendarProps> = ({
                   : `Available: ${cell.dateKey}`
               }
               className={cn(
-                "relative h-8 sm:h-9 flex flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all select-none",
+                "relative h-8 sm:h-9 flex flex-col items-center justify-center rounded-xl text-xs font-semibold transition-colors select-none",
                 // Available Normal
                 cellState === "available" &&
                   "hover:bg-white dark:hover:bg-[#1E1E1E] hover:shadow-xs text-neutral-900 dark:text-neutral-100 cursor-pointer",

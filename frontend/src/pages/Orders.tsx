@@ -1547,10 +1547,10 @@ export default function Orders() {
                       {/* Rental Total & View Details */}
                       <div className="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
                         <div className="text-left md:text-right">
-                          <div className="text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold whitespace-nowrap">
+                          <div className="text-[10px]  text-neutral-500 dark:text-neutral-400 font-semibold whitespace-nowrap">
                             Rental Total
                           </div>
-                          <div className="text-lg sm:text-xl font-black font-mono tabular-nums text-neutral-950 dark:text-white leading-tight">
+                          <div className="text-lg sm:text-xl font-semibold font-mono tabular-nums text-neutral-950 dark:text-white leading-tight">
                             ₹{Number(o.total || 0).toLocaleString("en-IN")}
                           </div>
                         </div>
@@ -1559,7 +1559,7 @@ export default function Orders() {
                         <button
                           type="button"
                           onClick={() => toggleBookingDetails(o.id)}
-                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white"
                         >
                           <span>{isCardExpanded ? "Close" : "View Details"}</span>
                           <ChevronRight

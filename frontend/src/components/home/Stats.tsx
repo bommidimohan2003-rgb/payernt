@@ -90,10 +90,10 @@ export function Stats() {
           transition={{ duration: 0.6 }}
           className="text-center mb-14 space-y-3"
         >
-          <p className="text-xs font-extrabold tracking-widest text-primary uppercase">
+          <p className="text-xs font-semibold tracking-widest text-primary uppercase">
             TRUST &amp; METRICS
           </p>
-          <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground font-display">
+          <h2 className="text-4xl sm:text-5xl font-semibold tracking-tight text-foreground font-display">
             Numbers that <span className="text-primary font-bold">speak for us</span>
           </h2>
           <p className="mt-3 text-muted-foreground text-base max-w-lg mx-auto font-normal">
@@ -109,7 +109,7 @@ export function Stats() {
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: i * 0.1 }}
               whileHover={{ y: -4, scale: 1.02 }}
-              className="group relative rounded-2xl p-7 text-center overflow-hidden bg-card border border-border hover:border-primary/40 transition-all duration-300 shadow-xl"
+              className="group relative rounded-2xl p-7 text-center overflow-hidden bg-card border border-border hover:border-primary/40 transition-colors duration-300 shadow-xl"
             >
               {/* Hover glow */}
               <div
@@ -125,7 +125,7 @@ export function Stats() {
 
               {/* Number */}
               <div
-                className={`text-4xl sm:text-5xl font-extrabold bg-gradient-to-br ${s.gradient} bg-clip-text text-transparent`}
+                className={`text-4xl sm:text-5xl font-semibold bg-gradient-to-br ${s.gradient} bg-clip-text text-transparent`}
               >
                 <AnimatedCounter target={s.numericValue} suffix={s.suffix} />
               </div>

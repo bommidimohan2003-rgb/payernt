@@ -520,7 +520,8 @@ class PayerntProductUpdateSchema(BaseModel):
     model: Optional[str] = None
     year: Optional[str] = None
     description: Optional[str] = None
-    specifications: Optional[str] = None
+    specifications: Optional[Union[str, Dict[str, Any]]] = None
+    specs: Optional[Union[Dict[str, Any], str]] = None
     features: Optional[List[str]] = None
     condition_grade: Optional[str] = None
     conditionGrade: Optional[str] = None
@@ -1919,9 +1920,20 @@ def update_vendor_product_endpoint(
         if "securityDeposit" in raw_dict and "security_deposit" not in raw_dict:
             raw_dict["security_deposit"] = raw_dict["securityDeposit"]
 
+        if "specs" in raw_dict and "specifications" not in raw_dict and raw_dict["specs"] is not None:
+            raw_dict["specifications"] = raw_dict["specs"]
+
         updated = update_payernt_product(product_id, account["id"], raw_dict)
         if not updated:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found.")
+        try:
+            from cache_utils import invalidate_cache
+            invalidate_cache("public_custom_products")
+            invalidate_cache("public_categories")
+            invalidate_cache("public_stats")
+            invalidate_cache(f"product:{product_id}")
+        except Exception:
+            pass
         sanitized = _sanitize_payernt_product(updated, include_pin=True)
         return {"success": True, "message": "Product updated successfully.", "product": sanitized}
     except PermissionError as err:
@@ -1948,6 +1960,14 @@ def delete_vendor_product_endpoint(
         success = delete_payernt_product(product_id, account["id"])
         if not success:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found.")
+        try:
+            from cache_utils import invalidate_cache
+            invalidate_cache("public_custom_products")
+            invalidate_cache("public_categories")
+            invalidate_cache("public_stats")
+            invalidate_cache(f"product:{product_id}")
+        except Exception:
+            pass
         return {"success": True, "message": "Product removed successfully."}
     except PermissionError as err:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(err))

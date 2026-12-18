@@ -43,7 +43,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
       }`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-all ${
+        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-colors ${
           on ? "left-5" : "left-0.5"
         }`}
       />
@@ -102,7 +102,7 @@ export default function Settings() {
           <BackButton fallback="/profile" />
         </div>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-white font-display tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900 dark:text-white font-display tracking-tight">
             {tCommon.settings}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
@@ -119,7 +119,7 @@ export default function Settings() {
               <div className="h-8 w-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                 <ShieldCheck className="h-4 w-4" />
               </div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-white font-display tracking-tight">
+              <h2 className="text-lg sm:text-xl font-semibold text-neutral-900 dark:text-white font-display tracking-tight">
                 Security & Device Identity
               </h2>
             </div>
@@ -133,7 +133,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setSecurityTab("qr")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 ${
                 securityTab === "qr"
                   ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                   : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -146,7 +146,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setSecurityTab("devices")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 ${
                 securityTab === "devices"
                   ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                   : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -164,7 +164,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setSecurityTab("status")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 ${
                 securityTab === "status"
                   ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                   : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -177,7 +177,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setSecurityTab("history")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 ${
                 securityTab === "history"
                   ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                   : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -190,7 +190,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setSecurityTab("transfers")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 ${
                 securityTab === "transfers"
                   ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
                   : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
@@ -222,7 +222,7 @@ export default function Settings() {
 
           {/* Sub-Tab 3: Device Status Overview */}
           {securityTab === "status" && (
-            <div className="card-premium p-6 sm:p-7 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl shadow-sm space-y-6">
+            <div className="card-premium p-6 sm:p-7 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl shadow-sm space-y-6">
               <div>
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white font-display">
                   Hardware Registry & Security Status
@@ -234,10 +234,10 @@ export default function Settings() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <div className="text-[10px] font-bold  text-emerald-600 dark:text-emerald-400">
                     Active & Verified
                   </div>
-                  <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
+                  <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-300">
                     {activeCount}
                   </div>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -246,10 +246,10 @@ export default function Settings() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  <div className="text-[10px] font-bold  text-amber-600 dark:text-amber-400">
                     Reported Lost
                   </div>
-                  <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-300">
+                  <div className="text-2xl font-semibold text-amber-700 dark:text-amber-300">
                     {lostCount}
                   </div>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -258,10 +258,10 @@ export default function Settings() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                  <div className="text-[10px] font-bold  text-rose-600 dark:text-rose-400">
                     Reported Stolen
                   </div>
-                  <div className="text-2xl font-extrabold text-rose-700 dark:text-rose-300">
+                  <div className="text-2xl font-semibold text-rose-700 dark:text-rose-300">
                     {stolenCount}
                   </div>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -282,7 +282,7 @@ export default function Settings() {
         {/* ========================================================================= */}
         {/* SECTION 2: APPEARANCE */}
         {/* ========================================================================= */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
+        <div className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
           <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
             {theme === "dark" ? <Moon className="h-3.5 w-3.5 text-primary" /> : <Sun className="h-3.5 w-3.5 text-primary" />}
             <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -305,7 +305,7 @@ export default function Settings() {
         {/* ========================================================================= */}
         {/* SECTION 3: LANGUAGES */}
         {/* ========================================================================= */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
+        <div className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 text-left">
           <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
             <Globe className="h-3.5 w-3.5 text-primary" />
             <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -321,7 +321,7 @@ export default function Settings() {
         {/* ========================================================================= */}
         {/* SECTION 4: NOTIFICATIONS */}
         {/* ========================================================================= */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
+        <div className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
           <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
             <Bell className="h-3.5 w-3.5 text-primary" />
             <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -363,7 +363,7 @@ export default function Settings() {
         {/* ========================================================================= */}
         {/* SECTION 5: ACCOUNT & PROFILE */}
         {/* ========================================================================= */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
+        <div className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
           <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
             <Lock className="h-3.5 w-3.5 text-primary" />
             <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -390,7 +390,7 @@ export default function Settings() {
         {/* ========================================================================= */}
         {/* SECTION 7: DANGER ZONE */}
         {/* ========================================================================= */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E]/40 border border-destructive/40 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
+        <div className="relative rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E]/40 border border-destructive/40 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm text-left">
           <div className="absolute -top-3 left-4 px-2 bg-neutral-50 dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
             <Trash2 className="h-3.5 w-3.5 text-destructive" />
             <span className="text-xs sm:text-[13px] font-bold tracking-tight text-destructive">

@@ -78,7 +78,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 my-auto"
+        className="w-full max-w-lg bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5 my-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="register-device-title"
@@ -115,7 +115,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
+            <label className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1">
               Laptop / Device Name *
             </label>
             <input
@@ -130,7 +130,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
+              <label className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1">
                 Brand
               </label>
               <select
@@ -151,7 +151,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
+              <label className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1">
                 Model Identifier
               </label>
               <input
@@ -166,7 +166,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
+              <label className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1">
                 Hardware Serial Number
               </label>
               <input
@@ -178,7 +178,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
+              <label className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1">
                 Device Category
               </label>
               <select
@@ -196,7 +196,7 @@ export const RegisterDeviceModal: React.FC<RegisterDeviceModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
+            <label className="block text-xs font-semibold  text-neutral-600 dark:text-neutral-400 mb-1">
               Chassis Screw Placement Notes
             </label>
             <textarea

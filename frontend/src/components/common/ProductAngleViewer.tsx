@@ -84,7 +84,7 @@ export function ProductAngleViewer({
       aria-label={`Angle viewer for ${productTitle}`}
     >
       {/* Main Image Stage */}
-      <div className="aspect-[4/3] rounded-3xl overflow-hidden relative group bg-card border border-border/80 shadow-xl transition-all duration-300">
+      <div className="aspect-[4/3] rounded-2xl overflow-hidden relative group bg-card border border-border/80 shadow-xl transition-colors duration-300">
         {/* Main Photo Display with Crossfade */}
         {angles.map((angle, idx) => (
           <img
@@ -115,7 +115,7 @@ export function ProductAngleViewer({
           {onWishlistToggle && (
             <button
               onClick={onWishlistToggle}
-              className="p-2.5 rounded-full bg-background/80 backdrop-blur-md border border-border/60 text-muted-foreground hover:text-red-500 hover:bg-background pointer-events-auto transition-all shadow-md active:scale-95"
+              className="p-2.5 rounded-full bg-background/80 backdrop-blur-md border border-border/60 text-muted-foreground hover:text-red-500 hover:bg-background pointer-events-auto transition-colors shadow-md"
               aria-label={
                 isWishlisted ? "Remove from wishlist" : "Add to wishlist"
               }
@@ -139,7 +139,7 @@ export function ProductAngleViewer({
                   prev > 0 ? prev - 1 : angles.length - 1,
                 )
               }
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-background/80 backdrop-blur-md border border-border/60 text-foreground opacity-0 group-hover:opacity-100 transition-all hover:scale-110 shadow-lg cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-background/80 backdrop-blur-md border border-border/60 text-foreground opacity-0 group-hover:opacity-100 transition-colors hover:scale-110 shadow-lg cursor-pointer"
               aria-label="Previous angle (Left arrow)"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -150,7 +150,7 @@ export function ProductAngleViewer({
                   prev < angles.length - 1 ? prev + 1 : 0,
                 )
               }
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-background/80 backdrop-blur-md border border-border/60 text-foreground opacity-0 group-hover:opacity-100 transition-all hover:scale-110 shadow-lg cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-background/80 backdrop-blur-md border border-border/60 text-foreground opacity-0 group-hover:opacity-100 transition-colors hover:scale-110 shadow-lg cursor-pointer"
               aria-label="Next angle (Right arrow)"
             >
               <ChevronRight className="h-5 w-5" />
@@ -181,7 +181,7 @@ export function ProductAngleViewer({
               key={idx}
               onClick={() => setActiveIdx(idx)}
               className={cn(
-                "group relative aspect-[4/3] rounded-2xl overflow-hidden border-2 transition-all cursor-pointer bg-card flex flex-col items-center justify-between p-1",
+                "group relative aspect-[4/3] rounded-2xl overflow-hidden border-2 transition-colors cursor-pointer bg-card flex flex-col items-center justify-between p-1",
                 activeIdx === idx
                   ? "border-primary ring-2 ring-primary/30 scale-105 shadow-md"
                   : "border-border/50 opacity-75 hover:opacity-100 hover:border-primary/50",
@@ -198,7 +198,7 @@ export function ProductAngleViewer({
               />
               <span
                 className={cn(
-                  "absolute bottom-1 inset-x-1 py-0.5 text-center text-[10px] font-bold rounded-lg backdrop-blur-md transition-all",
+                  "absolute bottom-1 inset-x-1 py-0.5 text-center text-[10px] font-bold rounded-lg backdrop-blur-md transition-colors",
                   activeIdx === idx
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-background/80 text-foreground/80 group-hover:bg-background",

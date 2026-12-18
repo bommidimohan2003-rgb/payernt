@@ -196,7 +196,7 @@ export default function PaymentHistory() {
             <div className="flex items-center gap-3">
               <BackButton fallback="/orders" />
               <div>
-                <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900 dark:text-white tracking-tight">
                   Payment History & Transactions
                 </h1>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -221,10 +221,10 @@ export default function PaymentHistory() {
           {/* STATS OVERVIEW CARDS */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="text-[10px] font-bold  text-neutral-400">
                 Total Amount Paid
               </span>
-              <p className="text-lg sm:text-2xl font-mono font-black text-neutral-900 dark:text-white">
+              <p className="text-lg sm:text-2xl font-mono font-semibold text-neutral-900 dark:text-white">
                 ₹{stats.totalSpent.toLocaleString("en-IN")}
               </p>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
@@ -234,30 +234,30 @@ export default function PaymentHistory() {
             </div>
 
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="text-[10px] font-bold  text-neutral-400">
                 Successful Payments
               </span>
-              <p className="text-lg sm:text-2xl font-mono font-black text-neutral-900 dark:text-white">
+              <p className="text-lg sm:text-2xl font-mono font-semibold text-neutral-900 dark:text-white">
                 {stats.successfulCount}
               </p>
               <span className="text-[10px] text-neutral-400">Verified by gateway</span>
             </div>
 
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="text-[10px] font-bold  text-neutral-400">
                 Pending / Unpaid
               </span>
-              <p className="text-lg sm:text-2xl font-mono font-black text-amber-600 dark:text-amber-400">
+              <p className="text-lg sm:text-2xl font-mono font-semibold text-amber-600 dark:text-amber-400">
                 {stats.pendingCount}
               </p>
               <span className="text-[10px] text-neutral-400">Awaiting payment</span>
             </div>
 
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="text-[10px] font-bold  text-neutral-400">
                 Refunds Settled
               </span>
-              <p className="text-lg sm:text-2xl font-mono font-black text-purple-600 dark:text-purple-400">
+              <p className="text-lg sm:text-2xl font-mono font-semibold text-purple-600 dark:text-purple-400">
                 {stats.refundedCount}
               </p>
               <span className="text-[10px] text-neutral-400">Returned to account</span>
@@ -298,7 +298,7 @@ export default function PaymentHistory() {
                     setCurrentPage(1);
                   }}
                   className={cn(
-                    "px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0",
+                    "px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0",
                     statusFilter === pill.id
                       ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
                       : "bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
@@ -333,7 +333,7 @@ export default function PaymentHistory() {
               {paginatedList.map((tx) => (
                 <div
                   key={tx.id}
-                  className="p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:border-neutral-300 dark:hover:border-neutral-700"
+                  className="p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors hover:border-neutral-300 dark:hover:border-neutral-700"
                 >
                   {/* Left: Product & Transaction info */}
                   <div className="flex items-start gap-3.5 min-w-0">
@@ -378,7 +378,7 @@ export default function PaymentHistory() {
                   <div className="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-neutral-100 dark:border-neutral-800/80 shrink-0">
                     <div className="text-left md:text-right">
                       <span className="text-[10px] text-neutral-400 uppercase font-semibold">Amount</span>
-                      <p className="text-base sm:text-lg font-mono font-extrabold text-neutral-900 dark:text-white">
+                      <p className="text-base sm:text-lg font-mono font-semibold text-neutral-900 dark:text-white">
                         ₹{Number(tx.amount || 0).toLocaleString("en-IN")}
                       </p>
                     </div>
@@ -459,7 +459,7 @@ export default function PaymentHistory() {
             <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-neutral-700 dark:text-neutral-300" />
-                <h3 className="text-base font-extrabold text-neutral-900 dark:text-white">
+                <h3 className="text-base font-semibold text-neutral-900 dark:text-white">
                   Payment Receipt
                 </h3>
               </div>
@@ -516,7 +516,7 @@ export default function PaymentHistory() {
 
                 <div className="flex justify-between items-center pt-2 border-t border-neutral-200 dark:border-neutral-800">
                   <span className="font-bold text-neutral-900 dark:text-white">Amount:</span>
-                  <span className="font-mono font-extrabold text-base text-neutral-900 dark:text-white">
+                  <span className="font-mono font-semibold text-base text-neutral-900 dark:text-white">
                     ₹{Number(receiptData?.total_amount || selectedTx?.amount || 0).toLocaleString("en-IN")}
                   </span>
                 </div>

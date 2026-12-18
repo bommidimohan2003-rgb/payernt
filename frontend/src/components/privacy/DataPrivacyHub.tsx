@@ -179,7 +179,7 @@ export function DataPrivacyHub() {
   };
 
   return (
-    <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-6 text-left">
+    <div className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-6 text-left">
       <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
         <Shield className="h-3.5 w-3.5 text-primary" />
         <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -189,7 +189,7 @@ export function DataPrivacyHub() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/70">
         <div>
-          <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+          <h3 className="text-sm sm:text-base font-semibold text-foreground">
             Personal Data Rights &amp; Transparent Inventory
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">

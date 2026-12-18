@@ -164,7 +164,7 @@ export default function Contact() {
               {/* Eyebrow */}
               <div className="flex items-center gap-2 mb-3">
                 <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-[#AAB3BC]">
+                <span className="text-xs font-semibold  text-neutral-500 dark:text-[#AAB3BC]">
                   Let's Talk
                 </span>
               </div>
@@ -213,7 +213,7 @@ export default function Contact() {
 
             {/* Right: Structured Support Categories & Direct Channels Panel */}
             <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-4">
+              <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -312,7 +312,7 @@ export default function Contact() {
           {/* LEFT: GENUINE CONTACT INFORMATION (Section 41) */}
           <div className="lg:col-span-5 space-y-8">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+              <span className="text-xs font-semibold  text-primary">
                 Direct Channels
               </span>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-neutral-950 dark:text-white">
@@ -332,7 +332,7 @@ export default function Contact() {
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-[#8D98A3]">
+                  <div className="text-xs font-bold  text-neutral-400 dark:text-[#8D98A3]">
                     Official Support Email
                   </div>
                   <a
@@ -353,7 +353,7 @@ export default function Contact() {
                   <Phone className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-[#8D98A3]">
+                  <div className="text-xs font-bold  text-neutral-400 dark:text-[#8D98A3]">
                     Support Helpline / WhatsApp
                   </div>
                   <a
@@ -374,7 +374,7 @@ export default function Contact() {
                   <AlertCircle className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  <div className="text-xs font-bold  text-amber-700 dark:text-amber-400">
                     Statutory Grievance Redressal
                   </div>
                   <div className="mt-1 text-xs text-neutral-700 dark:text-neutral-300">
@@ -398,7 +398,7 @@ export default function Contact() {
                   <MapPin className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-[#8D98A3]">
+                  <div className="text-xs font-bold  text-neutral-400 dark:text-[#8D98A3]">
                     Headquarters
                   </div>
                   <div className="mt-1 text-sm font-bold text-neutral-950 dark:text-white">
@@ -416,7 +416,7 @@ export default function Contact() {
                   <Clock className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-[#8D98A3]">
+                  <div className="text-xs font-bold  text-neutral-400 dark:text-[#8D98A3]">
                     Support Availability
                   </div>
                   <div className="mt-1 text-sm font-bold text-neutral-950 dark:text-white">
@@ -431,7 +431,7 @@ export default function Contact() {
 
             {/* Helpful Links */}
             <div className="p-5 rounded-2xl bg-neutral-100/60 dark:bg-[#1E1E1E] border border-black/5 dark:border-white/5 space-y-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 dark:text-[#697680]">
+              <span className="text-[11px] font-bold  text-neutral-400 dark:text-[#697680]">
                 Looking for something else?
               </span>
               <div className="flex flex-col gap-2 pt-1 text-xs">
@@ -462,7 +462,7 @@ export default function Contact() {
 
           {/* RIGHT: INTERACTIVE CONTACT FORM (Sections 42-47) */}
           <div className="lg:col-span-7">
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 shadow-xl">
+            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 shadow-xl">
               {/* SUCCESS CONFIRMATION STATE (Section 46) */}
               {successData ? (
                 <div className="py-12 px-4 text-center space-y-4">
@@ -752,7 +752,7 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full sm:w-auto h-12 px-8 rounded-full bg-[#161616] text-[#FFFFFF] hover:bg-[#292929] active:bg-[#0B0B0B] dark:bg-[#F2F0EA] dark:text-[#0A0A0A] dark:hover:bg-[#FFFFFF] dark:active:bg-[#DCD9D1] text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                      className="w-full sm:w-auto h-12 px-8 rounded-full bg-[#161616] text-[#FFFFFF] hover:bg-[#292929] active:bg-[#0B0B0B] dark:bg-[#F2F0EA] dark:text-[#0A0A0A] dark:hover:bg-[#FFFFFF] dark:active:bg-[#DCD9D1] text-xs font-bold transition-colors shadow-md flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {submitting ? (
                         <>

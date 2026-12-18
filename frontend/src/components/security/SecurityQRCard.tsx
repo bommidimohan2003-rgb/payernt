@@ -119,8 +119,8 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
 
   if (!currentDevice) {
     return (
-      <div className="card-premium p-8 sm:p-10 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl shadow-sm text-center space-y-4">
-        <div className="h-16 w-16 mx-auto rounded-3xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400">
+      <div className="card-premium p-8 sm:p-10 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl shadow-sm text-center space-y-4">
+        <div className="h-16 w-16 mx-auto rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400">
           <Laptop className="h-8 w-8" />
         </div>
         <div>
@@ -153,7 +153,7 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
       case "ACTIVE":
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Active
           </span>
         );
@@ -188,7 +188,7 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
   };
 
   return (
-    <div className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-6 sm:p-8 shadow-sm space-y-6 text-left">
+    <div className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-6 sm:p-8 shadow-sm space-y-6 text-left">
       <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
         <QrCode className="h-3.5 w-3.5 text-primary" />
         <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -234,7 +234,7 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
       {/* Device Summary Badges Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E]/70 border border-neutral-200/80 dark:border-white/5">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">
+          <span className="text-[10px] font-bold  text-neutral-400 dark:text-neutral-500 block">
             Device
           </span>
           <span className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-white truncate block mt-0.5">
@@ -242,7 +242,7 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
           </span>
         </div>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">
+          <span className="text-[10px] font-bold  text-neutral-400 dark:text-neutral-500 block">
             Device ID
           </span>
           <span className="text-xs sm:text-sm font-mono font-bold text-neutral-900 dark:text-white block mt-0.5">
@@ -250,15 +250,15 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
           </span>
         </div>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">
+          <span className="text-[10px] font-bold  text-neutral-400 dark:text-neutral-500 block">
             Security ID
           </span>
-          <span className="text-xs sm:text-sm font-mono font-extrabold text-sky-600 dark:text-sky-400 block mt-0.5">
+          <span className="text-xs sm:text-sm font-mono font-semibold text-sky-600 dark:text-sky-400 block mt-0.5">
             {currentDevice.securityId}
           </span>
         </div>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">
+          <span className="text-[10px] font-bold  text-neutral-400 dark:text-neutral-500 block">
             Device Status
           </span>
           <div className="mt-0.5">{getStatusBadge(currentDevice.deviceStatus)}</div>
@@ -267,9 +267,9 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
 
       {/* UNREVEALED STATE */}
       {!isRevealed ? (
-        <div className="p-8 sm:p-10 rounded-3xl bg-neutral-50 dark:bg-black/30 border border-neutral-200 dark:border-white/10 text-center space-y-6 flex flex-col items-center justify-center">
+        <div className="p-8 sm:p-10 rounded-2xl bg-neutral-50 dark:bg-black/30 border border-neutral-200 dark:border-white/10 text-center space-y-6 flex flex-col items-center justify-center">
           <div className="relative">
-            <div className="h-24 w-24 rounded-3xl bg-neutral-100 dark:bg-[#1E1E1E] border border-neutral-300 dark:border-white/10 flex items-center justify-center text-neutral-400 shadow-inner">
+            <div className="h-24 w-24 rounded-2xl bg-neutral-100 dark:bg-[#1E1E1E] border border-neutral-300 dark:border-white/10 flex items-center justify-center text-neutral-400 shadow-inner">
               <QrCode className="h-12 w-12 opacity-40 blur-[1px]" />
             </div>
             <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-sky-500 text-white flex items-center justify-center shadow-lg border-2 border-white dark:border-[#0D151D]">
@@ -304,10 +304,10 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
         </div>
       ) : (
         /* REVEALED STATE */
-        <div className="p-6 sm:p-8 rounded-3xl bg-neutral-50 dark:bg-black/40 border border-neutral-200 dark:border-white/10 space-y-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="p-6 sm:p-8 rounded-2xl bg-neutral-50 dark:bg-black/40 border border-neutral-200 dark:border-white/10 space-y-6 animate-in fade-in zoom-in-95 duration-200">
           <div className="flex flex-col lg:flex-row items-center justify-center gap-8">
             {/* High-Contrast Crisp QR Code Card */}
-            <div className="p-5 bg-white text-black border-2 border-black rounded-3xl shadow-2xl flex flex-col items-center justify-center space-y-3 w-fit shrink-0">
+            <div className="p-5 bg-white text-black border-2 border-black rounded-2xl shadow-2xl flex flex-col items-center justify-center space-y-3 w-fit shrink-0">
               <div className="p-2 bg-white rounded-2xl border border-neutral-200 shadow-inner">
                 {qrCanvasUrl ? (
                   <img
@@ -326,7 +326,7 @@ export const SecurityQRCard: React.FC<SecurityQRCardProps> = ({
                 <div className="text-[10px] uppercase font-bold tracking-widest text-neutral-500">
                   Security ID
                 </div>
-                <div className="text-sm font-mono font-extrabold tracking-wider text-black">
+                <div className="text-sm font-mono font-semibold tracking-wider text-black">
                   {revealedData.securityId}
                 </div>
               </div>

@@ -142,7 +142,7 @@ export function CartDrawer() {
                 cartItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-white/10 p-3.5 transition-all bg-neutral-50/50 dark:bg-white/[0.03]"
+                    className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-white/10 p-3.5 transition-colors bg-neutral-50/50 dark:bg-white/[0.03]"
                   >
                     <div className="flex gap-3">
                       {/* Product Thumbnail */}
@@ -232,7 +232,7 @@ export function CartDrawer() {
                   type="button"
                   onClick={handleCheckout}
                   id="cart-drawer-checkout-btn"
-                  className="w-full flex items-center justify-center gap-1.5 rounded-full py-2 px-4 text-xs font-bold shadow-xs transition-all bg-[#161616] text-[#F2F0EA] hover:bg-[#262626] dark:bg-[#F2F0EA] dark:text-[#161616] dark:hover:bg-white cursor-pointer"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-full py-2 px-4 text-xs font-bold shadow-xs transition-colors bg-[#161616] text-[#F2F0EA] hover:bg-[#262626] dark:bg-[#F2F0EA] dark:text-[#161616] dark:hover:bg-white cursor-pointer"
                 >
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   <span>Select Dates & Checkout</span>

@@ -300,7 +300,7 @@ export default function BecomeLender() {
           {/* PERKS GRID SECTION */}
           <div className="space-y-6">
             <div className="text-left">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight font-display">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight font-display">
                 Why Host Your Gear on Payent
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -312,7 +312,7 @@ export default function BecomeLender() {
               {perks.map((p) => (
                 <div
                   key={p.title}
-                  className="relative overflow-hidden rounded-3xl border border-border/80 dark:border-white/10 bg-card/60 dark:bg-card/40 backdrop-blur-xl p-6 shadow-lg flex flex-col justify-between"
+                  className="relative overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/60 dark:bg-card/40 backdrop-blur-xl p-6 shadow-lg flex flex-col justify-between"
                 >
                   <div className="relative aspect-16/10 w-full overflow-hidden rounded-2xl bg-secondary mb-5">
                     <img
@@ -322,7 +322,7 @@ export default function BecomeLender() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    <span className="absolute top-3 right-3 text-xs font-bold uppercase tracking-wider bg-black/70 backdrop-blur-md text-white px-3 py-1 rounded-full border border-white/20 shadow-md">
+                    <span className="absolute top-3 right-3 text-xs font-bold  bg-black/70 backdrop-blur-md text-white px-3 py-1 rounded-full border border-white/20 shadow-md">
                       {p.tag}
                     </span>
                     <div className="absolute bottom-3 left-3 h-10 w-10 rounded-xl bg-primary/20 backdrop-blur-md border border-primary/40 grid place-items-center text-primary shadow-xl">
@@ -331,7 +331,7 @@ export default function BecomeLender() {
                   </div>
 
                   <div>
-                    <h3 className="font-extrabold text-lg text-foreground font-display">
+                    <h3 className="font-semibold text-lg text-foreground font-display">
                       {p.title}
                     </h3>
                     <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -347,16 +347,16 @@ export default function BecomeLender() {
           <div id="listing-form" className="pt-4">
             {done ? (
               /* Success Confirmation View */
-              <div className="max-w-2xl mx-auto rounded-3xl p-8 sm:p-12 border border-emerald-500/30 bg-card/80 dark:bg-card/60 backdrop-blur-2xl text-center space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+              <div className="max-w-2xl mx-auto rounded-2xl p-8 sm:p-12 border border-emerald-500/30 bg-card/80 dark:bg-card/60 backdrop-blur-2xl text-center space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
                 <div className="h-20 w-20 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 grid place-items-center mx-auto shadow-lg">
                   <CheckCircle2 className="h-12 w-12" />
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-xs font-black uppercase tracking-widest text-emerald-500">
+                  <span className="text-xs font-semibold  text-emerald-500">
                     Listing Successfully Queued
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground font-display">
+                  <h2 className="text-3xl sm:text-4xl font-semibold text-foreground font-display">
                     Your Gear is Listed!
                   </h2>
                   <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
@@ -418,7 +418,7 @@ export default function BecomeLender() {
               /* Guided Form & Live Preview Grid */
               <div className="grid lg:grid-cols-12 gap-8 items-start">
                 {/* Form Side (7 cols desktop) */}
-                <div className="relative lg:col-span-7 rounded-2xl sm:rounded-3xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-8 shadow-sm text-left">
+                <div className="relative lg:col-span-7 rounded-2xl sm:rounded-2xl border border-neutral-300/80 dark:border-neutral-700/80 bg-card dark:bg-[#1E1E1E] pt-5 sm:pt-6 p-6 sm:p-8 space-y-8 shadow-sm text-left">
                   <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
                     <span className="text-xs sm:text-[13px] font-bold tracking-tight text-foreground">
@@ -458,7 +458,7 @@ export default function BecomeLender() {
                                   setCurrentStep(step.num as 1 | 2 | 3)
                                 }
                                 aria-current={isActive ? "step" : undefined}
-                                className={`w-full py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-all cursor-pointer ${
+                                className={`w-full py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-colors cursor-pointer ${
                                   isActive
                                     ? "border-primary bg-primary/10 text-primary ring-1 ring-primary shadow-xs"
                                     : isCompleted
@@ -520,7 +520,7 @@ export default function BecomeLender() {
                                   key={c.id}
                                   type="button"
                                   onClick={() => setCategory(c.id)}
-                                  className={`group relative rounded-2xl overflow-hidden text-left cursor-pointer transition-all duration-300 h-28 sm:h-36 flex flex-col justify-end border shadow-sm ${
+                                  className={`group relative rounded-2xl overflow-hidden text-left cursor-pointer transition-colors duration-300 h-28 sm:h-36 flex flex-col justify-end border shadow-sm ${
                                     isSelected
                                       ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background shadow-xl scale-[1.02]"
                                       : "border-border/80 bg-neutral-900 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1"
@@ -532,7 +532,7 @@ export default function BecomeLender() {
                                       src={c.image}
                                       alt={c.label}
                                       loading="lazy"
-                                      className="w-full h-full object-cover filter brightness-110 contrast-105 group-hover:scale-110 transition-all duration-500 ease-out"
+                                      className="w-full h-full object-cover filter brightness-110 contrast-105 group-hover:scale-110 transition-colors duration-500 ease-out"
                                     />
                                     {/* Gradient overlay for high legibility */}
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
@@ -550,7 +550,7 @@ export default function BecomeLender() {
                                     <h4
                                       className={`text-xs sm:text-sm font-bold text-white transition-colors leading-tight line-clamp-1 drop-shadow-md ${
                                         isSelected
-                                          ? "text-primary font-black"
+                                          ? "text-primary font-semibold"
                                           : "group-hover:text-primary"
                                       }`}
                                     >
@@ -605,7 +605,7 @@ export default function BecomeLender() {
                                   key={cond.id}
                                   type="button"
                                   onClick={() => setCondition(cond.id)}
-                                  className={`relative p-3 rounded-2xl border text-left cursor-pointer transition-all duration-200 flex flex-col justify-between gap-2 overflow-hidden ${
+                                  className={`relative p-3 rounded-2xl border text-left cursor-pointer transition-colors duration-200 flex flex-col justify-between gap-2 overflow-hidden ${
                                     isSelected
                                       ? "border-primary bg-primary/10 ring-2 ring-primary/40 shadow-md scale-[1.01]"
                                       : "border-border/80 bg-card/60 dark:bg-[#1E1E1E]/60 hover:border-primary/40 hover:bg-card/90 shadow-sm"
@@ -635,7 +635,7 @@ export default function BecomeLender() {
                                     <h5
                                       className={`text-xs sm:text-sm font-bold leading-tight ${
                                         isSelected
-                                          ? "text-primary font-black"
+                                          ? "text-primary font-semibold"
                                           : "text-foreground"
                                       }`}
                                     >
@@ -664,7 +664,7 @@ export default function BecomeLender() {
                           </div>
 
                           {/* Rich Textarea Box */}
-                          <div className="relative rounded-2xl border border-border/80 bg-card/60 dark:bg-[#1E1E1E]/60 p-1 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all shadow-sm">
+                          <div className="relative rounded-2xl border border-border/80 bg-card/60 dark:bg-[#1E1E1E]/60 p-1 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-colors shadow-sm">
                             <textarea
                               value={description}
                               onChange={(e) => setDescription(e.target.value)}
@@ -684,7 +684,7 @@ export default function BecomeLender() {
                         {/* Step Navigation Action Bar */}
                         <div className="pt-4 border-t border-border/70 flex flex-col sm:flex-row gap-3 items-center justify-between">
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <div className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
+                            <div className="h-2.5 w-2.5 rounded-full bg-primary" />
                             <span>Step 1 of 3: Details & Specs</span>
                           </div>
 
@@ -699,7 +699,7 @@ export default function BecomeLender() {
                               }
                               setCurrentStep(2);
                             }}
-                            className="w-full sm:w-auto bg-primary text-primary-foreground px-8 py-3 rounded-2xl font-bold shadow-lg hover:shadow-primary/25 hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center gap-2"
+                            className="w-full sm:w-auto bg-primary text-primary-foreground px-8 py-3 rounded-2xl font-bold shadow-lg hover:shadow-primary/25 hover:scale-[1.02] transition-colors cursor-pointer flex items-center justify-center gap-2"
                           >
                             <span>Continue to Photos</span>
                             <ChevronRight className="h-4 w-4 stroke-[2.5]" />
@@ -722,7 +722,7 @@ export default function BecomeLender() {
 
                         {/* Primary Image Preview if available */}
                         {primaryImage ? (
-                          <div className="relative aspect-video sm:aspect-[16/9] max-h-72 rounded-3xl overflow-hidden border border-border bg-neutral-900 shadow-md">
+                          <div className="relative aspect-video sm:aspect-[16/9] max-h-72 rounded-2xl overflow-hidden border border-border bg-neutral-900 shadow-md">
                             <img
                               src={primaryImage}
                               alt="Primary Product Photo"
@@ -737,14 +737,14 @@ export default function BecomeLender() {
                             <button
                               type="button"
                               onClick={() => setIsCameraOpen(true)}
-                              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs font-bold border border-white/20 transition-all cursor-pointer shadow-md"
+                              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs font-bold border border-white/20 transition-colors cursor-pointer shadow-md"
                             >
                               <Camera className="h-3.5 w-3.5" />
                               <span>Retake Photo</span>
                             </button>
                           </div>
                         ) : (
-                          <div className="p-8 rounded-3xl border-2 border-dashed border-border bg-card text-center flex flex-col items-center justify-center gap-3">
+                          <div className="p-8 rounded-2xl border-2 border-dashed border-border bg-card text-center flex flex-col items-center justify-center gap-3">
                             <div className="h-14 w-14 rounded-2xl bg-secondary text-foreground grid place-items-center">
                               <Camera className="h-7 w-7 text-primary" />
                             </div>
@@ -770,7 +770,7 @@ export default function BecomeLender() {
                           <button
                             type="button"
                             onClick={() => setIsCameraOpen(true)}
-                            className="p-5 rounded-3xl border-2 border-primary/50 bg-gradient-to-br from-primary/20 via-rose-500/10 to-primary/5 text-left flex items-center gap-4 shadow-md cursor-pointer hover:border-primary transition-all"
+                            className="p-5 rounded-2xl border-2 border-primary/50 bg-gradient-to-br from-primary/20 via-rose-500/10 to-primary/5 text-left flex items-center gap-4 shadow-md cursor-pointer hover:border-primary transition-colors"
                           >
                             <div className="h-12 w-12 rounded-2xl bg-primary text-primary-foreground grid place-items-center shadow-lg">
                               <Camera className="h-6 w-6" />
@@ -790,7 +790,7 @@ export default function BecomeLender() {
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="p-5 rounded-3xl border-2 border-dashed border-border bg-card text-left flex items-center gap-4 cursor-pointer hover:border-primary/50 transition-all"
+                            className="p-5 rounded-2xl border-2 border-dashed border-border bg-card text-left flex items-center gap-4 cursor-pointer hover:border-primary/50 transition-colors"
                           >
                             <div className="h-12 w-12 rounded-2xl bg-secondary text-foreground grid place-items-center">
                               <Upload className="h-5 w-5" />
@@ -901,13 +901,13 @@ export default function BecomeLender() {
                   </div>
 
                   {/* Compact Unified Product Card */}
-                  <div className="group relative rounded-3xl overflow-hidden border border-border/80 dark:border-white/10 bg-neutral-900 shadow-xl h-72 sm:h-80 flex flex-col justify-between p-4.5 transition-all duration-300">
+                  <div className="group relative rounded-2xl overflow-hidden border border-border/80 dark:border-white/10 bg-neutral-900 shadow-xl h-72 sm:h-80 flex flex-col justify-between p-4.5 transition-colors duration-300">
                     {/* Background Product / Category Image */}
                     <div className="absolute inset-0 w-full h-full bg-neutral-900 overflow-hidden">
                       <img
                         src={primaryImage || CATEGORIES.find((c) => c.id === category)?.image || cameraImg}
                         alt="Product preview"
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover object-center transition-transform duration-500 "
                       />
                       {/* Deep multi-stop gradient overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/20 pointer-events-none" />
@@ -939,7 +939,7 @@ export default function BecomeLender() {
                     {/* Bottom Row: Product details sitting at the bottom of the image */}
                     <div className="relative z-10 space-y-2.5 mt-auto">
                       <div>
-                        <h3 className="font-extrabold text-base sm:text-lg leading-snug line-clamp-1 text-white drop-shadow-md font-display">
+                        <h3 className="font-semibold text-base sm:text-lg leading-snug line-clamp-1 text-white drop-shadow-md font-display">
                           {title || "High-Resolution Tech Gear"}
                         </h3>
                         <p className="text-xs text-white/80 line-clamp-2 mt-1 leading-relaxed">
@@ -949,7 +949,7 @@ export default function BecomeLender() {
 
                       <div className="pt-2.5 border-t border-white/15 flex items-center justify-between">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-xl sm:text-2xl font-black text-white font-display drop-shadow-sm">
+                          <span className="text-xl sm:text-2xl font-semibold text-white font-display drop-shadow-sm">
                             ₹{price || "850"}
                           </span>
                           <span className="text-xs text-white/70 font-semibold">

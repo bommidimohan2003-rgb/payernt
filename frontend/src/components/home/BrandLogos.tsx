@@ -1,12 +1,12 @@
 export function BrandLogos() {
   const brands = [
-    { name: "SONY", style: "tracking-widest font-black text-sm" },
+    { name: "SONY", style: "tracking-widest font-semibold text-sm" },
     { name: "Canon", style: "font-serif tracking-wider font-bold text-sm" },
-    { name: "DJI", style: "font-sans font-black tracking-widest text-sm" },
+    { name: "DJI", style: "font-sans font-semibold tracking-widest text-sm" },
     { name: "Apple", style: "font-sans font-semibold tracking-wide text-xs" },
-    { name: "RØDE", style: "font-mono font-extrabold tracking-widest text-xs" },
-    { name: "Nikon", style: "font-sans font-black italic tracking-wider text-sm" },
-    { name: "FUJIFILM", style: "font-sans font-extrabold tracking-wider text-xs" },
+    { name: "RØDE", style: "font-mono font-semibold tracking-widest text-xs" },
+    { name: "Nikon", style: "font-sans font-semibold italic tracking-wider text-sm" },
+    { name: "FUJIFILM", style: "font-sans font-semibold tracking-wider text-xs" },
     { name: "TILTA", style: "font-mono font-bold tracking-widest text-xs" },
   ];
 

@@ -175,7 +175,7 @@ export function FeaturedProducts() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-white">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-white">
                 Featured Rentals
               </h2>
               <span className="inline-block w-8 h-[3px] bg-primary rounded-full" />
@@ -194,7 +194,7 @@ export function FeaturedProducts() {
                     key={tab}
                     type="button"
                     onClick={() => setSelectedCategory(tab)}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${selectedCategory === tab
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${selectedCategory === tab
                         ? "bg-white dark:bg-[#1E1E1E] text-neutral-950 dark:text-white shadow-xs border border-black/5 dark:border-white/10"
                         : "text-neutral-500 dark:text-[#8B98A5] hover:text-neutral-900 dark:hover:text-white"
                       }`}
@@ -241,7 +241,7 @@ export function FeaturedProducts() {
             </p>
             <Link
               to="/browse"
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#161616] hover:bg-[#262626] text-[#F2F0EA] dark:bg-[#F2F0EA] dark:text-[#161616] dark:hover:bg-white text-xs sm:text-sm font-bold shadow-md transition-all cursor-pointer"
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#161616] hover:bg-[#262626] text-[#F2F0EA] dark:bg-[#F2F0EA] dark:text-[#161616] dark:hover:bg-white text-xs sm:text-sm font-bold shadow-md transition-colors cursor-pointer"
             >
               <span>Explore All Gear</span>
               <ArrowRight className="h-4 w-4" />
@@ -266,7 +266,7 @@ export function FeaturedProducts() {
                   onFocus={() => {
                     api.getProduct(p.id).catch(() => {});
                   }}
-                  className="group relative rounded-3xl overflow-hidden bg-neutral-950 border border-black/10 dark:border-white/15 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer p-4 select-none aspect-[4/5] sm:aspect-[3/4] min-h-[350px] sm:min-h-[380px]"
+                  className="group relative rounded-2xl overflow-hidden bg-neutral-950 border border-black/10 dark:border-white/15 shadow-md hover:shadow-2xl transition-colors duration-300 hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer p-4 select-none aspect-[4/5] sm:aspect-[3/4] min-h-[350px] sm:min-h-[380px]"
                 >
                   {/* Full-bleed background image */}
                   <div className="absolute inset-0 w-full h-full overflow-hidden bg-neutral-900 pointer-events-none">
@@ -294,7 +294,7 @@ export function FeaturedProducts() {
                   <div className="relative z-10 flex items-center justify-between gap-2 pointer-events-auto">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {p.badge && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-md text-white border border-white/15 shadow-sm">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold  bg-black/60 backdrop-blur-md text-white border border-white/15 shadow-sm">
                           {p.badge}
                         </span>
                       )}
@@ -311,7 +311,7 @@ export function FeaturedProducts() {
                         onClick={(e) => handleShare(e, p)}
                         aria-label={`Share ${p.title}`}
                         title="Share Product"
-                        className="h-8 w-8 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md flex items-center justify-center text-white/90 hover:text-white transition-all cursor-pointer shadow-md border border-white/20 active:scale-95"
+                        className="h-8 w-8 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer shadow-md border border-white/20"
                       >
                         <Share2 className="h-3.5 w-3.5" />
                       </button>
@@ -320,7 +320,7 @@ export function FeaturedProducts() {
                         type="button"
                         onClick={(e) => handleWishlist(e, p.id)}
                         aria-label="Save to wishlist"
-                        className="h-8 w-8 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md flex items-center justify-center text-white hover:text-rose-500 transition-all cursor-pointer shadow-md border border-white/20"
+                        className="h-8 w-8 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md flex items-center justify-center text-white hover:text-rose-500 transition-colors cursor-pointer shadow-md border border-white/20"
                       >
                         <Heart
                           className={`h-3.5 w-3.5 transition-colors ${
@@ -335,7 +335,7 @@ export function FeaturedProducts() {
                   <div className="relative z-10 space-y-2 mt-auto text-left pointer-events-auto">
                     {/* Meta Pill: Category + Location */}
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider border border-white/15">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold  border border-white/15">
                         <Tag className="h-2.5 w-2.5 text-emerald-400" />
                         <span>{p.category}</span>
                       </span>
@@ -348,7 +348,7 @@ export function FeaturedProducts() {
                     </div>
 
                     {/* Product Title */}
-                    <h3 className="font-extrabold text-base sm:text-lg text-white group-hover:text-primary transition-colors line-clamp-1 leading-snug drop-shadow-md">
+                    <h3 className="font-semibold text-base sm:text-lg text-white group-hover:text-primary transition-colors line-clamp-1 leading-snug drop-shadow-md">
                       {p.title}
                     </h3>
 
@@ -358,7 +358,7 @@ export function FeaturedProducts() {
                         <span className="text-[9px] uppercase font-bold tracking-wider text-white/70 block">
                           Daily Rate
                         </span>
-                        <div className="text-lg sm:text-xl font-black tracking-tight font-mono leading-none mt-0.5 text-white">
+                        <div className="text-lg sm:text-xl font-semibold tracking-tight font-mono leading-none mt-0.5 text-white">
                           ₹{p.price.toLocaleString("en-IN")}
                           <span className="text-[11px] font-normal text-white/70 ml-0.5">
                             /day
@@ -372,7 +372,7 @@ export function FeaturedProducts() {
                           e.stopPropagation();
                           handleDetails(p.id);
                         }}
-                        className="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-bold shadow-md border border-white/25 transition-all cursor-pointer active:scale-95 flex items-center gap-1"
+                        className="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-bold shadow-md border border-white/25 transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <span>Rent Gear</span>
                         <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />

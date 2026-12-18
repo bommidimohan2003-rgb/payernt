@@ -25,14 +25,14 @@ export function AnimatedCircleCheck({
     <div
       style={{ width: size, height: size }}
       className={cn(
-        "relative flex items-center justify-center shrink-0 cursor-pointer select-none text-foreground transition-transform active:scale-95",
+        "relative flex items-center justify-center shrink-0 cursor-pointer select-none text-foreground transition-transform",
         className,
       )}
     >
       {/* Unchecked Empty Circular Border */}
       <div
         className={cn(
-          "absolute inset-0 rounded-full border-2 transition-all duration-200",
+          "absolute inset-0 rounded-full border-2 transition-colors duration-200",
           checked
             ? "border-transparent opacity-0 scale-75"
             : "border-neutral-400 dark:border-neutral-500 hover:border-foreground/80 opacity-100 scale-100 bg-transparent",
@@ -42,7 +42,7 @@ export function AnimatedCircleCheck({
       {/* Checked Rotating Circular Arrow Checkmark matching user image */}
       <div
         className={cn(
-          "absolute inset-0 flex items-center justify-center text-current transition-all duration-300 ease-out origin-center",
+          "absolute inset-0 flex items-center justify-center text-current transition-colors duration-300 ease-out origin-center",
           checked
             ? "opacity-100 scale-100 rotate-0"
             : "opacity-0 scale-50 -rotate-90 pointer-events-none",

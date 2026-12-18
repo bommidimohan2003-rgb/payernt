@@ -90,7 +90,7 @@ export const MyDevicesTab: React.FC<MyDevicesTabProps> = ({
       </div>
 
       {devices.length === 0 ? (
-        <div className="card-premium p-8 rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 text-center space-y-3">
+        <div className="card-premium p-8 rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 text-center space-y-3">
           <div className="h-12 w-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 mx-auto flex items-center justify-center text-neutral-400">
             <Laptop className="h-6 w-6" />
           </div>
@@ -116,7 +116,7 @@ export const MyDevicesTab: React.FC<MyDevicesTabProps> = ({
             return (
               <div
                 key={dev.deviceId}
-                className="relative rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 flex flex-col justify-between hover:border-primary/40 transition-all text-left"
+                className="relative rounded-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-5 sm:p-6 shadow-sm space-y-4 flex flex-col justify-between hover:border-primary/40 transition-colors text-left"
               >
                 <div className="absolute -top-3 left-4 px-2 bg-white dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <Laptop className="h-3.5 w-3.5 text-primary" />
@@ -158,7 +158,7 @@ export const MyDevicesTab: React.FC<MyDevicesTabProps> = ({
                   {/* Metadata fields */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs p-3 rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200/60 dark:border-white/5 font-mono">
                     <div>
-                      <span className="text-[9px] uppercase tracking-wider text-neutral-400 block font-sans">
+                      <span className="text-[9px]  text-neutral-400 block font-sans">
                         Device ID
                       </span>
                       <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate block">
@@ -166,10 +166,10 @@ export const MyDevicesTab: React.FC<MyDevicesTabProps> = ({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[9px] uppercase tracking-wider text-neutral-400 block font-sans">
+                      <span className="text-[9px]  text-neutral-400 block font-sans">
                         Security ID
                       </span>
-                      <span className="font-extrabold text-sky-600 dark:text-sky-400 truncate block">
+                      <span className="font-semibold text-sky-600 dark:text-sky-400 truncate block">
                         {dev.securityId}
                       </span>
                     </div>
@@ -273,7 +273,7 @@ export const MyDevicesTab: React.FC<MyDevicesTabProps> = ({
       {/* Transfer Modal */}
       {isTransferModalOpen && selectedDevice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-white/10 rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <ArrowRightLeft className="h-5 w-5" />

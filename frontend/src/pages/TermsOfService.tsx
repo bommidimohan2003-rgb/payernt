@@ -75,8 +75,8 @@ export function TermsOfService() {
         </div>
 
         {/* Table of Contents */}
-        <div className="mb-8 sm:mb-10 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-3">
+        <div className="mb-8 sm:mb-10 p-4 sm:p-5 rounded-2xl sm:rounded-2xl bg-neutral-50 dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-xs">
+          <h2 className="text-xs font-bold  text-neutral-500 dark:text-neutral-400 mb-3">
             Table of Contents
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -95,7 +95,7 @@ export function TermsOfService() {
         {/* Terms Container */}
         <div
           id="terms-of-service"
-          className="scroll-mt-24 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 sm:space-y-10 text-xs md:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal"
+          className="scroll-mt-24 bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 rounded-2xl sm:rounded-2xl p-4 sm:p-6 md:p-10 shadow-sm space-y-8 sm:space-y-10 text-xs md:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed font-normal"
         >
           {/* Section 1 */}
           <section id="platform-identity" className="scroll-mt-24 space-y-3">

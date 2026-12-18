@@ -899,7 +899,7 @@ export default function Support() {
       </div>
 
       {!user ? (
-        <div className="p-8 sm:p-12 rounded-3xl bg-card border border-border text-center space-y-4">
+        <div className="p-8 sm:p-12 rounded-2xl bg-card border border-border text-center space-y-4">
           <Shield className="w-10 h-10 text-muted-foreground mx-auto stroke-[1.75]" aria-hidden="true" />
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-foreground">
@@ -936,7 +936,7 @@ export default function Support() {
           </button>
         </div>
       ) : myTickets.length === 0 ? (
-        <div className="p-8 sm:p-12 rounded-3xl bg-card border border-border text-center space-y-4">
+        <div className="p-8 sm:p-12 rounded-2xl bg-card border border-border text-center space-y-4">
           <MessageSquare className="w-10 h-10 text-muted-foreground mx-auto stroke-[1.75]" aria-hidden="true" />
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-foreground">
@@ -1010,7 +1010,7 @@ export default function Support() {
                       </span>
                       {(t.unread || (t.unreadCount && t.unreadCount > 0)) && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           <span>New reply</span>
                         </span>
                       )}
@@ -1198,7 +1198,7 @@ export default function Support() {
               {/* Card 1: My Support Tickets */}
               <div
                 data-testid="my-support-tickets-card"
-                className="relative rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-5 sm:p-6 text-left transition-[border-color,box-shadow] duration-200 hover:border-foreground/30 hover:shadow-md dark:hover:shadow-black/50 flex flex-col justify-between space-y-4"
+                className="relative rounded-2xl sm:rounded-2xl border border-border/80 bg-card p-5 sm:p-6 text-left transition-[border-color,box-shadow] duration-200 hover:border-foreground/30 hover:shadow-md dark:hover:shadow-black/50 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-3">
@@ -1207,7 +1207,7 @@ export default function Support() {
                     </div>
                     {unreadSupportCount > 0 ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         <span>{unreadSupportCount} New {unreadSupportCount === 1 ? "Reply" : "Replies"}</span>
                       </span>
                     ) : user ? (
@@ -1259,7 +1259,7 @@ export default function Support() {
               {/* Card 2: Track In Messages (Rental Conversations) */}
               <div
                 data-testid="track-in-messages-card"
-                className="relative rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-5 sm:p-6 text-left transition-[border-color,box-shadow] duration-200 hover:border-foreground/30 hover:shadow-md dark:hover:shadow-black/50 flex flex-col justify-between space-y-4"
+                className="relative rounded-2xl sm:rounded-2xl border border-border/80 bg-card p-5 sm:p-6 text-left transition-[border-color,box-shadow] duration-200 hover:border-foreground/30 hover:shadow-md dark:hover:shadow-black/50 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-3">
@@ -1321,7 +1321,7 @@ export default function Support() {
                       search={{ category: cat.id }}
                       data-testid={`category-card-${cat.id}`}
                       className={cn(
-                        "group relative rounded-2xl sm:rounded-3xl border border-border/80 bg-card p-4.5 sm:p-5 lg:p-6 text-left transition-[border-color,box-shadow] duration-200 cursor-pointer",
+                        "group relative rounded-2xl sm:rounded-2xl border border-border/80 bg-card p-4.5 sm:p-5 lg:p-6 text-left transition-[border-color,box-shadow] duration-200 cursor-pointer",
                         "hover:border-foreground/30 hover:shadow-md dark:hover:shadow-black/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white",
                         "flex flex-col justify-between",
                         // Tablet: 5th card positioned neatly across 2 columns
@@ -1630,7 +1630,7 @@ export default function Support() {
               {/* FAQ Accordion List */}
               <div className="space-y-3">
                 {categoryFaqs.length === 0 ? (
-                  <div className="p-8 sm:p-12 rounded-3xl bg-card border border-border text-center space-y-3">
+                  <div className="p-8 sm:p-12 rounded-2xl bg-card border border-border text-center space-y-3">
                     <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto" />
                     <h3 className="text-base font-bold text-foreground">No matching questions found</h3>
                     <p className="text-xs text-muted-foreground max-w-sm mx-auto">
@@ -1760,7 +1760,7 @@ export default function Support() {
           {/* TAB 2: GUIDED TROUBLESHOOTER */}
           {activeTab === "troubleshoot" && (
             <div className="max-w-3xl mx-auto space-y-6">
-              <div className="relative rounded-2xl sm:rounded-3xl bg-card dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
+              <div className="relative rounded-2xl sm:rounded-2xl bg-card dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
                 <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <Wrench className="h-3.5 w-3.5 text-foreground stroke-[1.75]" />
                   <span className="text-xs sm:text-[13px] font-semibold text-foreground">
@@ -2003,7 +2003,7 @@ export default function Support() {
           {/* TAB 3: RAISE SUPPORT TICKET */}
           {activeTab === "ticket" && (
             <div className="max-w-2xl mx-auto space-y-6">
-              <div className="relative rounded-2xl sm:rounded-3xl bg-card dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
+              <div className="relative rounded-2xl sm:rounded-2xl bg-card dark:bg-[#1E1E1E] border border-neutral-300/80 dark:border-neutral-700/80 pt-5 sm:pt-6 p-6 sm:p-8 space-y-6 text-left">
                 <div className="absolute -top-3 left-4 px-2 bg-card dark:bg-[#1E1E1E] flex items-center gap-1.5 z-10 pointer-events-none select-none">
                   <LifeBuoy className="h-3.5 w-3.5 text-foreground stroke-[1.75]" aria-hidden="true" />
                   <span className="text-xs sm:text-[13px] font-semibold text-foreground">

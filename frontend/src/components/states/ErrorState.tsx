@@ -78,7 +78,7 @@ export function ErrorState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center p-8 md:p-12 text-center rounded-2xl border border-destructive/20 bg-destructive/5 backdrop-blur-sm transition-all",
+        "flex flex-col items-center justify-center p-8 md:p-12 text-center rounded-2xl border border-destructive/20 bg-destructive/5 backdrop-blur-sm transition-colors",
         className,
       )}
     >
@@ -95,7 +95,7 @@ export function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-2 bg-destructive/90 hover:bg-destructive text-destructive-foreground text-xs md:text-sm px-5 py-2.5 rounded-xl font-bold transition-all shadow-md active:scale-95"
+          className="inline-flex items-center gap-2 bg-destructive/90 hover:bg-destructive text-destructive-foreground text-xs md:text-sm px-5 py-2.5 rounded-xl font-bold transition-colors shadow-md"
         >
           <RefreshCw className="h-4 w-4" />
           <span>{retryLabel}</span>

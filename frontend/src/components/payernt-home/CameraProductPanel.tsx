@@ -24,7 +24,7 @@ export function CameraProductPanel({
         }
       }}
       aria-label="View professional mirrorless cinema cameras available for rent"
-      className={`group relative w-full h-full overflow-hidden cursor-pointer select-none transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a3828] focus-visible:ring-offset-2 ${
+      className={`group relative w-full h-full overflow-hidden cursor-pointer select-none transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a3828] focus-visible:ring-offset-2 ${
         isStandalone
           ? "rounded-2xl bg-[#f0f2f1] border border-neutral-200/80 p-3 sm:p-4 aspect-4/3"
           : "rounded-tl-[38px] bg-[#eef1f0] shadow-xs"

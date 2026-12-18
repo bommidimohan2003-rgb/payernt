@@ -160,7 +160,7 @@ export function CookieConsentBanner() {
           aria-label="Cookie and Privacy Choices"
           className="fixed bottom-0 inset-x-0 z-50 p-3 sm:p-4 md:p-6 pointer-events-none animate-in fade-in slide-in-from-bottom-4 duration-300"
         >
-          <div className="max-w-3xl mx-auto rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-xl border border-neutral-300/80 dark:border-neutral-700/80 p-4 sm:p-5 shadow-2xl pointer-events-auto text-neutral-900 dark:text-white space-y-3">
+          <div className="max-w-3xl mx-auto rounded-2xl sm:rounded-2xl bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-xl border border-neutral-300/80 dark:border-neutral-700/80 p-4 sm:p-5 shadow-2xl pointer-events-auto text-neutral-900 dark:text-white space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-900 dark:text-white shrink-0 border border-neutral-200 dark:border-neutral-700">
@@ -225,7 +225,7 @@ export function CookieConsentBanner() {
           aria-labelledby="cookie-settings-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
         >
-          <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-2xl text-neutral-900 dark:text-white overflow-hidden">
+          <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#1E1E1E] border border-neutral-200 dark:border-neutral-800 shadow-2xl text-neutral-900 dark:text-white overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 sm:p-5 border-b border-neutral-100 dark:border-neutral-800">
               <div className="flex items-center gap-2.5">

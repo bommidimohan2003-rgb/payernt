@@ -441,7 +441,7 @@ export function BrowseSwipeDeck({
   // If no products match the filters/search
   if (!activeProduct || queue.length === 0) {
     return (
-      <div className="text-center py-16 px-4 rounded-3xl border border-dashed border-black/10 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01] max-w-xl mx-auto">
+      <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-black/10 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01] max-w-xl mx-auto">
         <div className="h-12 w-12 rounded-2xl bg-neutral-100 dark:bg-white/5 mx-auto grid place-items-center text-neutral-400 mb-3">
           <Clock className="h-6 w-6" />
         </div>
@@ -607,7 +607,7 @@ export function BrowseSwipeDeck({
                 draggable={false}
                 loading="eager"
                 decoding="async"
-                className="w-full h-full object-cover object-center pointer-events-none group-hover:scale-105 transition-transform duration-500 ease-out"
+                className="w-full h-full object-cover object-center pointer-events-none  transition-transform duration-500 ease-out"
               />
               {/* Deep multi-stop gradient for crystal-clear text readability */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
@@ -630,7 +630,7 @@ export function BrowseSwipeDeck({
               >
                 {isAvailable ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald-500/30 shadow-md">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     <span>Available</span>
                   </span>
                 ) : (
@@ -653,7 +653,7 @@ export function BrowseSwipeDeck({
                   }}
                   aria-label="Watch 10s Equipment Inspection Video"
                   title="Watch verified inspection video"
-                  className="inline-flex items-center gap-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black px-2.5 py-0.5 text-[10px] font-extrabold shadow-md transition-all active:scale-95 cursor-pointer backdrop-blur-md"
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black px-2.5 py-0.5 text-[10px] font-semibold shadow-md transition-colors cursor-pointer backdrop-blur-md"
                 >
                   <Play className="h-2.5 w-2.5 fill-black text-black" />
                   <span>10s Video</span>
@@ -679,7 +679,7 @@ export function BrowseSwipeDeck({
               >
                 <Heart
                   className={cn(
-                    "h-3.5 w-3.5 transition-all",
+                    "h-3.5 w-3.5 transition-colors",
                     has(activeProduct.id) &&
                       "fill-red-500 text-red-500 scale-110",
                   )}
@@ -705,7 +705,7 @@ export function BrowseSwipeDeck({
                   }}
                   aria-label={`View photo ${idx + 1}`}
                   className={cn(
-                    "h-1.5 rounded-full transition-all cursor-pointer",
+                    "h-1.5 rounded-full transition-colors cursor-pointer",
                     activeImageIndex === idx
                       ? "w-4 bg-emerald-400"
                       : "w-1.5 bg-white/40 hover:bg-white/70"
@@ -729,7 +729,7 @@ export function BrowseSwipeDeck({
                   );
                 }}
                 aria-label="Previous product image"
-                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-75 hover:opacity-100 transition-all shadow-md active:scale-95 cursor-pointer pointer-events-auto"
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-75 hover:opacity-100 transition-colors shadow-md cursor-pointer pointer-events-auto"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -744,7 +744,7 @@ export function BrowseSwipeDeck({
                   );
                 }}
                 aria-label="Next product image"
-                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-75 hover:opacity-100 transition-all shadow-md active:scale-95 cursor-pointer pointer-events-auto"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-75 hover:opacity-100 transition-colors shadow-md cursor-pointer pointer-events-auto"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -755,7 +755,7 @@ export function BrowseSwipeDeck({
           <div className="absolute bottom-0 inset-x-0 p-4 space-y-1.5 z-20 pointer-events-none text-left">
             {/* Category & Brand Pill */}
             <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider border border-white/15">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold  border border-white/15">
                 <Tag className="h-2.5 w-2.5 text-emerald-400" />
                 <span>{activeProduct.category}</span>
               </span>
@@ -769,7 +769,7 @@ export function BrowseSwipeDeck({
             {/* Product Title */}
             <h2
               id="active-product-card-title"
-              className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-snug drop-shadow-md line-clamp-1"
+              className="text-base sm:text-lg font-semibold tracking-tight text-white leading-snug drop-shadow-md line-clamp-1"
             >
               {activeProduct.title}
             </h2>
@@ -780,7 +780,7 @@ export function BrowseSwipeDeck({
                 <span className="text-[9px] uppercase font-bold tracking-wider text-white/70 block">
                   Daily Rate
                 </span>
-                <div className="text-lg sm:text-xl font-black tracking-tight font-mono leading-none mt-0.5 text-white">
+                <div className="text-lg sm:text-xl font-semibold tracking-tight font-mono leading-none mt-0.5 text-white">
                   ₹{activeProduct.price.toLocaleString("en-IN")}
                   <span className="text-[11px] font-normal text-white/70 ml-0.5">
                     /day
@@ -819,7 +819,7 @@ export function BrowseSwipeDeck({
               }}
               title={p.title}
               className={cn(
-                "h-2 rounded-full transition-all cursor-pointer",
+                "h-2 rounded-full transition-colors cursor-pointer",
                 idx === 0
                   ? "w-6 bg-[#161616] dark:bg-[#F2F0EA]"
                   : "w-2 bg-black/20 dark:bg-white/20 hover:bg-black/40 dark:hover:bg-white/40",
@@ -857,7 +857,7 @@ export function BrowseSwipeDeck({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-lg rounded-3xl bg-card border border-border shadow-2xl overflow-hidden p-5 space-y-4 text-left"
+              className="relative w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl overflow-hidden p-5 space-y-4 text-left"
             >
               <div className="flex items-center justify-between pb-2 border-b border-border/60">
                 <div className="flex items-center gap-2">
@@ -865,7 +865,7 @@ export function BrowseSwipeDeck({
                     <Video className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-extrabold text-foreground">
+                    <h4 className="text-sm font-semibold text-foreground">
                       Verified 10s Inspection Video
                     </h4>
                     <p className="text-[11px] text-muted-foreground">
