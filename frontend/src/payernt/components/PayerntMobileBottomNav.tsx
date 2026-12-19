@@ -18,10 +18,10 @@ import {
   LayoutDashboard,
   Bell,
   ArrowLeft,
+  Home,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage, LanguageModal } from "@/i18n";
-import { PayentAgentIcon } from "@/components/common/PayentAgentIcon";
 
 interface PayerntMobileBottomNavProps {
   pendingRequestsCount?: number;
@@ -42,7 +42,7 @@ export function PayerntMobileBottomNav({
   const { tCommon, language } = useLanguage();
 
   const currentTab = (() => {
-    if (pathname === "/payernt" || pathname === "/payernt/") return "list";
+    if (pathname === "/payernt" || pathname === "/payernt/") return "home";
     if (pathname.startsWith("/payernt/products") && !pathname.startsWith("/payernt/products/create")) return "products";
     if (pathname.startsWith("/payernt/list") || pathname.startsWith("/payernt/products/create")) return "list";
     if (pathname.startsWith("/payernt/bookings") || pathname.startsWith("/payernt/requests")) return "bookings";
@@ -69,19 +69,20 @@ export function PayerntMobileBottomNav({
   };
 
   const primaryTabs = [
-    { id: "list", label: "Listings", icon: PlusCircle, path: "/payernt" },
+    { id: "home", label: "Home", icon: Home, path: "/payernt" },
     { id: "products", label: "Products", icon: Package, path: "/payernt/products" },
+    { id: "list", label: "Listing", icon: PlusCircle, path: "/payernt/list" },
     {
       id: "bookings",
-      label: "Bookings",
+      label: "Booking",
       icon: Calendar,
       path: "/payernt/bookings",
       badge: pendingRequestsCount > 0 ? pendingRequestsCount : undefined,
     },
-    { id: "wallet", label: "Wallet", icon: Wallet, path: "/payernt/wallet" },
   ];
 
   const moreItems = [
+    { id: "wallet", label: "Wallet", icon: Wallet, path: "/payernt/wallet" },
     { id: "profile", label: "Profile & Account", icon: User, path: "/payernt/profile" },
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/payernt/dashboard" },
     { id: "analytics", label: "Analytics", icon: BarChart3, path: "/payernt/analytics" },
@@ -115,11 +116,11 @@ export function PayerntMobileBottomNav({
 
   return (
     <>
-      {/* Apple-Style Compact Liquid Glass Dock + Separate Agent Button on Same Line */}
-      <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-40 sm:hidden pointer-events-none flex items-center justify-center gap-2">
+      {/* Floating Bottom Dock (matches renter navbar bg) */}
+      <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-40 pointer-events-none flex items-center justify-center">
         <nav
-          className="pointer-events-auto flex-1 max-w-[310px] bg-white/55 dark:bg-[#1E1E1E]/55 backdrop-blur-2xl saturate-150 border border-white/60 dark:border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_44px_rgba(0,0,0,0.6)] rounded-full p-1 ring-1 ring-black/[0.04] dark:ring-white/[0.06]"
-          aria-label="Lender Mobile Bottom Navigation"
+          className="pointer-events-auto flex-1 max-w-[330px] sm:max-w-[400px] bg-surface-navigation/95 backdrop-blur-2xl border border-border shadow-elevation-2 rounded-full p-1 transition-colors duration-200"
+          aria-label="Lender Bottom Navigation"
         >
           <div className="grid grid-cols-5 gap-0.5 items-center w-full">
             {primaryTabs.map((tab) => {
@@ -198,29 +199,12 @@ export function PayerntMobileBottomNav({
             </motion.button>
           </div>
         </nav>
-
-        {/* Separate Agent Button on Same Line (Not Combined) */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-          onClick={() => handleNav("/payernt/agent")}
-          aria-label="Payent Agent"
-          title="Payent Agent"
-          className={`pointer-events-auto h-11 w-11 shrink-0 rounded-full backdrop-blur-2xl saturate-150 border shadow-[0_12px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_14px_44px_rgba(0,0,0,0.6)] ring-1 ring-black/[0.04] dark:ring-white/[0.06] flex items-center justify-center transition-colors duration-200 cursor-pointer ${
-            pathname.startsWith("/payernt/agent")
-              ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white"
-              : "bg-neutral-900 text-white border-white/15 dark:bg-[#1E1E1E] dark:text-white dark:border-white/20 hover:bg-neutral-950"
-          }`}
-        >
-          <PayentAgentIcon size={20} showAccent />
-        </motion.button>
       </div>
 
       {/* More Menu Sheet Modal */}
       <AnimatePresence>
         {isMoreOpen && (
-          <div className="fixed inset-0 z-50 sm:hidden flex flex-col justify-end">
+          <div className="fixed inset-0 z-50 flex flex-col justify-end sm:items-center sm:p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -250,7 +234,7 @@ export function PayerntMobileBottomNav({
                   setIsMoreExpanded(true);
                 }
               }}
-              className={`relative z-10 w-full flex flex-col rounded-t-3xl bg-white dark:bg-[#1E1E1E] border-t border-neutral-200/90 dark:border-white/[0.1] px-5 pt-2 pb-[max(env(safe-area-inset-bottom),20px)] shadow-2xl space-y-3 overflow-hidden transition-[max-height] duration-300 ${
+              className={`relative z-10 w-full sm:max-w-md flex flex-col rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#1E1E1E] border-t sm:border border-neutral-200/90 dark:border-white/[0.1] px-5 pt-2 pb-[max(env(safe-area-inset-bottom),20px)] shadow-xl space-y-3 overflow-hidden transition-[max-height] duration-300 ${
                 isMoreExpanded ? "max-h-[88vh]" : "max-h-[58vh]"
               }`}
             >

@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   PlusCircle,
   LayoutDashboard,
+  Home,
 } from "lucide-react";
 
 interface PayerntSidebarProps {
@@ -31,7 +32,7 @@ export function PayerntSidebar({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const currentTab = (() => {
-    if (pathname === "/payernt" || pathname === "/payernt/") return "list";
+    if (pathname === "/payernt" || pathname === "/payernt/") return "home";
     if (pathname.startsWith("/payernt/list") || pathname.startsWith("/payernt/products/create")) return "list";
     if (pathname.startsWith("/payernt/products")) return "products";
     if (pathname.startsWith("/payernt/bookings") || pathname.startsWith("/payernt/requests")) return "bookings";
@@ -39,7 +40,7 @@ export function PayerntSidebar({
     if (pathname.startsWith("/payernt/analytics") || pathname.startsWith("/payernt/earnings")) return "analytics";
     if (pathname.startsWith("/payernt/kyc")) return "kyc";
     if (pathname.startsWith("/payernt/dashboard")) return "dashboard";
-    return "list";
+    return "home";
   })();
 
   const handleNav = (id: string, path: string) => {
@@ -52,7 +53,8 @@ export function PayerntSidebar({
   };
 
   const navItems = [
-    { id: "list", label: "Listings Process", icon: PlusCircle, path: "/payernt" },
+    { id: "home", label: "Home", icon: Home, path: "/payernt" },
+    { id: "list", label: "Listings Process", icon: PlusCircle, path: "/payernt/list" },
     { id: "products", label: "Products", icon: Package, path: "/payernt/products" },
     {
       id: "bookings",

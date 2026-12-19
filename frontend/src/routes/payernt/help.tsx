@@ -35,7 +35,7 @@ function PayerntHelpRoute() {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="w-full space-y-4">
       <div className="flex items-center gap-3 pb-4 border-b border-border">
         <button
           onClick={() => navigate({ to: "/payernt" })}

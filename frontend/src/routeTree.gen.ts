@@ -35,6 +35,7 @@ import { Route as OtpRouteImport } from './routes/otp'
 import { Route as PayantRouteImport } from './routes/payant'
 import { Route as PayentRouteImport } from './routes/payent'
 import { Route as PayerntRouteImport } from './routes/payernt'
+import { Route as PayerntLandingRouteImport } from './routes/payernt-landing'
 import { Route as PaymentRouteImport } from './routes/payment'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as PayrentRouteImport } from './routes/payrent'
@@ -99,6 +100,7 @@ import { Route as PayerntSplatRouteImport } from './routes/payernt/$'
 import { Route as PayerntAgentRouteImport } from './routes/payernt/agent'
 import { Route as PayerntAnalyticsRouteImport } from './routes/payernt/analytics'
 import { Route as PayerntBookingsRouteImport } from './routes/payernt/bookings'
+import { Route as PayerntCookiesRouteImport } from './routes/payernt/cookies'
 import { Route as PayerntDashboardRouteImport } from './routes/payernt/dashboard'
 import { Route as PayerntEarningsRouteImport } from './routes/payernt/earnings'
 import { Route as PayerntHelpRouteImport } from './routes/payernt/help'
@@ -106,10 +108,13 @@ import { Route as PayerntKycRouteImport } from './routes/payernt/kyc'
 import { Route as PayerntListRouteImport } from './routes/payernt/list'
 import { Route as PayerntMessagesRouteImport } from './routes/payernt/messages'
 import { Route as PayerntNotificationsRouteImport } from './routes/payernt/notifications'
+import { Route as PayerntPrivacyRouteImport } from './routes/payernt/privacy'
 import { Route as PayerntProductsRouteImport } from './routes/payernt/products'
 import { Route as PayerntProfileRouteImport } from './routes/payernt/profile'
+import { Route as PayerntRefundRouteImport } from './routes/payernt/refund'
 import { Route as PayerntRequestsRouteImport } from './routes/payernt/requests'
 import { Route as PayerntSettingsRouteImport } from './routes/payernt/settings'
+import { Route as PayerntTermsRouteImport } from './routes/payernt/terms'
 import { Route as PayerntWalletRouteImport } from './routes/payernt/wallet'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as VerifyTokenRouteImport } from './routes/verify.$token'
@@ -253,6 +258,11 @@ const PayentRoute = PayentRouteImport.update({
 const PayerntRoute = PayerntRouteImport.update({
   id: '/payernt',
   path: '/payernt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayerntLandingRoute = PayerntLandingRouteImport.update({
+  id: '/payernt-landing',
+  path: '/payernt-landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaymentRoute = PaymentRouteImport.update({
@@ -575,6 +585,11 @@ const PayerntBookingsRoute = PayerntBookingsRouteImport.update({
   path: '/bookings',
   getParentRoute: () => PayerntRoute,
 } as any)
+const PayerntCookiesRoute = PayerntCookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => PayerntRoute,
+} as any)
 const PayerntDashboardRoute = PayerntDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -610,6 +625,11 @@ const PayerntNotificationsRoute = PayerntNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => PayerntRoute,
 } as any)
+const PayerntPrivacyRoute = PayerntPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => PayerntRoute,
+} as any)
 const PayerntProductsRoute = PayerntProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -620,6 +640,11 @@ const PayerntProfileRoute = PayerntProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => PayerntRoute,
 } as any)
+const PayerntRefundRoute = PayerntRefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
+  getParentRoute: () => PayerntRoute,
+} as any)
 const PayerntRequestsRoute = PayerntRequestsRouteImport.update({
   id: '/requests',
   path: '/requests',
@@ -628,6 +653,11 @@ const PayerntRequestsRoute = PayerntRequestsRouteImport.update({
 const PayerntSettingsRoute = PayerntSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => PayerntRoute,
+} as any)
+const PayerntTermsRoute = PayerntTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => PayerntRoute,
 } as any)
 const PayerntWalletRoute = PayerntWalletRouteImport.update({
@@ -728,6 +758,7 @@ export interface FileRoutesByFullPath {
   '/payant': typeof PayantRoute
   '/payent': typeof PayentRouteWithChildren
   '/payernt': typeof PayerntRouteWithChildren
+  '/payernt-landing': typeof PayerntLandingRoute
   '/payment': typeof PaymentRoute
   '/payments': typeof PaymentsRoute
   '/payrent': typeof PayrentRouteWithChildren
@@ -789,6 +820,7 @@ export interface FileRoutesByFullPath {
   '/payernt/agent': typeof PayerntAgentRoute
   '/payernt/analytics': typeof PayerntAnalyticsRoute
   '/payernt/bookings': typeof PayerntBookingsRoute
+  '/payernt/cookies': typeof PayerntCookiesRoute
   '/payernt/dashboard': typeof PayerntDashboardRoute
   '/payernt/earnings': typeof PayerntEarningsRoute
   '/payernt/help': typeof PayerntHelpRoute
@@ -796,10 +828,13 @@ export interface FileRoutesByFullPath {
   '/payernt/list': typeof PayerntListRoute
   '/payernt/messages': typeof PayerntMessagesRoute
   '/payernt/notifications': typeof PayerntNotificationsRoute
+  '/payernt/privacy': typeof PayerntPrivacyRoute
   '/payernt/products': typeof PayerntProductsRouteWithChildren
   '/payernt/profile': typeof PayerntProfileRoute
+  '/payernt/refund': typeof PayerntRefundRoute
   '/payernt/requests': typeof PayerntRequestsRoute
   '/payernt/settings': typeof PayerntSettingsRoute
+  '/payernt/terms': typeof PayerntTermsRoute
   '/payernt/wallet': typeof PayerntWalletRoute
   '/product/$id': typeof ProductIdRoute
   '/verify/$token': typeof VerifyTokenRoute
@@ -842,6 +877,7 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/otp': typeof OtpRoute
   '/payant': typeof PayantRoute
+  '/payernt-landing': typeof PayerntLandingRoute
   '/payment': typeof PaymentRoute
   '/payments': typeof PaymentsRoute
   '/payrent': typeof PayrentRouteWithChildren
@@ -903,6 +939,7 @@ export interface FileRoutesByTo {
   '/payernt/agent': typeof PayerntAgentRoute
   '/payernt/analytics': typeof PayerntAnalyticsRoute
   '/payernt/bookings': typeof PayerntBookingsRoute
+  '/payernt/cookies': typeof PayerntCookiesRoute
   '/payernt/dashboard': typeof PayerntDashboardRoute
   '/payernt/earnings': typeof PayerntEarningsRoute
   '/payernt/help': typeof PayerntHelpRoute
@@ -910,10 +947,13 @@ export interface FileRoutesByTo {
   '/payernt/list': typeof PayerntListRoute
   '/payernt/messages': typeof PayerntMessagesRoute
   '/payernt/notifications': typeof PayerntNotificationsRoute
+  '/payernt/privacy': typeof PayerntPrivacyRoute
   '/payernt/products': typeof PayerntProductsRouteWithChildren
   '/payernt/profile': typeof PayerntProfileRoute
+  '/payernt/refund': typeof PayerntRefundRoute
   '/payernt/requests': typeof PayerntRequestsRoute
   '/payernt/settings': typeof PayerntSettingsRoute
+  '/payernt/terms': typeof PayerntTermsRoute
   '/payernt/wallet': typeof PayerntWalletRoute
   '/product/$id': typeof ProductIdRoute
   '/verify/$token': typeof VerifyTokenRoute
@@ -960,6 +1000,7 @@ export interface FileRoutesById {
   '/payant': typeof PayantRoute
   '/payent': typeof PayentRouteWithChildren
   '/payernt': typeof PayerntRouteWithChildren
+  '/payernt-landing': typeof PayerntLandingRoute
   '/payment': typeof PaymentRoute
   '/payments': typeof PaymentsRoute
   '/payrent': typeof PayrentRouteWithChildren
@@ -1021,6 +1062,7 @@ export interface FileRoutesById {
   '/payernt/agent': typeof PayerntAgentRoute
   '/payernt/analytics': typeof PayerntAnalyticsRoute
   '/payernt/bookings': typeof PayerntBookingsRoute
+  '/payernt/cookies': typeof PayerntCookiesRoute
   '/payernt/dashboard': typeof PayerntDashboardRoute
   '/payernt/earnings': typeof PayerntEarningsRoute
   '/payernt/help': typeof PayerntHelpRoute
@@ -1028,10 +1070,13 @@ export interface FileRoutesById {
   '/payernt/list': typeof PayerntListRoute
   '/payernt/messages': typeof PayerntMessagesRoute
   '/payernt/notifications': typeof PayerntNotificationsRoute
+  '/payernt/privacy': typeof PayerntPrivacyRoute
   '/payernt/products': typeof PayerntProductsRouteWithChildren
   '/payernt/profile': typeof PayerntProfileRoute
+  '/payernt/refund': typeof PayerntRefundRoute
   '/payernt/requests': typeof PayerntRequestsRoute
   '/payernt/settings': typeof PayerntSettingsRoute
+  '/payernt/terms': typeof PayerntTermsRoute
   '/payernt/wallet': typeof PayerntWalletRoute
   '/product/$id': typeof ProductIdRoute
   '/verify/$token': typeof VerifyTokenRoute
@@ -1079,6 +1124,7 @@ export interface FileRouteTypes {
     | '/payant'
     | '/payent'
     | '/payernt'
+    | '/payernt-landing'
     | '/payment'
     | '/payments'
     | '/payrent'
@@ -1140,6 +1186,7 @@ export interface FileRouteTypes {
     | '/payernt/agent'
     | '/payernt/analytics'
     | '/payernt/bookings'
+    | '/payernt/cookies'
     | '/payernt/dashboard'
     | '/payernt/earnings'
     | '/payernt/help'
@@ -1147,10 +1194,13 @@ export interface FileRouteTypes {
     | '/payernt/list'
     | '/payernt/messages'
     | '/payernt/notifications'
+    | '/payernt/privacy'
     | '/payernt/products'
     | '/payernt/profile'
+    | '/payernt/refund'
     | '/payernt/requests'
     | '/payernt/settings'
+    | '/payernt/terms'
     | '/payernt/wallet'
     | '/product/$id'
     | '/verify/$token'
@@ -1193,6 +1243,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/otp'
     | '/payant'
+    | '/payernt-landing'
     | '/payment'
     | '/payments'
     | '/payrent'
@@ -1254,6 +1305,7 @@ export interface FileRouteTypes {
     | '/payernt/agent'
     | '/payernt/analytics'
     | '/payernt/bookings'
+    | '/payernt/cookies'
     | '/payernt/dashboard'
     | '/payernt/earnings'
     | '/payernt/help'
@@ -1261,10 +1313,13 @@ export interface FileRouteTypes {
     | '/payernt/list'
     | '/payernt/messages'
     | '/payernt/notifications'
+    | '/payernt/privacy'
     | '/payernt/products'
     | '/payernt/profile'
+    | '/payernt/refund'
     | '/payernt/requests'
     | '/payernt/settings'
+    | '/payernt/terms'
     | '/payernt/wallet'
     | '/product/$id'
     | '/verify/$token'
@@ -1310,6 +1365,7 @@ export interface FileRouteTypes {
     | '/payant'
     | '/payent'
     | '/payernt'
+    | '/payernt-landing'
     | '/payment'
     | '/payments'
     | '/payrent'
@@ -1371,6 +1427,7 @@ export interface FileRouteTypes {
     | '/payernt/agent'
     | '/payernt/analytics'
     | '/payernt/bookings'
+    | '/payernt/cookies'
     | '/payernt/dashboard'
     | '/payernt/earnings'
     | '/payernt/help'
@@ -1378,10 +1435,13 @@ export interface FileRouteTypes {
     | '/payernt/list'
     | '/payernt/messages'
     | '/payernt/notifications'
+    | '/payernt/privacy'
     | '/payernt/products'
     | '/payernt/profile'
+    | '/payernt/refund'
     | '/payernt/requests'
     | '/payernt/settings'
+    | '/payernt/terms'
     | '/payernt/wallet'
     | '/product/$id'
     | '/verify/$token'
@@ -1428,6 +1488,7 @@ export interface RootRouteChildren {
   PayantRoute: typeof PayantRoute
   PayentRoute: typeof PayentRouteWithChildren
   PayerntRoute: typeof PayerntRouteWithChildren
+  PayerntLandingRoute: typeof PayerntLandingRoute
   PaymentRoute: typeof PaymentRoute
   PaymentsRoute: typeof PaymentsRoute
   PayrentRoute: typeof PayrentRouteWithChildren
@@ -1631,6 +1692,13 @@ declare module '@tanstack/react-router' {
       path: '/payernt'
       fullPath: '/payernt'
       preLoaderRoute: typeof PayerntRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payernt-landing': {
+      id: '/payernt-landing'
+      path: '/payernt-landing'
+      fullPath: '/payernt-landing'
+      preLoaderRoute: typeof PayerntLandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/payment': {
@@ -2081,6 +2149,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayerntBookingsRouteImport
       parentRoute: typeof PayerntRoute
     }
+    '/payernt/cookies': {
+      id: '/payernt/cookies'
+      path: '/cookies'
+      fullPath: '/payernt/cookies'
+      preLoaderRoute: typeof PayerntCookiesRouteImport
+      parentRoute: typeof PayerntRoute
+    }
     '/payernt/dashboard': {
       id: '/payernt/dashboard'
       path: '/dashboard'
@@ -2130,6 +2205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayerntNotificationsRouteImport
       parentRoute: typeof PayerntRoute
     }
+    '/payernt/privacy': {
+      id: '/payernt/privacy'
+      path: '/privacy'
+      fullPath: '/payernt/privacy'
+      preLoaderRoute: typeof PayerntPrivacyRouteImport
+      parentRoute: typeof PayerntRoute
+    }
     '/payernt/products': {
       id: '/payernt/products'
       path: '/products'
@@ -2144,6 +2226,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayerntProfileRouteImport
       parentRoute: typeof PayerntRoute
     }
+    '/payernt/refund': {
+      id: '/payernt/refund'
+      path: '/refund'
+      fullPath: '/payernt/refund'
+      preLoaderRoute: typeof PayerntRefundRouteImport
+      parentRoute: typeof PayerntRoute
+    }
     '/payernt/requests': {
       id: '/payernt/requests'
       path: '/requests'
@@ -2156,6 +2245,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/payernt/settings'
       preLoaderRoute: typeof PayerntSettingsRouteImport
+      parentRoute: typeof PayerntRoute
+    }
+    '/payernt/terms': {
+      id: '/payernt/terms'
+      path: '/terms'
+      fullPath: '/payernt/terms'
+      preLoaderRoute: typeof PayerntTermsRouteImport
       parentRoute: typeof PayerntRoute
     }
     '/payernt/wallet': {
@@ -2442,6 +2538,7 @@ interface PayerntRouteChildren {
   PayerntAgentRoute: typeof PayerntAgentRoute
   PayerntAnalyticsRoute: typeof PayerntAnalyticsRoute
   PayerntBookingsRoute: typeof PayerntBookingsRoute
+  PayerntCookiesRoute: typeof PayerntCookiesRoute
   PayerntDashboardRoute: typeof PayerntDashboardRoute
   PayerntEarningsRoute: typeof PayerntEarningsRoute
   PayerntHelpRoute: typeof PayerntHelpRoute
@@ -2449,10 +2546,13 @@ interface PayerntRouteChildren {
   PayerntListRoute: typeof PayerntListRoute
   PayerntMessagesRoute: typeof PayerntMessagesRoute
   PayerntNotificationsRoute: typeof PayerntNotificationsRoute
+  PayerntPrivacyRoute: typeof PayerntPrivacyRoute
   PayerntProductsRoute: typeof PayerntProductsRouteWithChildren
   PayerntProfileRoute: typeof PayerntProfileRoute
+  PayerntRefundRoute: typeof PayerntRefundRoute
   PayerntRequestsRoute: typeof PayerntRequestsRoute
   PayerntSettingsRoute: typeof PayerntSettingsRoute
+  PayerntTermsRoute: typeof PayerntTermsRoute
   PayerntWalletRoute: typeof PayerntWalletRoute
   PayerntIndexRoute: typeof PayerntIndexRoute
   PayerntTrackingIdRoute: typeof PayerntTrackingIdRoute
@@ -2463,6 +2563,7 @@ const PayerntRouteChildren: PayerntRouteChildren = {
   PayerntAgentRoute: PayerntAgentRoute,
   PayerntAnalyticsRoute: PayerntAnalyticsRoute,
   PayerntBookingsRoute: PayerntBookingsRoute,
+  PayerntCookiesRoute: PayerntCookiesRoute,
   PayerntDashboardRoute: PayerntDashboardRoute,
   PayerntEarningsRoute: PayerntEarningsRoute,
   PayerntHelpRoute: PayerntHelpRoute,
@@ -2470,10 +2571,13 @@ const PayerntRouteChildren: PayerntRouteChildren = {
   PayerntListRoute: PayerntListRoute,
   PayerntMessagesRoute: PayerntMessagesRoute,
   PayerntNotificationsRoute: PayerntNotificationsRoute,
+  PayerntPrivacyRoute: PayerntPrivacyRoute,
   PayerntProductsRoute: PayerntProductsRouteWithChildren,
   PayerntProfileRoute: PayerntProfileRoute,
+  PayerntRefundRoute: PayerntRefundRoute,
   PayerntRequestsRoute: PayerntRequestsRoute,
   PayerntSettingsRoute: PayerntSettingsRoute,
+  PayerntTermsRoute: PayerntTermsRoute,
   PayerntWalletRoute: PayerntWalletRoute,
   PayerntIndexRoute: PayerntIndexRoute,
   PayerntTrackingIdRoute: PayerntTrackingIdRoute,
@@ -2520,6 +2624,7 @@ const rootRouteChildren: RootRouteChildren = {
   PayantRoute: PayantRoute,
   PayentRoute: PayentRouteWithChildren,
   PayerntRoute: PayerntRouteWithChildren,
+  PayerntLandingRoute: PayerntLandingRoute,
   PaymentRoute: PaymentRoute,
   PaymentsRoute: PaymentsRoute,
   PayrentRoute: PayrentRouteWithChildren,

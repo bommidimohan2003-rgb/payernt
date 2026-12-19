@@ -10,6 +10,7 @@ import { UserWalletView } from "./components/UserWallet";
 import { LenderProfileView } from "./components/LenderProfile";
 import { PayerntAuth } from "./components/PayerntAuth";
 import { PayerntMessages } from "./components/PayerntMessages";
+import { LenderLanding } from "@/pages/LenderLanding";
 
 export function PayerntApp() {
   const [activeTab, setActiveTab] = useState<
@@ -101,8 +102,8 @@ export function PayerntApp() {
       <main className={`flex-1 w-full ${activeTab === "home" ? "max-w-none p-0" : "mx-auto max-w-7xl px-2 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8"}`}>
         <AnimatePresence mode="wait">
           {activeTab === "home" && (
-            <div key="home" className="w-full min-h-[65vh] flex flex-col items-center justify-center p-6 text-center">
-              {/* Intentionally empty home page as requested */}
+            <div key="home" className="w-full">
+              <LenderLanding hideNav />
             </div>
           )}
 

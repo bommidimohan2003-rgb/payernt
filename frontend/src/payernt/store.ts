@@ -2010,36 +2010,72 @@ export function usePayerntStore() {
     setNotifications((prev) =>
       prev.map((n) => (n.id === notifId ? { ...n, read: true } : n)),
     );
-    payerntApi.markNotificationRead(notifId).catch((err) => {
-      console.warn(
-        "[Payernt] Failed to mark notification read on backend:",
-        err,
-      );
-    });
+    payerntApi
+      .markNotificationRead(notifId)
+      .then((res) => {
+        if (!res.success) {
+          console.warn(
+            "[Payernt] Failed to mark notification read on backend:",
+            res.error,
+          );
+          fetchNotifications(true).catch(() => {});
+        }
+      })
+      .catch((err) => {
+        console.warn(
+          "[Payernt] Failed to mark notification read on backend:",
+          err,
+        );
+        fetchNotifications(true).catch(() => {});
+      });
   };
 
   const markAllNotificationsRead = () => {
     lastNotifsFetchRef.current = 0;
     lastDashboardFetchRef.current = 0;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    payerntApi.markAllNotificationsRead().catch((err) => {
-      console.warn(
-        "[Payernt] Failed to mark all notifications read on backend:",
-        err,
-      );
-    });
+    payerntApi
+      .markAllNotificationsRead()
+      .then((res) => {
+        if (!res.success) {
+          console.warn(
+            "[Payernt] Failed to mark all notifications read on backend:",
+            res.error,
+          );
+          fetchNotifications(true).catch(() => {});
+        }
+      })
+      .catch((err) => {
+        console.warn(
+          "[Payernt] Failed to mark all notifications read on backend:",
+          err,
+        );
+        fetchNotifications(true).catch(() => {});
+      });
   };
 
   const deleteNotification = (notifId: string) => {
     lastNotifsFetchRef.current = 0;
     lastDashboardFetchRef.current = 0;
     setNotifications((prev) => prev.filter((n) => n.id !== notifId));
-    payerntApi.deleteNotification(notifId).catch((err) => {
-      console.warn(
-        "[Payernt] Failed to delete notification on backend:",
-        err,
-      );
-    });
+    payerntApi
+      .deleteNotification(notifId)
+      .then((res) => {
+        if (!res.success) {
+          console.warn(
+            "[Payernt] Failed to delete notification on backend:",
+            res.error,
+          );
+          fetchNotifications(true).catch(() => {});
+        }
+      })
+      .catch((err) => {
+        console.warn(
+          "[Payernt] Failed to delete notification on backend:",
+          err,
+        );
+        fetchNotifications(true).catch(() => {});
+      });
   };
 
   const markMessageRead = useCallback(

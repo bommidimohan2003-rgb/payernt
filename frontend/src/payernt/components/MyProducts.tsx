@@ -77,20 +77,22 @@ export function MyProducts({
     p.status === "pending_confirmation" ||
     p.status === "revision_required";
 
-  // Filter products by tab + search query
-  const filteredProducts = products.filter((p) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      const hay = `${p.title || ""} ${p.name || ""} ${p.category || ""} ${p.brand || ""} ${p.model || ""}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    if (filterTab === "all") return true;
-    if (filterTab === "approved") return isApprovedProduct(p);
-    if (filterTab === "under_review") return isUnderReviewProduct(p);
-    if (filterTab === "draft") return p.verificationStatus === "draft" || p.status === "draft";
-    if (filterTab === "paused") return p.availabilityStatus === "paused";
-    return true;
-  });
+  // Filter products by tab + search query, ordered highest to lowest daily rate
+  const filteredProducts = products
+    .filter((p) => {
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        const hay = `${p.title || ""} ${p.name || ""} ${p.category || ""} ${p.brand || ""} ${p.model || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (filterTab === "all") return true;
+      if (filterTab === "approved") return isApprovedProduct(p);
+      if (filterTab === "under_review") return isUnderReviewProduct(p);
+      if (filterTab === "draft") return p.verificationStatus === "draft" || p.status === "draft";
+      if (filterTab === "paused") return p.availabilityStatus === "paused";
+      return true;
+    })
+    .sort((a, b) => resolveProductDailyRate(b, 0) - resolveProductDailyRate(a, 0));
 
   const getStatusBadge = (verificationStatus?: VerificationStatus, status?: string) => {
     const effStatus = verificationStatus || status;
@@ -186,7 +188,7 @@ export function MyProducts({
   };
 
   return (
-    <div className="space-y-6 text-left pb-16 max-w-7xl mx-auto">
+    <div className="w-full space-y-4 text-left pb-6">
       {/* Back Button */}
       {onBack && (
         <div>

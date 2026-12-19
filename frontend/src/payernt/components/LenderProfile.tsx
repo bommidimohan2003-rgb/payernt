@@ -140,7 +140,7 @@ export function LenderProfileView({
   };
 
   return (
-    <div className="w-full space-y-8 text-left pb-16">
+    <div className="w-full space-y-4 text-left pb-6">
       {/* Back Button */}
       {onBack && (
         <div>

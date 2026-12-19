@@ -210,7 +210,7 @@ export function PayerntMessages({
   }, [selectedMessage, products]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5 text-left pb-12">
+    <div className="w-full space-y-4 text-left pb-6">
       {/* Header */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3">

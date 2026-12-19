@@ -5,6 +5,7 @@ import {
   Sun,
   Moon,
   Search,
+  User,
 } from "lucide-react";
 import type { LenderNotification, DemoUser, PayerntAccount, PayerntProduct, RentalRequest } from "../types";
 import { useTheme } from "@/hooks/useTheme";
@@ -228,6 +229,25 @@ export function PayerntNavbar({
                 <Moon className="h-4 w-4 text-neutral-700 hover:text-neutral-950 transition-transform pointer-events-none" />
               )}
             </button>
+
+            {/* 3. Profile Link */}
+            <Link
+              to="/payernt/profile"
+              preload="intent"
+              preloadDelay={0}
+              onClick={() => {
+                if (onTabChange) onTabChange("profile");
+              }}
+              className={`flex min-h-[44px] min-w-[44px] h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 ${
+                pathname.startsWith("/payernt/profile")
+                  ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 border-neutral-950 dark:border-white shadow-xs"
+                  : "border-neutral-300 dark:border-neutral-700/80 hover:border-neutral-400 dark:hover:border-neutral-500 bg-transparent hover:bg-neutral-100 dark:hover:bg-white/5 text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
+              }`}
+              aria-label={tCommon.profile || "Profile"}
+              title={tCommon.profile || "Profile"}
+            >
+              <User className="h-4 w-4 pointer-events-none" />
+            </Link>
           </div>
         </div>
       </header>

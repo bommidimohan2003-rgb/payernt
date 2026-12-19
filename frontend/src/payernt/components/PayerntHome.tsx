@@ -175,7 +175,7 @@ export function PayerntHome({
   ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5 pb-12 text-left">
+    <div className="w-full space-y-4 pb-6 text-left">
       {error && (
         <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 flex items-center justify-between gap-3 text-xs font-medium">
           <span>Unable to sync live server data</span>

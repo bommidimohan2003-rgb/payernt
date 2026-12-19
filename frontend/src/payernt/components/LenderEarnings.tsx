@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
+import { CountUpNumber } from "@/components/common/MicroMotion";
 import type { EarningTransaction, LenderProfile } from "../types";
 
 interface LenderEarningsProps {
@@ -61,7 +62,7 @@ export function LenderEarnings({
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 text-left pb-12">
+    <div className="w-full space-y-4 text-left pb-6">
       {/* Header Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -88,7 +89,7 @@ export function LenderEarnings({
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
-            ₹{totalSettledEarnings.toLocaleString("en-IN")}
+            <CountUpNumber value={totalSettledEarnings} prefix="₹" />
           </div>
           <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3 shrink-0" />
@@ -104,7 +105,7 @@ export function LenderEarnings({
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
-            ₹{Math.round(totalSettledEarnings * 0.45).toLocaleString("en-IN")}
+            <CountUpNumber value={Math.round(totalSettledEarnings * 0.45)} prefix="₹" />
           </div>
           <p className="text-[11px] text-muted-foreground">Current cycle estimate</p>
         </div>
@@ -117,7 +118,7 @@ export function LenderEarnings({
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
-            ₹{totalPendingEarnings.toLocaleString("en-IN")}
+            <CountUpNumber value={totalPendingEarnings} prefix="₹" />
           </div>
           <p className="text-[11px] text-muted-foreground">Settles on return</p>
         </div>

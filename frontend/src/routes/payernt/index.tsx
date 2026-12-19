@@ -1,35 +1,22 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ListProductWizard } from "@/payernt/components/ListProductWizard";
-import { usePayernt } from "@/payernt/context";
+import { createFileRoute } from "@tanstack/react-router";
+import { LenderLanding } from "@/pages/LenderLanding";
 import { getSeoMetadata } from "@/utils/seo";
 
 export const Route = createFileRoute("/payernt/")({
   head: () =>
     getSeoMetadata({
-      title: "List Gear & Become a Lender | Payernt",
+      title: "paye₹nt Host Portal — Turn Idle Tech Gear Into Verified Rental Income",
       description:
-        "List what you own. Get it verified. Rent it out. Earn safely with Payernt peer-to-peer gear lending platform.",
+        "List cameras, laptops, drones, audio gear and tools with Aadhaar-verified borrowers, escrow-backed payments and up to ₹50,000 protection coverage.",
       path: "/payernt",
     }),
-  component: PayerntListingPage,
+  component: PayerntHomeLandingPage,
 });
 
-function PayerntListingPage() {
-  const navigate = useNavigate();
-  const { draftProduct, saveDraft, addProduct, clearDraft } = usePayernt();
-
+function PayerntHomeLandingPage() {
   return (
-    <div className="w-full">
-      <ListProductWizard
-        initialDraft={draftProduct}
-        onSaveDraft={saveDraft}
-        onSubmitProduct={(product) => {
-          addProduct(product);
-          clearDraft();
-          navigate({ to: "/payernt/products" });
-        }}
-        onCancel={() => navigate({ to: "/payernt/products" })}
-      />
+    <div className="w-full -mx-2 sm:-mx-0">
+      <LenderLanding hideNav />
     </div>
   );
 }

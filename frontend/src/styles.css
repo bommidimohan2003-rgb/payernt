@@ -1038,3 +1038,87 @@ html:not(.dark) .border-white\/10 {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ============================================================
+   Global Micro-Interactions (10-Pattern Motion System)
+   ============================================================ */
+
+/* 1) Button squeeze — noticeable tactile press & spring rebound across the entire app */
+@keyframes button-squeeze-tap {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.9, 0.92); }
+  75% { transform: scale(1.03, 1.02); }
+  100% { transform: scale(1); }
+}
+
+button:not(:disabled),
+a[role="button"]:not([aria-disabled="true"]),
+.btn-squeeze {
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 150ms ease,
+              border-color 150ms ease,
+              color 150ms ease,
+              opacity 150ms ease;
+}
+
+button:not(:disabled):active,
+a[role="button"]:not([aria-disabled="true"]):active,
+.btn-squeeze:active {
+  transform: scale(0.91, 0.93);
+  transition: transform 75ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-squeeze-tap {
+  animation: button-squeeze-tap 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 5) Instant form tick */
+@keyframes form-tick-pop {
+  0% { transform: scale(0.45); opacity: 0; }
+  65% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-form-tick {
+  animation: form-tick-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 10) Filling heart burst */
+@keyframes heart-fill-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  65% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.animate-heart-pop {
+  animation: heart-fill-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3) Basket fly arrival pulse */
+@keyframes basket-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.animate-basket-bump {
+  animation: basket-bump 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Honor reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a[role="button"]:not([aria-disabled="true"]):active,
+  .btn-squeeze:active {
+    transform: none;
+  }
+  .animate-form-tick,
+  .animate-heart-pop,
+  .animate-basket-bump,
+  .animate-shimmer::after {
+    animation: none !important;
+  }
+}

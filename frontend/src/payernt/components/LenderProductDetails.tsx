@@ -152,7 +152,7 @@ export function LenderProductDetails({ productId: propId }: { productId?: string
 
   if (isLoadingProduct) {
     return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-8 gap-3 max-w-5xl mx-auto">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-6 gap-3 w-full">
         <div className="w-10 h-10 rounded-xl bg-secondary border border-border flex items-center justify-center">
           <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />
         </div>
@@ -165,7 +165,7 @@ export function LenderProductDetails({ productId: propId }: { productId?: string
 
   if (!product) {
     return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-8 gap-4 max-w-5xl mx-auto">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-6 gap-4 w-full">
         <div className="w-12 h-12 rounded-xl bg-secondary border border-border flex items-center justify-center">
           <Package className="w-6 h-6 text-muted-foreground" />
         </div>
@@ -381,7 +381,7 @@ export function LenderProductDetails({ productId: propId }: { productId?: string
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-8">
+    <div className="w-full space-y-4 pb-6">
       {/* Top Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">

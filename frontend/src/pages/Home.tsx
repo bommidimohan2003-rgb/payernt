@@ -56,18 +56,21 @@ export default function Home() {
       }
     } catch {}
 
-    if (alreadyRevealed) return;
-
-    hasPlayedHomeReveal = true;
-    try {
-      sessionStorage.setItem(HOME_REVEAL_SESSION_KEY, "true");
-    } catch {}
+    if (alreadyRevealed) {
+      setIsRevealing(false);
+      return;
+    }
 
     setIsRevealing(true);
-    const timer = setTimeout(
-      () => setIsRevealing(false),
-      shouldReduceMotion ? 150 : 1250,
-    );
+    const durationMs = shouldReduceMotion ? 150 : 750;
+    const timer = setTimeout(() => {
+      hasPlayedHomeReveal = true;
+      try {
+        sessionStorage.setItem(HOME_REVEAL_SESSION_KEY, "true");
+      } catch {}
+      setIsRevealing(false);
+    }, durationMs);
+
     return () => clearTimeout(timer);
   }, [shouldReduceMotion]);
 
@@ -79,19 +82,19 @@ export default function Home() {
             key="home-reveal-loader"
             initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-white/65 dark:bg-[#121212]/70 backdrop-blur-2xl pointer-events-none select-none"
+            exit={{ opacity: 0, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-[#121212]/75 backdrop-blur-xl pointer-events-none select-none"
             aria-label="Loading home content"
             role="status"
           >
             <motion.div
-              initial={{ rotate: 0, scale: 0.9, opacity: 0.85 }}
+              initial={{ rotate: 0, scale: 0.9, opacity: 0.9 }}
               animate={
                 shouldReduceMotion
                   ? { opacity: [0.7, 1, 0.7] }
                   : {
                       rotate: 360,
-                      scale: [0.9, 1.05, 1.15],
+                      scale: [0.9, 1.05, 1.12],
                       opacity: 1,
                     }
               }
@@ -99,13 +102,13 @@ export default function Home() {
                 shouldReduceMotion
                   ? { opacity: 0 }
                   : {
-                      scale: 1.65,
+                      scale: 1.45,
                       opacity: 0,
-                      transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+                      transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
                     }
               }
               transition={{
-                duration: 1.25,
+                duration: 0.75,
                 ease: [0.4, 0, 0.2, 1],
               }}
               className="grid grid-cols-2 gap-1.5"
@@ -121,12 +124,12 @@ export default function Home() {
                         ? undefined
                         : {
                             scale: isPrimaryDiagonal
-                              ? [0.85, 1.24, 0.95, 1.18]
-                              : [0.95, 0.85, 1.24, 1.18],
+                              ? [0.85, 1.2, 0.96, 1.12]
+                              : [0.96, 0.85, 1.2, 1.12],
                           }
                     }
                     transition={{
-                      duration: 1.25,
+                      duration: 0.75,
                       ease: "easeInOut",
                     }}
                     className="h-[18px] w-[18px] rounded-[5px] border-2 border-neutral-950 dark:border-white"

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import { CountUpNumber } from "@/components/common/MicroMotion";
 import type { UserWallet, BankAccount } from "../types";
 
 interface UserWalletViewProps {
@@ -159,7 +160,7 @@ export function UserWalletView({
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 text-left pb-12">
+    <div className="w-full space-y-4 text-left pb-6">
       {onBack && (
         <div>
           <button
@@ -243,7 +244,7 @@ export function UserWalletView({
             </div>
           </div>
           <div className="text-lg sm:text-xl font-semibold text-foreground tabular-nums">
-            ₹{wallet.availableBalance.toLocaleString("en-IN")}
+            <CountUpNumber value={wallet.availableBalance} prefix="₹" />
           </div>
           <p className="text-[11px] text-muted-foreground truncate">Ready to withdraw</p>
         </div>
@@ -256,7 +257,7 @@ export function UserWalletView({
             </div>
           </div>
           <div className="text-lg sm:text-xl font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
-            ₹{wallet.pendingBalance.toLocaleString("en-IN")}
+            <CountUpNumber value={wallet.pendingBalance} prefix="₹" />
           </div>
           <p className="text-[11px] text-muted-foreground truncate">Active rental escrow</p>
         </div>
@@ -269,7 +270,7 @@ export function UserWalletView({
             </div>
           </div>
           <div className="text-lg sm:text-xl font-semibold text-foreground tabular-nums">
-            ₹{wallet.totalReceived.toLocaleString("en-IN")}
+            <CountUpNumber value={wallet.totalReceived} prefix="₹" />
           </div>
           <p className="text-[11px] text-muted-foreground truncate">Lifetime earnings</p>
         </div>
@@ -282,7 +283,7 @@ export function UserWalletView({
             </div>
           </div>
           <div className="text-lg sm:text-xl font-semibold text-foreground tabular-nums">
-            ₹{wallet.totalWithdrawn.toLocaleString("en-IN")}
+            <CountUpNumber value={wallet.totalWithdrawn} prefix="₹" />
           </div>
           <p className="text-[11px] text-muted-foreground truncate">Sent to bank accounts</p>
         </div>

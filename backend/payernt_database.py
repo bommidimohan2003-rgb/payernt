@@ -3148,31 +3148,30 @@ def get_payernt_notifications(owner_id: str) -> List[Dict[str, Any]]:
             ORDER BY created_at DESC
             LIMIT 50
         """, (clean_id, clean_email or clean_id, clean_id))
-        if rows:
-            formatted = []
-            for r in rows:
-                formatted.append({
-                    "id": r["id"],
-                    "owner_id": r["owner_id"],
-                    "title": r["title"],
-                    "message": r["message"],
-                    "type": r.get("type") or "info",
-                    "action_route": r.get("action_route") or "requests",
-                    "actionRoute": r.get("action_route") or "requests",
-                    "read": bool(r.get("is_read") or r.get("read")),
-                    "is_read": bool(r.get("is_read") or r.get("read")),
-                    "timestamp": r.get("created_at") or "",
-                    "created_at": r.get("created_at") or "",
-                    "createdAt": r.get("created_at") or "",
-                    "booking_id": r.get("booking_id"),
-                    "bookingId": r.get("booking_id"),
-                    "product_name": r.get("product_name"),
-                    "productName": r.get("product_name"),
-                    "event_key": r.get("event_key"),
-                    "audience_role": r.get("audience_role") or "PAYERNT",
-                    "audienceRole": r.get("audience_role") or "PAYERNT",
-                })
-            return formatted
+        formatted = []
+        for r in (rows or []):
+            formatted.append({
+                "id": r["id"],
+                "owner_id": r["owner_id"],
+                "title": r["title"],
+                "message": r["message"],
+                "type": r.get("type") or "info",
+                "action_route": r.get("action_route") or "requests",
+                "actionRoute": r.get("action_route") or "requests",
+                "read": bool(r.get("is_read") or r.get("read")),
+                "is_read": bool(r.get("is_read") or r.get("read")),
+                "timestamp": r.get("created_at") or "",
+                "created_at": r.get("created_at") or "",
+                "createdAt": r.get("created_at") or "",
+                "booking_id": r.get("booking_id"),
+                "bookingId": r.get("booking_id"),
+                "product_name": r.get("product_name"),
+                "productName": r.get("product_name"),
+                "event_key": r.get("event_key"),
+                "audience_role": r.get("audience_role") or "PAYERNT",
+                "audienceRole": r.get("audience_role") or "PAYERNT",
+            })
+        return formatted
     except Exception as e:
         logger.warning(f"DB fetch error for notifications: {e}")
 
@@ -3227,7 +3226,7 @@ def add_payernt_notification(
             if n.get("event_key") == event_key:
                 return n
 
-    notif_id = f"notif-{int(time.time() * 1000)}"
+    notif_id = f"notif-{uuid.uuid4().hex[:10]}"
     now_iso = dt.now(timezone.utc).isoformat()
     notif = {
         "id": notif_id,
@@ -3268,31 +3267,50 @@ def add_payernt_notification(
 
 
 def mark_payernt_notification_read(owner_id: str, notification_id: str) -> bool:
-    """Marks a single notification as read."""
+    """Marks a single notification as read across both account ID and email."""
+    clean_id = (owner_id or "").strip()
+    clean_email = clean_id.lower() if "@" in clean_id else ""
     try:
-        execute_query("UPDATE payernt_notifications SET is_read = TRUE WHERE id = %s AND owner_id = %s", (notification_id, owner_id))
+        execute_query("""
+            UPDATE payernt_notifications
+            SET is_read = TRUE
+            WHERE id = %s
+              AND (owner_id = %s
+                   OR (owner_id IN (SELECT id FROM payernt_accounts WHERE LOWER(email) = %s))
+                   OR (owner_id IN (SELECT email FROM payernt_accounts WHERE id = %s)))
+        """, (notification_id, clean_id, clean_email or clean_id, clean_id))
     except Exception as e:
         logger.warning(f"DB update error for notification: {e}")
 
-    notifs = MOCK_PAYERNT_NOTIFICATIONS.get(owner_id, [])
-    for n in notifs:
+    for n in MOCK_PAYERNT_NOTIFICATIONS.get(clean_id, []):
         if n.get("id") == notification_id:
             n["read"] = True
-    invalidate_vendor_dashboard_cache(owner_id)
+            n["is_read"] = True
+    invalidate_vendor_dashboard_cache(clean_id)
     return True
 
 
 def mark_all_payernt_notifications_read(owner_id: str) -> bool:
-    """Marks all notifications as read for vendor."""
+    """Marks all notifications as read for vendor across both account ID and email."""
+    clean_id = (owner_id or "").strip()
+    clean_email = clean_id.lower() if "@" in clean_id else ""
     try:
-        execute_query("UPDATE payernt_notifications SET is_read = TRUE WHERE owner_id = %s", (owner_id,))
+        execute_query("""
+            UPDATE payernt_notifications
+            SET is_read = TRUE
+            WHERE (owner_id = %s
+                   OR (owner_id IN (SELECT id FROM payernt_accounts WHERE LOWER(email) = %s))
+                   OR (owner_id IN (SELECT email FROM payernt_accounts WHERE id = %s)))
+              AND (audience_role = 'PAYERNT' OR audience_role = 'COMMON')
+        """, (clean_id, clean_email or clean_id, clean_id))
     except Exception as e:
         logger.warning(f"DB update error for notifications: {e}")
 
-    notifs = MOCK_PAYERNT_NOTIFICATIONS.get(owner_id, [])
-    for n in notifs:
-        n["read"] = True
-    invalidate_vendor_dashboard_cache(owner_id)
+    for n in MOCK_PAYERNT_NOTIFICATIONS.get(clean_id, []):
+        if n.get("audience_role", "PAYERNT") in ("PAYERNT", "COMMON"):
+            n["read"] = True
+            n["is_read"] = True
+    invalidate_vendor_dashboard_cache(clean_id)
     return True
 
 

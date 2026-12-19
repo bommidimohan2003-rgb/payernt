@@ -2179,28 +2179,35 @@ export const api = {
     });
     if (!res.ok) throw new Error("Failed to mark notifications as read");
     this.invalidateCache(`user_notifications_${normRole}`);
+    this.invalidateCache("user_notifications_ALL");
+    if (normRole === "ALL") {
+      this.invalidateCache("user_notifications_PAYRENT");
+      this.invalidateCache("user_notifications_PAYERNT");
+    }
     this.invalidateCache("user_notifications");
     return res.json();
   },
 
   async markNotificationRead(token: string, id: string) {
-    const res = await this.fetchWithAuth(`${API_BASE}/api/notifications/${id}/read`, {
+    const res = await this.fetchWithAuth(`${API_BASE}/api/notifications/${encodeURIComponent(id)}/read`, {
       method: "POST",
     });
     if (!res.ok) throw new Error("Failed to mark notification as read");
     this.invalidateCache("user_notifications_PAYRENT");
     this.invalidateCache("user_notifications_PAYERNT");
+    this.invalidateCache("user_notifications_ALL");
     this.invalidateCache("user_notifications");
     return res.json();
   },
 
   async deleteNotification(token: string, id: string) {
-    const res = await this.fetchWithAuth(`${API_BASE}/api/notifications/${id}`, {
+    const res = await this.fetchWithAuth(`${API_BASE}/api/notifications/${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete notification");
     this.invalidateCache("user_notifications_PAYRENT");
     this.invalidateCache("user_notifications_PAYERNT");
+    this.invalidateCache("user_notifications_ALL");
     this.invalidateCache("user_notifications");
     return res.json();
   },

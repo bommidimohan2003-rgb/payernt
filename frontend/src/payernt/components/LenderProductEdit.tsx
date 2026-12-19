@@ -590,7 +590,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
 
   if (isLoadingProduct) {
     return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-8 space-y-4 max-w-4xl mx-auto">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-6 space-y-4 w-full">
         <div className="w-12 h-12 rounded-2xl bg-secondary/80 border border-border flex items-center justify-center">
           <RefreshCw className="w-6 h-6 text-muted-foreground animate-spin" />
         </div>
@@ -623,7 +623,7 @@ export function LenderProductEdit({ productId: propId }: { productId?: string })
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="w-full space-y-4 pb-6">
       {/* Hidden File Input for fallback upload */}
       <input
         ref={primaryFileInputRef}

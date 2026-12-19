@@ -33,6 +33,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { flyToBasket, StickyBookBar } from "@/components/common/MicroMotion";
 import { MainLayout } from "@/layouts/MainLayout";
 import { Button } from "@/components/common/Button";
 import { BackButton } from "@/components/common/BackButton";
@@ -276,6 +277,7 @@ export default function ProductDetails() {
   const [timeMeridiem, setTimeMeridiem] = useState<"AM" | "PM">("AM");
   const [customHours, setCustomHours] = useState<number>(24);
   const [durationInput, setDurationInput] = useState<string>("1");
+  const lastDurationStepAtRef = useRef<number>(0);
   const [daySlots, setDaySlots] = useState<Array<{
     id: "morning" | "afternoon" | "full_day" | "custom_slot";
     name: string;
@@ -1427,6 +1429,7 @@ export default function ProductDetails() {
     setIsAddingToCart(false);
     if (success) {
       setJustAddedToCart(true);
+      flyToBasket(document.activeElement as HTMLElement | null);
       setTimeout(() => setJustAddedToCart(false), 3000);
     }
   };
@@ -1951,7 +1954,7 @@ const productSchema = product ? {
                       aria-label={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
                       className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-neutral-950/80 hover:bg-neutral-950 text-white transition-colors shadow-sm border border-white/20 backdrop-blur-md cursor-pointer pointer-events-auto"
                     >
-                      <Heart className={cn("h-4 w-4 transition-colors", isWishlisted ? "fill-white text-white" : "")} aria-hidden="true" />
+                      <Heart className={cn("h-4 w-4 transition-colors", isWishlisted ? "fill-white text-white animate-heart-pop" : "")} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -2241,16 +2244,30 @@ const productSchema = product ? {
                       }
                     };
 
+                    const stepDuration = (delta: -1 | 1) => {
+                      const now = Date.now();
+                      if (now - lastDurationStepAtRef.current < 80) return;
+                      lastDurationStepAtRef.current = now;
+                      const parsed = parseInt(durationInput, 10);
+                      const baseVal = Number.isNaN(parsed) ? currentVal : parsed;
+                      applyDurationValue(baseVal + delta);
+                    };
+
                     return (
                       <div className="min-h-[50px] px-2.5 py-1.5 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/80 dark:bg-[#1E1E1E]/80 backdrop-blur-sm shadow-xs hover:border-neutral-400 dark:hover:border-white/25 focus-within:border-neutral-950 dark:focus-within:border-white/40 flex items-center justify-between gap-2.5 transition-colors">
                         {/* Left Half: Manual Days/Hours Stepper */}
                         <div className="flex items-center gap-1.5 min-w-0 flex-1 bg-neutral-100/75 dark:bg-white/[0.04] rounded-xl p-1 border border-neutral-200/50 dark:border-white/[0.06]">
                           <button
                             type="button"
-                            onClick={() => applyDurationValue(currentVal - 1)}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              stepDuration(-1);
+                            }}
                             disabled={currentVal <= minVal}
                             aria-label="Decrease duration"
-                            className="h-7 w-7 rounded-lg bg-white dark:bg-[#262626] hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 shadow-xs border border-neutral-200/70 dark:border-white/10 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-white disabled:opacity-35 disabled:pointer-events-none active:scale-90 cursor-pointer transition-colors shrink-0"
+                            className="h-7 w-7 rounded-lg bg-white dark:bg-[#262626] hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 shadow-xs border border-neutral-200/70 dark:border-white/10 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-white disabled:opacity-35 disabled:pointer-events-none active:scale-90 cursor-pointer transition-colors shrink-0 touch-manipulation"
                           >
                             -
                           </button>
@@ -2283,10 +2300,15 @@ const productSchema = product ? {
                           </div>
                           <button
                             type="button"
-                            onClick={() => applyDurationValue(currentVal + 1)}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              stepDuration(1);
+                            }}
                             disabled={currentVal >= maxVal}
                             aria-label="Increase duration"
-                            className="h-7 w-7 rounded-lg bg-white dark:bg-[#262626] hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 shadow-xs border border-neutral-200/70 dark:border-white/10 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-white disabled:opacity-35 disabled:pointer-events-none active:scale-90 cursor-pointer transition-colors shrink-0"
+                            className="h-7 w-7 rounded-lg bg-white dark:bg-[#262626] hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 shadow-xs border border-neutral-200/70 dark:border-white/10 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-white disabled:opacity-35 disabled:pointer-events-none active:scale-90 cursor-pointer transition-colors shrink-0 touch-manipulation"
                           >
                             +
                           </button>
@@ -3236,6 +3258,17 @@ const productSchema = product ? {
         />
 
         <ShareProductModal />
+
+        {/* Mobile Sticky Book Bar */}
+        {product && (
+          <StickyBookBar
+            priceLabel={`₹${Number(product.pricePerDay || 0).toLocaleString("en-IN")}`}
+            subLabel="/ day"
+            ctaLabel={isCheckingAvailability ? "Checking..." : "Check availability"}
+            disabled={isCheckingAvailability}
+            onAction={() => handleCheckAvailability(true)}
+          />
+        )}
       </div>
     </MainLayout>
   );

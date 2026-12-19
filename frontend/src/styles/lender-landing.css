@@ -1,0 +1,36 @@
+.lender-landing {
+  --ink: #111111;
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --line: #e5e5e2;
+  --text-2: #555555;
+  --text-3: #777777;
+  --accent-green: #22c55e;
+  --accent-green-text: #0a8f4e;
+  font-family: "DM Sans", "Inter", system-ui, -apple-system, sans-serif;
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.dark .lender-landing {
+  --ink: #ffffff;
+  --bg: #1e1e1e;
+  --surface: #252525;
+  --line: #333333;
+  --text-2: #b0b0aa;
+  --text-3: #888882;
+  --accent-green: #22c55e;
+  --accent-green-text: #4ade80;
+}
+
+.lender-dot-matrix {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: radial-gradient(
+    circle at 2px 2px,
+    var(--ink) 1.4px,
+    transparent 1.75px
+  );
+  background-size: 4px 4px;
+}

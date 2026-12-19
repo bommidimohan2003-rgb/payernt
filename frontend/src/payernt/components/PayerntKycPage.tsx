@@ -304,7 +304,7 @@ export function PayerntKycPage() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 text-left pb-16">
+    <div className="w-full space-y-4 text-left pb-6">
       <KycScreenShield
         isObscured={isObscured}
         documentType="Aadhaar Card"

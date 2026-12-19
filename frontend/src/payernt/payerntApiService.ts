@@ -971,40 +971,67 @@ export const payerntApi = {
     }
   },
 
-  async markNotificationRead(id: string): Promise<{ success: boolean }> {
+  async markNotificationRead(id: string): Promise<{ success: boolean; error?: string }> {
     try {
-      await fetchWithPayerntAuth(
-        `${API_BASE}/api/payernt/notifications/${id}/read`,
+      const res = await fetchWithPayerntAuth(
+        `${API_BASE}/api/payernt/notifications/${encodeURIComponent(id)}/read`,
         {
           method: "PATCH",
         },
       );
-    } catch {}
-    return { success: true };
+      if (res.ok) {
+        return { success: true };
+      }
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: extractApiErrorMessage(data, "Failed to mark notification as read."),
+      };
+    } catch (e: any) {
+      return { success: false, error: e?.message || "Network error." };
+    }
   },
 
-  async markAllNotificationsRead(): Promise<{ success: boolean }> {
+  async markAllNotificationsRead(): Promise<{ success: boolean; error?: string }> {
     try {
-      await fetchWithPayerntAuth(
+      const res = await fetchWithPayerntAuth(
         `${API_BASE}/api/payernt/notifications/read-all`,
         {
           method: "POST",
         },
       );
-    } catch {}
-    return { success: true };
+      if (res.ok) {
+        return { success: true };
+      }
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: extractApiErrorMessage(data, "Failed to mark notifications as read."),
+      };
+    } catch (e: any) {
+      return { success: false, error: e?.message || "Network error." };
+    }
   },
 
-  async deleteNotification(id: string): Promise<{ success: boolean }> {
+  async deleteNotification(id: string): Promise<{ success: boolean; error?: string }> {
     try {
-      await fetchWithPayerntAuth(
-        `${API_BASE}/api/payernt/notifications/${id}`,
+      const res = await fetchWithPayerntAuth(
+        `${API_BASE}/api/payernt/notifications/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
         },
       );
-    } catch {}
-    return { success: true };
+      if (res.ok) {
+        return { success: true };
+      }
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: extractApiErrorMessage(data, "Failed to delete notification."),
+      };
+    } catch (e: any) {
+      return { success: false, error: e?.message || "Network error." };
+    }
   },
 
   async getUnreadNotificationsCount(): Promise<{ success: boolean; unreadCount: number }> {

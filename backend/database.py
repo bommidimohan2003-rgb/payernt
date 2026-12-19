@@ -5124,6 +5124,7 @@ def get_notifications(email: str, role: Optional[str] = None):
     if not clean_email:
         return []
     target_role = role.strip().upper() if role else "ALL"
+    db_used = False
     try:
         conn = get_db_connection()
         if conn:
@@ -5171,18 +5172,21 @@ def get_notifications(email: str, role: Optional[str] = None):
                             LIMIT 50
                         """, (clean_email,))
                     rows = cursor.fetchall()
-                    if rows:
-                        return rows
+                    db_used = True
+                    return rows or []
             finally:
                 conn.close()
     except Exception as e:
         print(f"Notice: Database read error in get_notifications: {e}")
+    if db_used:
+        return []
     results = []
     for n in MOCK_NOTIFICATIONS.values():
         if (n.get("user_email") or n.get("userEmail") or "").strip().lower() == clean_email:
             n_role = (n.get("audience_role") or n.get("audienceRole") or "PAYRENT").upper()
             if target_role == "ALL" or n_role == "COMMON" or n_role == target_role:
                 results.append(n)
+    results.sort(key=lambda x: str(x.get("created_at") or x.get("createdAt") or ""), reverse=True)
     return results
 
 def get_unread_notifications_count(email: str, role: Optional[str] = None) -> int:
@@ -5416,6 +5420,11 @@ def mark_notification_read(notification_id: str, email: str = None):
                 n["read"] = True
     if clean_email:
         execute_query("UPDATE notifications SET is_read = TRUE WHERE id = %s AND (user_email = %s OR user_email IN (SELECT id FROM payernt_accounts WHERE LOWER(email) = %s))", (notification_id, clean_email, clean_email))
+        try:
+            from payernt_database import mark_payernt_notification_read
+            mark_payernt_notification_read(clean_email, notification_id)
+        except Exception:
+            pass
     else:
         execute_query("UPDATE notifications SET is_read = TRUE WHERE id = %s", (notification_id,))
 
@@ -5442,7 +5451,12 @@ def mark_notifications_read(email: str, role: Optional[str] = None):
         except Exception:
             pass
     elif target_role == "ALL":
-        execute_query("UPDATE notifications SET is_read = TRUE WHERE user_email = %s", (clean_email,))
+        execute_query("UPDATE notifications SET is_read = TRUE WHERE user_email = %s OR user_email IN (SELECT id FROM payernt_accounts WHERE LOWER(email) = %s)", (clean_email, clean_email))
+        try:
+            from payernt_database import mark_all_payernt_notifications_read
+            mark_all_payernt_notifications_read(clean_email)
+        except Exception:
+            pass
     else:  # PAYRENT
         execute_query("""
             UPDATE notifications 

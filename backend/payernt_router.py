@@ -2136,6 +2136,7 @@ def get_vendor_notifications_endpoint(account: Dict[str, Any] = Depends(get_curr
 
 
 @payernt_router.patch("/notifications/{notification_id}/read")
+@payernt_router.post("/notifications/{notification_id}/read")
 def mark_notification_read_endpoint(
     notification_id: str,
     account: Dict[str, Any] = Depends(get_current_payernt_account),

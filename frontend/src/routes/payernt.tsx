@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { PayerntProvider, usePayernt } from "@/payernt/context";
 import { PayerntNavbar } from "@/payernt/components/PayerntNavbar";
-import { PayerntSidebar } from "@/payernt/components/PayerntSidebar";
 import { PayerntMobileBottomNav } from "@/payernt/components/PayerntMobileBottomNav";
 import { PayerntAuth } from "@/payernt/components/PayerntAuth";
 import { getSeoMetadata } from "@/utils/seo";
@@ -77,22 +76,14 @@ function PayerntLayout() {
         onLogout={logout}
       />
 
-      {/* Main Container with Sidebar + Content */}
-      <div className="flex-1 flex w-full max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-6 pb-24 sm:pb-6 gap-3 sm:gap-5 items-start">
-        {/* Left Sidebar (Desktop Only) */}
-        <PayerntSidebar
-          pendingRequestsCount={stats.pendingRequestsCount}
-          unreadMessagesCount={unreadMessagesCount}
-          onLogout={logout}
-        />
-
-        {/* Dynamic Route View */}
+      {/* Full-Width Content Container (Navigation lives in floating bottom dock) */}
+      <div className="flex-1 flex w-full px-2 sm:px-3 lg:px-4 py-2 sm:py-3 pb-20 sm:pb-20">
         <main className="flex-1 min-w-0 w-full">
           <PayerntPageTransitionOutlet />
         </main>
       </div>
 
-      {/* Fixed Mobile Bottom Navigation */}
+      {/* Floating Bottom Navigation Dock (All Screen Sizes) */}
       <PayerntMobileBottomNav
         pendingRequestsCount={stats.pendingRequestsCount}
         unreadMessagesCount={unreadMessagesCount}

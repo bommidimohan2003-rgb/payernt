@@ -5,6 +5,7 @@ import { MainLayout } from "@/layouts/MainLayout";
 import { BackButton } from "@/components/common/BackButton";
 import { Button } from "@/components/common/Button";
 import { SwipeRow } from "@/components/reactbits/SwipeRow";
+import { SlidingTabs } from "@/components/common/MicroMotion";
 import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { api } from "@/utils/api";
 import { toast } from "sonner";
@@ -79,6 +80,8 @@ export default function Notifications() {
       window.dispatchEvent(new CustomEvent("payent_notifications_updated"));
     } catch (err: any) {
       console.warn("Failed to mark single notification as read:", err);
+      toast.error(err.message || "Failed to mark notification as read.");
+      loadNotifications(true);
     }
   };
 
@@ -213,64 +216,22 @@ export default function Notifications() {
           )}
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex items-center gap-2 mt-6 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("all")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "all"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            All
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-              activeTab === "all" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-            }`}>
-              {list.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("unread")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "unread"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Unread
-            {unreadCount > 0 && (
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                activeTab === "unread" ? "bg-white/20 text-white" : "bg-red-500/20 text-red-500"
-              }`}>
-                {unreadCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("bookings")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "bookings"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Rentals & Bookings
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-              activeTab === "bookings" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-            }`}>
-              {bookingCount}
-            </span>
-          </button>
+        {/* Filter Tabs (Sliding Pill) */}
+        <div className="mt-5">
+          <SlidingTabs<FilterTab>
+            layoutId="renter-notif-tab-pill"
+            value={activeTab}
+            onChange={setActiveTab}
+            items={[
+              { value: "all", label: "All", count: list.length },
+              { value: "unread", label: "Unread", count: unreadCount > 0 ? unreadCount : undefined },
+              { value: "bookings", label: "Bookings", count: bookingCount },
+            ]}
+          />
         </div>
 
         {/* Notifications List */}
-        <div className="mt-6 space-y-3">
+        <div className="mt-4 space-y-2">
           {filteredList.length === 0 ? (
             <div className="card-premium p-12 text-center border border-dashed border-border rounded-2xl bg-card/60">
               <Bell className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
@@ -318,21 +279,21 @@ export default function Notifications() {
               ];
 
               return (
-                <SwipeRow key={n.id} actions={swipeActions} className="rounded-2xl">
+                <SwipeRow key={n.id} actions={swipeActions} className="rounded-xl">
                   <div
                     onClick={() => handleNotificationClick(n)}
-                    className={`card-premium p-4 sm:p-5 rounded-2xl border transition-colors select-none ${
-                      hasAction ? "cursor-pointer hover:border-primary/50 hover:shadow-md" : ""
+                    className={`card-premium px-3 py-2.5 sm:px-3.5 rounded-xl border transition-colors select-none ${
+                      hasAction ? "cursor-pointer hover:border-primary/50" : ""
                     } ${
                       isUnread
-                        ? "border-primary/40 bg-primary/[0.03] dark:bg-primary/[0.04] shadow-xs"
+                        ? "border-primary/40 bg-primary/[0.03] dark:bg-primary/[0.04]"
                         : "border-border/70 bg-card/70 opacity-90"
                     }`}
                   >
-                    <div className="flex items-start gap-3.5">
+                    <div className="flex items-start gap-2.5">
                       {/* Status Icon */}
                       <div
-                        className={`h-10 w-10 rounded-xl border grid place-items-center shrink-0 mt-0.5 ${
+                        className={`h-8 w-8 rounded-lg border grid place-items-center shrink-0 mt-0.5 ${
                           n.type === "success"
                             ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                             : n.type === "warning"
@@ -340,42 +301,42 @@ export default function Notifications() {
                             : "bg-primary/10 text-primary border-primary/20"
                         }`}
                       >
-                        <Bell className="h-5 w-5" />
+                        <Bell className="h-4 w-4" />
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className={`text-sm sm:text-base ${isUnread ? "font-bold text-foreground" : "font-semibold text-foreground/90"}`}>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h3 className={`text-xs sm:text-sm leading-tight ${isUnread ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>
                               {n.title}
                             </h3>
                             {isUnread && (
-                              <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                             )}
                           </div>
 
-                          <span className="text-[11px] text-muted-foreground shrink-0 font-medium whitespace-nowrap">
+                          <span className="text-[10px] text-muted-foreground shrink-0 font-medium whitespace-nowrap">
                             {formatTimestamp(n.createdAt)}
                           </span>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-snug line-clamp-2">
                           {n.message}
                         </p>
 
                         {/* Metadata Badges */}
-                        <div className="mt-3 flex items-center gap-2 flex-wrap text-xs">
+                        <div className="mt-1.5 flex items-center gap-1.5 flex-wrap text-xs">
                           {n.productName && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/80 border border-border text-foreground/90 font-medium text-[11px]">
-                              <Package className="h-3 w-3 text-muted-foreground" />
-                              <span className="truncate max-w-[200px]">{n.productName}</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary/80 border border-border text-foreground/90 font-medium text-[10px]">
+                              <Package className="h-2.5 w-2.5 text-muted-foreground" />
+                              <span className="truncate max-w-[160px]">{n.productName}</span>
                             </span>
                           )}
 
                           {n.bookingId && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/80 border border-border text-foreground/90 font-mono text-[11px]">
-                              <Hash className="h-3 w-3 text-muted-foreground" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary/80 border border-border text-foreground/90 font-mono text-[10px]">
+                              <Hash className="h-2.5 w-2.5 text-muted-foreground" />
                               <span>{n.bookingId}</span>
                             </span>
                           )}
